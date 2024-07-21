@@ -191,14 +191,15 @@ class CustomSnackBar {
                     width: 260,
                     child: Text(
                       mText,
-                      maxLines: 2,
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
+                      textAlign: TextAlign.right,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 14,
                         height: lineHeight,
                       ),
+                      textDirection: TextDirection.rtl,
                     ),
                   ),
                   const SizedBox(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:gsm_relay/utils/widgets/font_family.dart';
 
 import '../../data/constants/constants.dart';
 import '../../utils/widgets/bottom_button.dart';
@@ -12,11 +13,12 @@ class SignUp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return  Scaffold(
+      backgroundColor: blue,
       body: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          padding: const EdgeInsets.symmetric(horizontal: 22.0),
           child: Directionality(
             textDirection: TextDirection.rtl,
             child: TextFormField(
@@ -24,19 +26,21 @@ class SignUp extends StatelessWidget {
               keyboardType: TextInputType.text,
               style: const TextStyle(
                 fontSize: 24,
-                color:blue,
+                color:dark_black,
               ),
               onChanged: (value) {},
               decoration: InputDecoration(
                 focusColor: base,
                 //add prefix icon
-                prefixIcon: Icon(Icons.phone_android, color: blue),
+                prefixIcon: const Icon(Icons.phone_android, color: dark_black),
                 border: OutlineInputBorder(
+
                   borderRadius: BorderRadius.circular(10.0),
+
                 ),
 
                 focusedBorder: OutlineInputBorder(
-                  borderSide: const BorderSide(color: Colors.blue, width: 1.0),
+                  borderSide: const BorderSide(color: black, width: 1.0),
                   borderRadius: BorderRadius.circular(10.0),
                 ),
                 fillColor: Colors.grey,
@@ -45,9 +49,9 @@ class SignUp extends StatelessWidget {
 
                 //make hint text
                 hintStyle: const TextStyle(
-                  color: blue,
+                  color: black,
                   fontSize: 16,
-                  fontFamily: "verdana_regular",
+                  fontFamily: Shabnam.regular,
                   fontWeight: FontWeight.w400,
                 ),
 
@@ -55,9 +59,9 @@ class SignUp extends StatelessWidget {
                 labelText: "نام دستگاه",
                 //lable style
                 labelStyle: const TextStyle(
-                  color: blue,
+                  color: black,
                   fontSize: 16,
-                  fontFamily: "verdana_regular",
+                  fontFamily: Shabnam.regular,
                   fontWeight: FontWeight.w400,
                 ),
               ),
@@ -69,7 +73,7 @@ class SignUp extends StatelessWidget {
         Obx(()=> BottomButton(
             height: 70,
             isLoading: viewModel.isLoading.value,
-            minWidth: 300,
+            minWidth: 350,
             onPressed: () {
 
 

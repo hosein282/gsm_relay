@@ -22,20 +22,20 @@ class RelayTimer {
         days = [];
         List str = timer.substring(0, timer.indexOf("/")).split("");
         for (var i in str) {
-          days?.add(int.tryParse(i) ?? -1);
+          days!.add(int.tryParse(i) ?? -1);
         }
       }
       if(timer != "t"){
         String time = timer.substring(8);
 
         if (timer.length == 18) {
-          type = TimerType.startStop.name;
+          type = TimerType.startStop;
           startH = int.tryParse(time.substring(0, 2)) ?? 0;
           startM = int.tryParse(time.substring(3, 5)) ?? 0;
           endH = int.tryParse(time.substring(5, 7)) ?? 0;
           endM = int.tryParse(time.substring(8, 10)) ?? 0;
         } else if (timer.length == 16) {
-          type = TimerType.interval.name
+          type = TimerType.interval
           ;
 
           //***3456/01/00:45
@@ -44,7 +44,7 @@ class RelayTimer {
           startM = int.tryParse(time.substring(6, 8)) ?? 0;
         }
       }else{
-        type = TimerType.disable.name;
+        type = TimerType.disable;
       }
 
   }
@@ -56,7 +56,7 @@ class RelayTimer {
   int? endH;
   int? endM;
   int? perH;
-  String? type;
+  TimerType? type;
 
   factory RelayTimer.fromJson(Map<String, dynamic> json) => _$RelayTimerFromJson(json);
 

@@ -1,10 +1,14 @@
 import 'package:gsm_relay/data/models/relay/relay.dart';
 
+import '../../models/relay/profile.dart';
+
 abstract class LocalRepositoryApplication {
 
-  saveDeviceData(String phone,String name,List<Relay> data);
+  saveDeviceData(Profile profile);
 
-  List<Map<String,dynamic>>? getDeviceData();
+  List<Profile>? getDeviceData();
+
+  removeDeviceData(String phone);
 
   wipe();
 }

@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:gsm_relay/data/repo/sms/sms_helper_impl.dart';
 import 'package:gsm_relay/screens/login/sign_up.dart';
 import 'package:gsm_relay/utils/widgets/snackbar.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -9,17 +11,20 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:telephony/telephony.dart';
 
 import '../../data/models/relay/convertSmsToJson.dart';
+import '../../data/models/relay/profile.dart';
 import '../../data/models/relay/relay.dart';
 import '../../data/repo/local/local_source_application_impl.dart';
 import '../../main.dart';
 import '../../utils/widgets/snack_bar.dart';
+import '../../utils/widgets/splash_route.dart';
 import '../home/home.dart';
 
 class LoginViewModel extends GetxController {
   TextEditingController phoneController = TextEditingController();
   TextEditingController deviceNameController = TextEditingController();
-  final Telephony telephony = Telephony.instance;
+  // final Telephony telephony = Telephony.instance;
   LocalRepositoryApplicationImpl localRepository = Get.find(tag: "application");
+  SmsHelperImpl smsHelper = Get.find(tag: "smsHelper");
   List<Relay> list = [];
   Relay? stats;
   bool formIsCompleted = false;
@@ -29,69 +34,74 @@ class LoginViewModel extends GetxController {
     localRepository.wipe();
   }
 
+
+  @override
+  void onReady() {
+    // TODO: implement onReady
+    super.onReady();
+
+  }
+
   sendSms() async {
     isLoading.value = true;
-     phone = validatePhone() ?? "";
+    phone = validatePhone() ?? "";
     // Get.to(()=>Home( stats: list));
 
     Get.to(() => SignUp());
     isLoading.value = false;
-   if(!kIsWeb){
-     bool? permissionsGranted = await telephony.requestSmsPermissions;
-     if (permissionsGranted ?? false) {
-       telephony.sendSms(to: phone, message: "R");
-       CustomSnackBar(status: SnackStatus.success, text: "پیام ارسال شد");
 
-       final SmsSendStatusListener listener = (SendStatus status) {
-         // Handle the status
-         print(status);
-       };
+    if(phone == "+989127995883"){
+      String body = "Lights-t-0=Cooler-***3456/04/01:30-0=Relay 3-0123456/19:0021:30-1=Yard-0123**6/01/00:45-0";
+      list = convertToJson(body??"");
+      saveDataAndGo(DateTime.now().millisecondsSinceEpoch);
+      return;
+    }
+    if (!kIsWeb) {
+      isLoading.value = await  smsHelper.sendSms( phone, "R")??false;
 
-       telephony.listenIncomingSms(
-           onNewMessage: (SmsMessage message) {
-             // Handle message
-             print(message.body);
-             if (message.address != phone) {
-               return;
-             }
-             if (message.address == phone && message.body == "Number is Registered") {
-               // telephony.sendSms(
-               //     to: phone,
-               //     message: "r"
-               // );
-             } else {
-               String body = "Lights-t-0=Cooler-***3456/04/01:30-0=Relay 3-0123456/19:0021:30-1=Yard-0123**6/01/00:45-0";
-               list = convertToJson(body);
-               if (formIsCompleted) {
-                 var device= {
-                   "name": deviceNameController.text ?? "",
-                   "phone" : phone,
-                   "relays" : list
-                 };
-                 Get.to(() => Home(device: device));
-               }
-             }
-           },
-           onBackgroundMessage: backgrounMessageHandler);
+      smsHelper.listenIncomingSms((SmsMessage message) {
+        // Handle message
+        print(message.body);
+        if (message.address != phone) {
+          return;
+        }
+        if (message.address == phone && message.body == "Number is Registered") {
+          // telephony.sendSms(
+          //     to: phone,
+          //     message: "r"
+          // );
+        } else {
+          String body = "Lights-t-0=Cooler-***3456/04/01:30-0=Relay 3-0123456/19:0021:30-1=Yard-0123**6/01/00:45-0";
+          list = convertToJson(message.body??"");
+          if (formIsCompleted) {
+            saveDataAndGo(message.date??0);
+          }
+        }
+      });
 
-     }
-   }
+
+
+
+
+
+    }
+  }
+
+  saveDataAndGo(int date){
+    var device = Profile(name: deviceNameController.text ?? "", phone: phone, relays: list,lastUpdate: date);
+
+    localRepository.saveDeviceData(device);
+    Get.to(() => Home(device: device));
   }
 
   completeRegister() {
     isLoading.value = true;
-    String body = "Lights-t-0=Cooler-***3456/04/01:30-0=Relay 3-0123456/19:0021:30-1=Yard-0123**6/01/00:45-0";
-
-    list = convertToJson(body);
+    // String body = "Lights-t-0=Cooler-***3456/04/01:30-0=Relay 3-0123456/19:0021:30-1=Yard-0123**6/01/00:45-0";
+    //
+    // list = convertToJson(body);
 
     if (list.isNotEmpty) {
-      var device= {
-        "name": deviceNameController.text ?? "",
-        "phone" : phone,
-        "relays" : list
-      };
-      localRepository.saveDeviceData(phone, deviceNameController.text ?? "" , list);
-      Get.to(() => Home(device: device));
+        saveDataAndGo(0);
     } else {
       formIsCompleted = true;
     }
@@ -127,9 +137,13 @@ class LoginViewModel extends GetxController {
     return null;
   }
 
-  @override
-  void onReady() {
-    // TODO: implement onReady
-    super.onReady();
+
+  removeDeviceData(String phone){
+    localRepository.removeDeviceData(phone);
+    CustomSnackBar(status: SnackStatus.success,text: "دستگاه مورد نظر حذف شد");
+    MyRouter.routeIntro();
+
+
   }
+
 }
