@@ -1,12 +1,17 @@
+import 'dart:async';
+import 'dart:ffi';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../data/constants/constants.dart';
+import '../../main.dart';
 
 enum SnackStatus {
   success,
   warning,
   error,
-  massage,
+  message,
 }
 
 class CustomSnackBar {
@@ -16,19 +21,16 @@ class CustomSnackBar {
   double lineHeight = 2;
   String actionButton = "";
   final VoidCallback? callback;
+  Rx<SmsState>? state;
 
-  CustomSnackBar(
-      {required this.status,
-      String text = '',
-      int durationtime = 4,
-      String warningTextButton = '',
-      this.callback}) {
+  CustomSnackBar({required this.status, String text = '', this.state, int durationtime = 4, String warningTextButton = '', this.callback}) {
     mText = text;
     mDTime = durationtime;
     actionButton = warningTextButton;
     GetSnackBar();
   }
-/// Success
+
+  /// Success
   GetSnackBar() {
     switch (status) {
       case SnackStatus.success:
@@ -74,108 +76,104 @@ class CustomSnackBar {
           );
         }
         break;
-/// Warning
-//       case SnackStatus.warning:
-//         {
-//           Get.snackbar(
-//             '',
-//             '',
-//             // icon: Icon(Icons.person, color: Colors.white),
-//             messageText: SizedBox(),
-//             animationDuration: Duration(seconds: 1),
-//             duration: mDTime == 0 ? null : Duration(seconds: mDTime),
-//             margin: EdgeInsets.only(bottom: 16.h, left: 16.w, right: 16.w),
-//             padding: EdgeInsets.symmetric(vertical: 10.h, horizontal: 16.w),
-//             snackPosition: SnackPosition.TOP,
-//             isDismissible: false,
-//             backgroundColor: Colors.orange,
-//             titleText:
-//                 /// with Button
-//             actionButton.isNotEmpty?
-//             Row(
-//               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//               children: [
-//                  Row(
-//                         children: [
-//                           TextButton(
-//                               onPressed: callback,
-//                               child: Text(
-//                                 actionButton,
-//                                 textAlign: TextAlign.right,
-//                                 style: TextStyle(
-//                                     fontFamily: FontFamily.iranSansRegular,
-//                                     color: Colors.white,
-//                                     fontSize: 12.sm,
-//                                     fontWeight: FontWeight.bold),
-//                                 textDirection: TextDirection.rtl,
-//                               )),
-//                         ],
-//                       )
-//                     ,
-//                 Row(
-//                   mainAxisAlignment: MainAxisAlignment.end,
-//                   children: [
-//                     Container(
-//                       width: 180.w,
-//                       child: Text(
-//                         mText,
-//                         maxLines: 2,
-//                         textAlign: TextAlign.right,
-//                         overflow: TextOverflow.ellipsis,
-//                         style: TextStyle(
-//                           fontFamily: FontFamily.iranSansRegular,
-//                           color: white,
-//                           fontSize: 12.sm,
-//                           fontWeight: FontWeight.bold,
-//                           height: lineHeight,
-//                         ),
-//                         textDirection: TextDirection.rtl,
-//                       ),
-//                     ),
-//                     SizedBox(
-//                       width: 2.w,
-//                     ),
-//                     Icon(
-//                       Icons.error_outline,
-//                       color: white,
-//                       size: 24.w,
-//                     ),
-//
-//                   ],
-//                 )
-//               ],
-//             ) :
-//                 /// without Button
-//             Row(
-//               mainAxisAlignment: MainAxisAlignment.end,
-//               children: [
-//                 Text(
-//                   mText,
-//                   maxLines: 2,
-//                   textAlign: TextAlign.right,
-//                   overflow: TextOverflow.ellipsis,
-//                   style: TextStyle(
-//                     fontFamily: FontFamily.iranSansRegular,
-//                     color: white,
-//                     fontSize: 12.sm,
-//                     fontWeight: FontWeight.bold,
-//                     height: lineHeight,
-//                   ),
-//                   textDirection: TextDirection.rtl,
-//                 ),
-//                 SizedBox(
-//                   width: 4.w,
-//                 ),
-//                 Icon(
-//                   Icons.error_outline,
-//                             color: white,
-//                             size: 24.w,
-//                           ),
-//                         ],
-//                       ),
-//           );
-//         }
-//         break;
+
+      /// Warning
+      case SnackStatus.warning:
+        {
+          Get.snackbar(
+            '',
+            '',
+            // icon: Icon(Icons.person, color: Colors.white),
+            messageText: SizedBox(),
+            animationDuration: Duration(seconds: 1),
+            duration: mDTime == 0 ? null : Duration(seconds: mDTime),
+            // margin: EdgeInsets.only(bottom: 16, left: 16, right: 16),
+            // padding: EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+            snackPosition: SnackPosition.TOP,
+            isDismissible: false,
+            backgroundColor: Colors.orange,
+            titleText:
+
+                /// with Button
+                actionButton.isNotEmpty
+                    ? Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              TextButton(
+                                  onPressed: callback,
+                                  child: Text(
+                                    actionButton,
+                                    textAlign: TextAlign.right,
+                                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                                    textDirection: TextDirection.rtl,
+                                  )),
+                            ],
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Container(
+                                width: 180,
+                                child: Text(
+                                  mText,
+                                  maxLines: 2,
+                                  textAlign: TextAlign.right,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    height: lineHeight,
+                                  ),
+                                  textDirection: TextDirection.rtl,
+                                ),
+                              ),
+                              SizedBox(
+                                width: 2,
+                              ),
+                              Icon(
+                                Icons.error_outline,
+                                color: white,
+                                size: 24,
+                              ),
+                            ],
+                          )
+                        ],
+                      )
+                    :
+
+                    /// without Button
+                    Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            mText,
+                            maxLines: 2,
+                            textAlign: TextAlign.right,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              height: lineHeight,
+                            ),
+                            textDirection: TextDirection.rtl,
+                          ),
+                          SizedBox(
+                            width: 4,
+                          ),
+                          Icon(
+                            Icons.error_outline,
+                            color: white,
+                            size: 24,
+                          ),
+                        ],
+                      ),
+          );
+        }
+        break;
       case SnackStatus.error:
         {
           Get.snackbar('', '',
@@ -219,54 +217,124 @@ class CustomSnackBar {
               padding: EdgeInsets.symmetric(vertical: 10, horizontal: 16));
         }
         break;
-//       case SnackStatus.massage:
-//         {
-//           Get.snackbar(
-//             '',
-//             '',
-//             // icon: Icon(Icons.person, color: Colors.white),
-//             snackPosition: SnackPosition.TOP,
-//             isDismissible: false,
-//
-//             backgroundColor: Colors.orange,
-//             titleText: Row(
-//               crossAxisAlignment: CrossAxisAlignment.center,
-//               mainAxisAlignment: MainAxisAlignment.end,
-//               mainAxisSize: MainAxisSize.min,
-//               children: [
-//                 Container(
-//                   width: 270.w,
-//                   color: Colors.red,
-//                   child: Text(
-//                     mText,
-//                     maxLines: 2,
-//                     overflow: TextOverflow.ellipsis,
-//                     textAlign: TextAlign.end,
-//                     style: TextStyle(
-//                       fontFamily: FontFamily.iranSansRegular,
-//                       color: white,
-//                       fontSize: 14.sm,
-//                       height: lineHeight,
-//                     ),
-//                   ),
-//                 ),
-//                 SizedBox(
-//                   width: 5.w,
-//                 ),
-//                 Icon(Icons.error_outline, color: white, size: 24.w)
-//               ],
-//             ),
-//             messageText: SizedBox(),
-//             animationDuration: Duration(seconds: 1),
-//             duration: Duration(seconds: mDTime),
-//             margin: EdgeInsets.only(bottom: 16.h, left: 16.w, right: 16.w),
-//           );
-//         }
-//         break;
+      case SnackStatus.message:
+        {
+          RxDouble width = (smsState.value == SmsState.delivered) ? 120.0.obs : 0.0.obs;
+            double min = 0;
+          Timer.periodic(Duration(seconds: 1), (s) {
+
+            width.value = ((s.tick * 340) / 100 ) + min;
+            // print(width.value);
+
+            if (s.tick == mDTime) {
+              s.cancel();
+            }
+            if ( width.value <84 && ((smsState.value == SmsState.delivered))) {
+              mText = "پیام توسط دستگاه دریافت شد";
+              min = 85- width.value;
+              width.value = 85;
+
+            }
+            if (width.value > 95  && (smsState.value == SmsState.delivered)) {
+              mText = "منتظر پاسخ دستگاه";
+            }
+            if((smsState.value == SmsState.complete)){
+              width.value = 295;
+              s.cancel();
+              Get.back();
+            }
+            if(width.value>295){
+              s.cancel();
+              Get.back();
+            }
+
+            // print("after :${width.value}");
+          });
+          Get.snackbar(
+            '',
+            '',
+            // icon: Icon(Icons.person, color: Colors.white),
+            snackPosition: SnackPosition.TOP,
+            isDismissible: false,
+            backgroundColor: Colors.green,
+            titleText: Container(
+              width: 354,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Obx(
+                    () => Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        Text(
+                          mText,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: const TextStyle(
+                            color: white,
+                            fontSize: 14,
+                          ),
+                        ),
+                        Stack(
+                          alignment: Alignment.centerRight,
+                          children: [
+                            AnimatedContainer(
+                              margin: const EdgeInsets.symmetric(horizontal: 24),
+                              duration: const Duration(milliseconds: 200),
+                              alignment: Alignment.centerRight,
+                              width: width.value,
+                              height: 2,
+                              color: white,
+                            ),
+                            SizedBox(
+                              width: 340,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Icon(
+                                    Icons.done_all,
+                                    textDirection: TextDirection.rtl,
+                                    color: white,
+                                  ),
+                                  SizedBox(
+                                    width: 80,
+                                  ),
+                                  Icon(
+                                    Icons.mark_email_read,
+                                    textDirection: TextDirection.rtl,
+                                    color: (smsState.value == SmsState.delivered || smsState.value == SmsState.complete) ? white : base,
+                                  ),
+                                  Icon(
+                                    Icons.send_rounded,
+                                    textDirection: TextDirection.rtl,
+                                    color: base,
+                                  )
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            messageText: SizedBox(),
+            animationDuration: Duration(seconds: 1),
+            duration: Duration(seconds: mDTime),
+            margin: EdgeInsets.only(bottom: 8, left: 8, right: 8),
+          );
+        }
+        break;
       case SnackStatus.warning:
-        // TODO: Handle this case.
-      case SnackStatus.massage:
-        // TODO: Handle this case.
+      // TODO: Handle this case.
+      case SnackStatus.message:
+      // TODO: Handle this case.
     }
   }
 }

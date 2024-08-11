@@ -16,8 +16,14 @@ class RelayTimer {
     this.endM,
     this.perH,
     this.type,
+    this.temperature,
   }){
+      if(timer[0] == "h" || timer[0] == "c"){
 
+        temperature = int.tryParse(timer.substring(1));
+        type = TimerType.temp;
+        return;
+      }
       if (timer != "t") {
         days = [];
         List str = timer.substring(0, timer.indexOf("/")).split("");
@@ -55,8 +61,9 @@ class RelayTimer {
   int? startM;
   int? endH;
   int? endM;
-  int? perH;
   TimerType? type;
+  int? perH;
+  int? temperature;
 
   factory RelayTimer.fromJson(Map<String, dynamic> json) => _$RelayTimerFromJson(json);
 

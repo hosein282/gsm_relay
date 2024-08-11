@@ -16,6 +16,7 @@ RelayTimer _$RelayTimerFromJson(Map<String, dynamic> json) => RelayTimer(
       endH: (json['endH'] as num?)?.toInt(),
       endM: (json['endM'] as num?)?.toInt(),
       perH: (json['perH'] as num?)?.toInt(),
+  temperature: (json['temperature'] as num?)?.toInt(),
       type: $enumDecodeNullable(_$TimerTypeEnumMap, json['type']),
     );
 
@@ -36,6 +37,7 @@ Map<String, dynamic> _$RelayTimerToJson(RelayTimer instance) {
   writeNotNull('endH', instance.endH);
   writeNotNull('endM', instance.endM);
   writeNotNull('perH', instance.perH);
+  writeNotNull('temperature', instance.temperature);
   writeNotNull('type', _$TimerTypeEnumMap[instance.type]);
   return val;
 }

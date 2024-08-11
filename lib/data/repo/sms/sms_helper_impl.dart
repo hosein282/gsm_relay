@@ -10,6 +10,7 @@ import 'package:telephony/telephony.dart';
 import '../../../main.dart';
 import '../../../utils/widgets/snack_bar.dart';
 import '../../../utils/widgets/snack_bar.dart';
+import '../../constants/constants.dart';
 import '../../models/relay/profile.dart';
 
 typedef MessageHandler(SmsMessage message);
@@ -19,11 +20,18 @@ class SmsHelperImpl implements SmsHelper {
 
   @override
   Future<bool?> sendSms(String phone, String body) async {
-    bool messageReceived = false;
+    // RxBool messageReceived = false.obs;
     bool? permissionsGranted = await telephony.requestSmsPermissions;
+    smsState.value =  SmsState.sent;
+    // Future.delayed(Duration(seconds: 10), () {
+    //
+    //   messageReceived.value = true;
+    // });
+
     if (permissionsGranted ?? false) {
-      Future.delayed(Duration(seconds: 100), () {
-        if (!messageReceived) {
+
+      Future.delayed(const Duration(seconds: 82), () {
+        if (smsState.value == SmsState.sent) {
           CustomSnackBar(status: SnackStatus.error, text: "پیام توسط دستگاه دریافت نشد، لطفا از روشن بودن و آنتن دهی دستگاه مطمبن شوید");
           return false;
         }
@@ -32,14 +40,16 @@ class SmsHelperImpl implements SmsHelper {
           to: phone,
           message: body,
           statusListener: (SendStatus status) {
-            print(" status : $status");
+            // print(" status : $status");
 
             if (status == SendStatus.DELIVERED) {
-            messageReceived = true;
-            CustomSnackBar(status: SnackStatus.success, text: "پیام توسط دستگاه دریافت شد");
+              smsState.value =  SmsState.delivered;
+              // print("send state : ${smsState.hashCode}");
+              // print("send state : ${smsState.value}");
+
             }
             if (status == SendStatus.SENT){
-              CustomSnackBar(status: SnackStatus.success, text: "پیام ارسال شد");
+              CustomSnackBar(status: SnackStatus.message, text: "پیام ارسال شد",durationtime: 80);
             }
           });
 

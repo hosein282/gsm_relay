@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:gsm_relay/screens/splash/splash_viewmodel.dart';
 
 import '../../data/constants/constants.dart';
+import '../../utils/widgets/logo.dart';
 
 class Splash extends StatelessWidget {
    Splash({super.key});
@@ -12,9 +14,11 @@ class Splash extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: blue,
+      backgroundColor: white,
       body:
-    Center(child: const FlutterLogo(size: 60,))
+    Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children:[  buidLogoWidget(height: 100,),])
       ,);
   }
 }
