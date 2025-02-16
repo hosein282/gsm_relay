@@ -31,9 +31,30 @@ const base_blue =  Color(0xFF3d5a80);
 
 const white =  Color(0xFFffffff);
 const dark_blue =  Color(0xFFadb5bd);
+const button_1 =  Color(0xFF6C8CBD);
+const button_2 =  Color(0xFF4C5D75);
+const button_3 =  Color(0xFFAAABAB);
+const button_4 =  Color(0xFF454545);
+const navbar =  Color(0xFFffffff);
+const sharp =  Color(0xFF212529);
+const gradienr_1 =  Color(0xFFBBBBBB);
+const gradienr_2 =  Color(0xFFF1F1F1);
+const gradienr_3 =  Color(0xFFF3F3F3);
+const gradienr_4 =  Color(0xFF808080);
+const gradienr_5 =  Color(0xFFE6E6E6);
+
+const myWhite = Color(0xFFfaf9f9);
+const green_gr1 = Color(0xff1E3033);
+const green_gr2 = Color(0xff5A8F99);
+const green = Color(0xff5A8F99);
+const text =  Color(0xFF1E4278);
+const bg2 =  Color(0xFF0466c8);
 
 
-enum TimerType {temp, interval, startStop, disable }
+
+
+
+enum TimerType {temp, interval, startStop,cyclic, disable }
 enum InputType {disable,security, pump }
 enum TempType {fan, heater }
 enum SmsState  {sent, delivered,complete}
@@ -43,17 +64,18 @@ enum SmsState  {sent, delivered,complete}
 const relayLabel = {1:"A" , 2:"B" , 3:"C", 4: "D"};
 
 const List<Map<String,dynamic>> type = [
+
   {
     "name" : "switch" ,
     "label" : "کلید" ,
-    "icon" : Icons.power_settings_new_rounded,
+    "icon" : Icons.light,
     "color" : "FFFFFF",
     "bg" : "asset/img/bg5.png"
   },
   {
     "name" :"light" ,
     "label" :"روشنایی" ,
-    "icon" : Icons.light,
+    "icon" : Icons.power_settings_new_rounded,
     "color" : "9CD8BC",
     "bg" : "asset/img/bg2.png"
 
@@ -93,4 +115,5 @@ const List<Map<String,dynamic>> type = [
   },
 ];
 
-const colorBox = ["6DB7D2", "FFCE5D","9CD8BC","FF816B"];
+const colorBox = ["ef233c", "8d99ae","8d99ae","8d99ae"];
+// const colorBox = ["6DB7D2", "FFCE5D","9CD8BC","FF816B"];

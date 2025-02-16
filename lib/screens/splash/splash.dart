@@ -18,7 +18,7 @@ class Splash extends StatelessWidget {
       body:
     Column(
       mainAxisAlignment: MainAxisAlignment.center,
-      children:[  buidLogoWidget(height: 100,),])
+      children:[  buidLogoWidget(height: 120),])
       ,);
   }
 }

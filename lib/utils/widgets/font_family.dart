@@ -2,9 +2,15 @@
 
 
 
-class Shabnam  {
+import 'config.dart';
+
+class MyFont  {
 
 
-  static const regular = "Shabnam";
-  static const bold = "Shabnam_Bold";
+
+  static get regular => (Config.selectedFont == "Vazir" )? "Vazir":  "Shabnam";
+  static get bold => (Config.selectedFont == "Vazir" )? "Vazir_Bold":  "Shabnam_Bold";
+
+
 }
+

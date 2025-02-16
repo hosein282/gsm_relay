@@ -14,6 +14,10 @@ enum SnackStatus {
   message,
 }
 
+enum WifiSearchState {
+searching,connecting,connected,found
+}
+
 class CustomSnackBar {
   SnackStatus status;
   String mText = '';
@@ -40,6 +44,7 @@ class CustomSnackBar {
             '',
             // icon: Icon(Icons.person, color: Colors.white),
             snackPosition: SnackPosition.TOP,
+            dismissDirection: DismissDirection.horizontal,
             isDismissible: true,
             backgroundColor: Colors.green,
             titleText: Row(
@@ -255,7 +260,7 @@ class CustomSnackBar {
             '',
             // icon: Icon(Icons.person, color: Colors.white),
             snackPosition: SnackPosition.TOP,
-            isDismissible: false,
+            isDismissible: true,
             backgroundColor: Colors.green,
             titleText: Container(
               width: 354,

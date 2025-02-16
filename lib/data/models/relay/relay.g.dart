@@ -7,14 +7,18 @@ part of 'relay.dart';
 // **************************************************************************
 
 Relay _$RelayFromJson(Map<String, dynamic> json) => Relay(
+      id: json['id'] as int?,
+  output: json['output'] as int?,
       label: json['label'] as String?,
-      type: json['type'] as String?,
+      type: json['type'] ?? TimerType.disable.name,
       color: json['color'] as String?,
-      timer: json['timer'] == null
-          ? null
-          : RelayTimer.fromJson(json['timer'] as Map<String, dynamic>),
+      timer: json['timer'] == null || (json['timer']as String).trim().isEmpty
+          ? RelayTimer(timer: json['timer']??"")
+          : json['timer'].runtimeType.toString() == "String"
+              ? RelayTimer(timer: json['timer']??"")
+              : RelayTimer.fromJson(json['timer'] as Map<String, dynamic>),
       state: json['state'] as bool?,
-      isLoading: json['isLoading'] as bool?,
+      isLoading: json['isLoading'] as bool,
     );
 
 Map<String, dynamic> _$RelayToJson(Relay instance) {
@@ -26,6 +30,8 @@ Map<String, dynamic> _$RelayToJson(Relay instance) {
     }
   }
 
+  writeNotNull('id', instance.id);
+  writeNotNull('output', instance.output);
   writeNotNull('label', instance.label);
   writeNotNull('type', instance.type);
   writeNotNull('color', instance.color);

@@ -1,0 +1,91 @@
+import 'package:flutter/material.dart';
+import 'package:gsm_relay/utils/widgets/title_text.dart';
+
+import '../../data/constants/constants.dart';
+import '../../screens/home/home.dart';
+import 'bottom_button.dart';
+
+
+class MyBottomSheet extends StatelessWidget {
+  final String title;
+  final String? submit;
+  final String? cancel;
+  final Widget body;
+  final  Function? onCloseTap;
+  final  Function onSubmit;
+  bool? isDark = false;
+
+  MyBottomSheet({super.key, required this.title, required this.body, this.isDark,this.onCloseTap,required this.onSubmit,this.submit,this.cancel});
+
+  @override
+  Widget build(BuildContext context) {
+
+    return  SingleChildScrollView(
+      padding: MediaQuery.of(context).viewInsets,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.only(top: 8, right: 8, left: 8, bottom: 24),
+            width: double.infinity,
+            child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Expanded(child: SizedBox()),
+                  Expanded(
+                    flex: 2,
+                    child: TitleText(
+                      title: title,
+                      color: sharp,
+                      size: 20,
+                      weight: FontWeight.w800,
+                    ),
+                  ),
+                  Expanded(
+                      child: Align(
+                          alignment: Alignment.centerRight,
+                          child: IconButton(
+                              padding: EdgeInsets.all(8),
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                              icon: const Icon(
+                                Icons.cancel,
+                                color: dark_blue,
+                                size: 30,
+                              ))))
+                ],
+              ),
+
+             body,
+
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    BottomButton(
+                      minWidth: 140,
+                      title: submit??"ذخیره",
+                      onPressed: onSubmit??(){},
+                    ),
+                    BottomButton(
+                      minWidth: 140,
+                      bgColor: base,
+                      txtColor: grey,
+                      title: cancel?? "انصراف",
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                    ),
+                  ],
+                ),
+              )
+            ]),
+          ),
+        ],
+      ),
+    );
+  }
+}

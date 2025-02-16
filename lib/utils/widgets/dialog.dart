@@ -8,7 +8,7 @@ typedef MyCallBack();
 
 class CustomDialog {
   String title;
-  String subTitle;
+  dynamic subTitle;
   String? pText;
   String? cText;
   bool isDismissible;
@@ -32,6 +32,7 @@ class CustomDialog {
         required this.proceedCallBack});
 
   Future<bool> onWillPop() async {
+    print(subTitle.runtimeType);
     await Get.defaultDialog<bool>(
 
       barrierDismissible: isDismissible,
@@ -60,21 +61,24 @@ class CustomDialog {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  SizedBox(
+                  const SizedBox(
                     height: 14,
                   ),
                   Text(
                     title,
-                    style: TextStyle(
-                        color: primary,
+                    style: const TextStyle(
+                        color: button_2,
                         fontWeight: FontWeight.w700,
                         fontSize: 16.0),
                     textDirection:TextDirection.rtl ,
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 8,
                   ),
+                  if(subTitle.runtimeType == Column)
+                    subTitle
+                  else if(subTitle.runtimeType == String)
                   Text(
                     subTitle,
                     style: TextStyle(
@@ -102,6 +106,8 @@ class CustomDialog {
                         child: InkWell(
                           onTap: cancelCallBack,
                           child: Container(
+                            height: 56,
+
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                                 border: Border(
@@ -128,6 +134,7 @@ class CustomDialog {
                       child: InkWell(
                         onTap: proceedCallBack,
                         child: Container(
+                          height: 56,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                               border: Border(

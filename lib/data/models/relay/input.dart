@@ -15,7 +15,12 @@ class Input {
     this.state,
     this.out,
     this.isLoading,
-  });
+  }){
+    if(value != null && value!.isNotEmpty){
+      out = (int.tryParse(value!.substring(1))??1)-1;
+      type = value!.substring(0,1);
+    }
+  }
 
   String? label;
   String? type;

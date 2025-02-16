@@ -19,11 +19,20 @@ extension LocalPhone on String {
 
 
 extension LocalTime on int{
-  String localDateTime(){
-    var date = DateTime.fromMillisecondsSinceEpoch(this??0 * 1000).add(const Duration(hours: 1));
+  String localDateTime() {
+    var date = DateTime.fromMillisecondsSinceEpoch(this * 1000);
     Jalali s = date.toJalali();
 
-    return  "${s.formatter.wN} ${s.formatter.yyyy}/${s.formatter.mm}/${s.formatter.dd} ساعت ${s.hour}:${s.minute}:${s.second}";
-
+    return "${s.formatter.wN} ${s.formatter.yyyy}/${s.formatter.mm}/${s.formatter.dd} ساعت ${s.hour}:${s.minute > 9 ? s.minute : '0${s.minute}'}";
   }
 }
+
+// extension LocalTimeonDate on String{
+//   String localDateTime(){
+//     var date = DateTime.fromMillisecondsSinceEpoch(this * 1000 );
+//     Jalali s = date.toJalali();
+//
+//     return  "${s.formatter.wN} ${s.formatter.yyyy}/${s.formatter.mm}/${s.formatter.dd} ساعت ${s.hour}:${s.minute}";
+//
+//   }
+// }

@@ -1,27 +1,34 @@
 import 'dart:ui';
 
+import 'package:get/get.dart';
 import 'package:gsm_relay/data/models/relay/timer.dart';
 import 'package:json_annotation/json_annotation.dart';
+
+import '../../constants/constants.dart';
 
 part 'relay.g.dart';
 
 @JsonSerializable()
 class Relay {
   Relay({
+    this.id,
+    this.output,
     this.label,
     this.type,
     this.color,
     this.timer,
     this.state,
-    this.isLoading,
+    this.isLoading= false,
   });
 
+  int? id;
+  int? output;
   String? label;
   String? type;
   String? color;
   RelayTimer? timer;
   bool? state;
-  bool? isLoading;
+  bool isLoading ;
 
   factory Relay.fromJson(Map<String, dynamic> json) => _$RelayFromJson(json);
 

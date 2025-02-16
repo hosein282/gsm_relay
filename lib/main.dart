@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:flutter/services.dart';
+import 'package:get/get.dart' hide Response;
 import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:gsm_relay/data/repo/sms/income_sms_helper_impl.dart';
-import 'package:gsm_relay/screens/login/login.dart';
+import 'package:gsm_relay/screens/signin/singin_page.dart';
 import 'package:gsm_relay/screens/splash/splash.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:telephony/telephony.dart';
+import 'package:uuid/uuid.dart';
 
 import 'data/constants/constants.dart';
+import 'data/models/token/token.dart';
+import 'data/repo/api/network_modules.dart';
+import 'data/repo/remote/api_constants.dart';
 import 'di/local_application_di.dart';
+import 'utils/widgets/font_family.dart';
 
 backgroundMessageHandler(SmsMessage message) async {
   //Handle background message
@@ -18,6 +25,21 @@ backgroundMessageHandler(SmsMessage message) async {
 
 Future<void> main() async {
 
+  const String selectedFont = "vazir";
+
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // var res = await Supabase.initialize(
+  //   url: baseUrl,
+  //   anonKey: supabaseKey,
+  //   authOptions: const FlutterAuthClientOptions(
+  //     authFlowType: AuthFlowType.pkce,
+  //   ),
+  // );
+  // if(res.client.auth.currentSession!=null && res.client.auth.currentSession!.isExpired){
+  //   res.client.auth.refreshSession();
+  // }
+
   await GetStorage.init();
 
   final box = GetStorage();
@@ -25,20 +47,43 @@ Future<void> main() async {
 
   LocalApplicationDI().initDI();
 
+  SystemChrome.setSystemUIOverlayStyle(mySystemTheme);
+
   runApp(MyApp());
 }
+ var mySystemTheme= SystemUiOverlayStyle.light
+    .copyWith(systemNavigationBarColor: white);
+var uuid = const Uuid();
+
+String clientId = uuid.v4();
+// final supabase = Supabase.instance.client;
 
 class MyApp extends StatelessWidget {
+
   MyApp({super.key});
 
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
-      title: 'GSM Relay',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(fontFamily: "Shabnam",primaryColor: white),
-      home: Splash(),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        systemStatusBarContrastEnforced: true,
+        statusBarBrightness: Brightness.dark,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarColor: white, // transparent status bar
+        systemNavigationBarDividerColor: navbar,
+        systemNavigationBarColor: gradienr_1.withOpacity(0.3), // navigation bar color
+        // statusBarIconBrightness: Brightness.light, // status bar icons' color
+        // systemNavigationBarIconBrightness: Brightness.light, //navigation bar icons' color
+        // statusBarBrightness: Brightness.dark
+      ),
+      child: GetMaterialApp(
+        title: 'RELEX',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(fontFamily: MyFont.regular,primaryColor: white,scaffoldBackgroundColor: white),
+        home:
+        Splash() ,
+      ),
     );
   }
 }

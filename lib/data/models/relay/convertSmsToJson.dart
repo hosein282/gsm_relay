@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:gsm_relay/data/models/relay/profile.dart';
 import 'package:gsm_relay/data/models/relay/relay.dart';
+import 'package:gsm_relay/data/models/relay/setting.dart';
 import 'package:gsm_relay/data/models/relay/timer.dart';
 
 import 'input.dart';
@@ -48,9 +49,15 @@ Profile convertToJson(String body) {// r1-t-0=r2-t-0=r3-0123456/01/00:45-1=r4-t-
 return  Profile(
   relays: outputs,
   inputs: inputs,
-  signal: int.tryParse(data.split("/")[2])??99,
   temperature: double.tryParse(data.split("/")[0])??99.99,
   operator: data.split("/")[1],
+  signal: int.tryParse(data.split("/")[2])??99,
+  setting: Setting(
+    callOnAlert: (data.split("/")[3] == "1"),
+    securityMode: data.split("/")[4] == "1",
+    notifySwitchOn: data.split("/")[5] == "1",
+    remoteCount: int.tryParse(data.split("/")[6]),
+  )
 );
 
 }
