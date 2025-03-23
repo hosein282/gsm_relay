@@ -11,7 +11,7 @@ class MyBottomSheet extends StatelessWidget {
   final String? submit;
   final String? cancel;
   final Widget body;
-  final  Function? onCloseTap;
+  final  VoidCallback? onCloseTap;
   final  Function onSubmit;
   bool? isDark = false;
 
@@ -47,7 +47,7 @@ class MyBottomSheet extends StatelessWidget {
                           alignment: Alignment.centerRight,
                           child: IconButton(
                               padding: EdgeInsets.all(8),
-                              onPressed: () {
+                              onPressed: onCloseTap?? () {
                                 Navigator.pop(context);
                               },
                               icon: const Icon(
@@ -75,7 +75,7 @@ class MyBottomSheet extends StatelessWidget {
                       bgColor: base,
                       txtColor: grey,
                       title: cancel?? "انصراف",
-                      onPressed: () {
+                      onPressed:onCloseTap?? () {
                         Navigator.pop(context);
                       },
                     ),

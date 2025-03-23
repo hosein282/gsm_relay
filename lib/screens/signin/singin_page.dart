@@ -12,7 +12,6 @@ class SignInPage extends StatelessWidget {
   SignInPage({super.key});
 
   SignInPageViewmodel viewModel = Get.put(SignInPageViewmodel());
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -22,13 +21,14 @@ class SignInPage extends StatelessWidget {
         child: ListView(
           // mainAxisAlignment: MainAxisAlignment.center,
           children: [
+           (MediaQuery.of(context).viewInsets.bottom==0)?
             Padding(
               padding: const EdgeInsets.only(top: 40.0),
               child: Image.asset(
                 "asset/img/sign.jpg",
                 width: MediaQuery.of(context).size.width,
               ),
-            ),
+            ):SizedBox(),
             SizedBox(
               height: 24,
             ),

@@ -13,21 +13,41 @@ class LocalRepositoryApplicationImpl implements LocalRepositoryApplication {
   GetStorage getStorage = Get.find(tag: 'application');
 
   @override
-  saveDeviceData(Profile profile) {
-    getStorage.write(profile.phone ?? profile.email ?? "", jsonEncode(profile.toJson()));
+  saveDeviceData(Profile profile,String userId) {
+    // getStorage.remove(userId);
+
+    String key =  profile.phone ??profile.mac ?? "";
+    var d  = jsonEncode(profile);
+    List<Profile>? list = getDeviceData(userId);
+    List<String> l = [];
+    list?.forEach((e){
+      if(e.mac == key || e.phone == key){
+       l.add(d);
+      }
+    });
+    if(list?.isEmpty ??false){
+      l.add(d);
+    }
+    getStorage.write(userId,
+        l
+    );
   }
 
   @override
-  List<Profile>? getDeviceData() {
-    var keys = getStorage.getKeys();
-    print(keys);
+  List<Profile>? getDeviceData(String userId) {
+    // var keys = getStorage.getKeys();
+    // print(keys);
     List<Profile> data = [];
-    if (keys.isNotEmpty) {
-      for (var k in keys) {
-        var json = jsonDecode(getStorage.read(k));
-        data.add(Profile.fromJson(json));
-      }
-    }
+    var json = getStorage.read(userId)??[];
+    (json as List).forEach((e){
+    data.add(Profile.fromJson(jsonDecode(e)));
+
+    });
+    // if (keys.isNotEmpty) {
+    //   for (var k in keys) {
+    //
+    //   }
+    // }
     return data ?? [];
   }
 

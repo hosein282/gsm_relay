@@ -70,7 +70,7 @@ class SmsHelperImpl implements SmsHelper {
             }
           });
     } else {
-      //TODO handle permissions
+      return false;
     }
   }
 

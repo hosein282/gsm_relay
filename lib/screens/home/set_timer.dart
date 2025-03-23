@@ -12,15 +12,14 @@ import 'home.dart';
 import 'home_viewmodel.dart';
 
 class SetTimer extends StatelessWidget {
-  SetTimer({required this.selectedRelay, super.key});
-  HomeViewModel viewModel = Get.put(HomeViewModel());
+  SetTimer({required this.viewModel,required this.selectedRelay, super.key});
+  HomeViewModel viewModel;
 
   int selectedRelay;
-
+TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.bold);
   @override
   Widget build(BuildContext context) {
 
-    type[viewModel.selectedName.value]["bg"];
     return Scaffold(
         extendBodyBehindAppBar: true,
         resizeToAvoidBottomInset: false,
@@ -39,8 +38,8 @@ class SetTimer extends StatelessWidget {
               color: base,
             ),
           ),
-          title: const Text(
-            "تایمر",
+          title:  Text(
+            "خروجی ${selectedRelay+1}",
             style: TextStyle(fontSize: 24, color: base, fontWeight: FontWeight.w900),
           ),
         ),
@@ -48,7 +47,7 @@ class SetTimer extends StatelessWidget {
 
             decoration: BoxDecoration(
               // image: DecorationImage(image: AssetImage(type[viewModel.selectedName.value]["bg"],),alignment: Alignment(1.0,-10.0)),
-             color: sharp
+             color: Colors.black87
             ),
             child: Center(
               child: Padding(
@@ -94,20 +93,30 @@ class SetTimer extends StatelessWidget {
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Icon(Icons.edit,color: white,size: 16,),
-                                    Text(
-                                      viewModel.device.value.relays?[selectedRelay].label!=null
-                                          && viewModel.device.value.relays![selectedRelay].label!.isNotEmpty
-                                          ?
-                                      viewModel.device.value.relays![selectedRelay].label! : 
-                                      "رله ${selectedRelay+1}",
-                                      style: TextStyle(color: white, fontSize: 20, fontFamily: MyFont.bold),
-                                      textAlign: TextAlign.center,
+                                    Expanded(
+                                        flex:1,
+                                        child: Icon(Icons.edit,color: white,size: 16,)),
+                                    Expanded(
+                                      flex:3,
+
+                                      child: Text(
+                                        viewModel.device.value.relays?[selectedRelay].label!=null
+                                            && viewModel.device.value.relays![selectedRelay].label!.isNotEmpty
+                                            ?
+                                        viewModel.device.value.relays![selectedRelay].label! : 
+                                        "رله ${selectedRelay+1}",
+                                        style: TextStyle(color: white, fontSize: 20, fontFamily: MyFont.bold),
+                                        textAlign: TextAlign.center,
+                                      ),
                                     ),
-                                    Text(
-                                      "نام",
-                                      style: TextStyle(color: white, fontSize: 12, fontFamily: MyFont.regular),
-                                      textAlign: TextAlign.center,
+                                    Expanded(
+                                      flex:1,
+
+                                      child: Text(
+                                        "برچسب",
+                                        style: TextStyle(color: white, fontSize: 12, fontFamily: MyFont.regular),
+                                        textAlign: TextAlign.center,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -122,14 +131,16 @@ class SetTimer extends StatelessWidget {
 
                           child: Text(
                             "نوع خروجی",
-                            style: TextStyle(fontSize: 16, color: base, fontFamily: MyFont.bold),
+                            style: titleStyle,
                           ),
                         ),
                       ),
                       Container(
                         decoration: BoxDecoration(
+                            color: dark_sharp ,
+                          
                             // border: Border.all(color: base,width: 0.5),
-                            borderRadius: BorderRadius.circular(12)
+                            borderRadius: BorderRadius.circular(4)
                         ),
                         child: Column(
                           children: [
@@ -170,15 +181,122 @@ class SetTimer extends StatelessWidget {
                         child: Align(
                           alignment: Alignment.centerRight,
                           child: Text(
-                            "نوع عملکرد",
-                            style: TextStyle(fontSize: 16, color: white, fontFamily: MyFont.bold),
+                            "نوع سوییچ",
+                            style:titleStyle,
                           ),
                         ),
                       ),
                       Container(
                         decoration: BoxDecoration(
+                            color: dark_sharp ,
+
                             // border: Border.all(color: base,width: 0.5),
-                            borderRadius: BorderRadius.circular(12)
+                            borderRadius: BorderRadius.circular(4)
+                        ),
+                        child: Column(
+                          children: [
+
+
+                            const SizedBox(
+                              height: 8,
+                            ),
+                            SizedBox(
+                              height: 24,
+                              child: ListView.builder(
+                                  scrollDirection: Axis.horizontal,
+                                  shrinkWrap: true,
+                                  reverse: true,
+                                  itemCount: OutputType.values.length,
+                                  padding: EdgeInsets.only(right: 0),
+                                  itemBuilder: (c, i) {
+                                    return GestureDetector(
+                                      onTap: (){
+                                        viewModel.setOutputActionType(i,selectedRelay);
+                                      },
+                                      child: Obx(()=>Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                        child: Text(
+                                          outType[OutputType.values[i]]??"",
+                                          style: TextStyle(color: viewModel.device.value.relays![selectedRelay].action == i.toString() ? dark_blue : grey),
+                                        ),
+                                      ),
+                                      ),
+                                    );
+                                  }),
+                            ),
+                          ],
+                        ),
+                      ),
+                      // SizedBox(height: 8,),
+                      if(viewModel.device.value.relays![selectedRelay].action == "1")
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            "زمان تایمر",
+                            style: titleStyle,
+                          ),
+                        ),
+                      ),
+                      if(viewModel.device.value.relays![selectedRelay].action == "1")
+
+                      Container(
+                        decoration: BoxDecoration(
+                            color: dark_sharp ,
+
+                            // border: Border.all(color: base,width: 0.5),
+                            borderRadius: BorderRadius.circular(4)
+                        ),
+                        child: Column(
+                          children: [
+
+
+                            const SizedBox(
+                              height: 8,
+                            ),
+                            SizedBox(
+                              height: 24,
+                              child: ListView.builder(
+                                  scrollDirection: Axis.horizontal,
+                                  shrinkWrap: true,
+                                  reverse: true,
+                                  itemCount: actionTimes.length,
+                                  padding: EdgeInsets.only(right: 0),
+                                  itemBuilder: (c, i) {
+                                    return GestureDetector(
+                                      onTap: (){
+                                        viewModel.setActionTime(i,selectedRelay);
+                                      },
+                                      child: Obx(()=>Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                        child: Text(
+                                          actionTimes[i].toString(),
+                                          style: TextStyle(color: viewModel.device.value.relays![selectedRelay].actionTime == actionTimes[i] ? dark_blue : grey),
+                                        ),
+                                      ),
+                                      ),
+                                    );
+                                  }),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            "نوع تایمر",
+                            style: titleStyle,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: dark_sharp ,
+                            // border: Border.all(color: base,width: 0.5),
+                            borderRadius: BorderRadius.circular(4)
                         ),
                         child: Column(
                           children: [
@@ -195,9 +313,12 @@ class SetTimer extends StatelessWidget {
                                       children: [
                                         const Text(
                                           "خاموش",
-                                          style: TextStyle(fontSize: 16, color: dark_blue),
+                                          style: TextStyle(fontSize: 14, color: dark_blue),
                                         ),
                                         Radio.adaptive(
+
+                                            visualDensity: VisualDensity.compact,
+
                                             value: TimerType.disable,
                                             groupValue: viewModel.timerType.value,
                                             onChanged: (v) {
@@ -206,26 +327,26 @@ class SetTimer extends StatelessWidget {
                                             }),
                                       ],
                                     ),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                        const Text(
-                                          "(مثال : در دمای بالای 40 درجه روشن شود) ",
-                                          style: TextStyle(fontSize: 12, color: dark_blue),
-                                        ),
-                                        const Text(
-                                          "بر اساس دما",
-                                          style: TextStyle(fontSize: 16, color: dark_blue),
-                                        ),
-                                        Radio.adaptive(
-                                            value: TimerType.temp,
-                                            groupValue: viewModel.timerType.value,
-                                            onChanged: (v) {
-                                              print(v);
-                                              viewModel.setType(v as TimerType);
-                                            }),
-                                      ],
-                                    ),
+                                    // Row(
+                                    //   mainAxisAlignment: MainAxisAlignment.end,
+                                    //   children: [
+                                    //     const Text(
+                                    //       "(مثال : در دمای بالای 40 درجه روشن شود) ",
+                                    //       style: TextStyle(fontSize: 12, color: dark_blue),
+                                    //     ),
+                                    //     const Text(
+                                    //       "بر اساس دما",
+                                    //       style: TextStyle(fontSize: 16, color: dark_blue),
+                                    //     ),
+                                    //     Radio.adaptive(
+                                    //         value: TimerType.temp,
+                                    //         groupValue: viewModel.timerType.value,
+                                    //         onChanged: (v) {
+                                    //           print(v);
+                                    //           viewModel.setType(v as TimerType);
+                                    //         }),
+                                    //   ],
+                                    // ),
                                     Row(
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
@@ -235,9 +356,11 @@ class SetTimer extends StatelessWidget {
                                         ),
                                         const Text(
                                           "الاکلنگی",
-                                          style: TextStyle(fontSize: 16, color: dark_blue),
+                                          style: TextStyle(fontSize: 14, color: dark_blue),
                                         ),
                                         Radio.adaptive(
+                                            visualDensity: VisualDensity.compact,
+
                                             value: TimerType.cyclic,
                                             groupValue: viewModel.timerType.value,
                                             onChanged: (v) {
@@ -255,9 +378,11 @@ class SetTimer extends StatelessWidget {
                                         ),
                                         const Text(
                                           "شروع و پایان",
-                                          style: TextStyle(fontSize: 16, color: dark_blue),
+                                          style: TextStyle(fontSize: 14, color: dark_blue),
                                         ),
                                         Radio.adaptive(
+
+                                          visualDensity: VisualDensity.compact,
                                             value: TimerType.startStop,
                                             groupValue: viewModel.timerType.value,
                                             onChanged: (v) {
@@ -275,9 +400,11 @@ class SetTimer extends StatelessWidget {
                                         ),
                                         const Text(
                                           "تکرار شونده",
-                                          style: TextStyle(fontSize: 16, color: dark_blue),
+                                          style: TextStyle(fontSize: 14, color: dark_blue),
                                         ),
                                         Radio.adaptive(
+                                            visualDensity: VisualDensity.compact,
+
                                             value: TimerType.interval,
                                             groupValue: viewModel.timerType.value,
                                             onChanged: (v) {
@@ -306,7 +433,7 @@ class SetTimer extends StatelessWidget {
                           alignment: Alignment.centerRight,
                           child: Text(
                             "روزهای هفته",
-                            style: TextStyle(fontSize: 16, color: white, fontFamily: MyFont.bold),
+                            style: titleStyle,
                           ),
                         ),
                       ):SizedBox(),
@@ -315,8 +442,10 @@ class SetTimer extends StatelessWidget {
                       ) ?
                       Container(
                         decoration: BoxDecoration(
+                            color: dark_sharp ,
+
                             // border: Border.all(color: base,width: 0.5),
-                            borderRadius: BorderRadius.circular(12)
+                            borderRadius: BorderRadius.circular(4)
                         ),
                         child: Column(
                           children: [
@@ -358,11 +487,13 @@ class SetTimer extends StatelessWidget {
                           
                       ) ?
                       Container(
-                        height: 250,
+                        height: 280,
                         width: MediaQuery.of(context).size.width,
                         decoration: BoxDecoration(
+                            color: dark_sharp ,
+
                             // border: Border.all(color: base,width: 0.5),
-                            borderRadius: BorderRadius.circular(12)
+                            borderRadius: BorderRadius.circular(4)
                         ),
                         child: Column(
                           children: [
@@ -375,7 +506,7 @@ class SetTimer extends StatelessWidget {
 
                                 child: Text(
                                   "زمان تایمر",
-                                  style: TextStyle(fontSize: 18, color: white, fontFamily: MyFont.bold),
+                                  style: titleStyle,
                                 ),
                               ),
                             ) ,
@@ -387,102 +518,156 @@ class SetTimer extends StatelessWidget {
                                 scrollDirection: Axis.horizontal,
                                 children: [
                                   /// temperature
-                                  Container(
-                                    padding: EdgeInsets.only(left: 24,top: 24),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Column(
-                                          mainAxisAlignment: MainAxisAlignment.start,
-                                          crossAxisAlignment: CrossAxisAlignment.end,
-                                          children: [
-                                            Row(
-                                              crossAxisAlignment: CrossAxisAlignment.center,
-                                              mainAxisAlignment: MainAxisAlignment.center,
-                                              children: [
-                                                const Text(
-                                                  "درجه ",
-                                                  style: TextStyle(fontSize: 16, color: white),
-                                                ),
-                                                SizedBox(
-                                                  height: 160,
-                                                  width: 46,
-                                                  child: PageView.builder(
-                                                    controller: viewModel.tempPageController,
-                                                    scrollDirection: Axis.vertical,
-                                                    onPageChanged: (p) {
-                                                      viewModel.temp.value = p;
-                                                    },
-                                                    pageSnapping: true,
-                                                    itemCount: 120,
-                                                    itemBuilder: (c, i) {
-                                                      int index =  (i) -39;
-                                                      return Obx(
-                                                            () => Transform(
-                                                          alignment: Alignment.center,
-                                                          transform: Matrix4.identity()
-                                                            ..rotateX((viewModel.temp.value - i) * 0.5)
-                                                            ..scale(
-                                                              viewModel.temp.value == (i) ? 1.0 : 0.6,
-                                                            )
-                                                            ..translate(0.0, (i - viewModel.temp.value)*1, 0.0),
-                                                          child: Text("${index + 1}",
-                                                              style: TextStyle(fontSize: 24, color: viewModel.temp.value == (i) ? base : Colors.white38),
-                                                              textAlign: TextAlign.center),
-                                                        ),
-                                                      );
-                                                    },
-                                                  ),
-                                                ),
-                                                const Text(
-                                                  " :آستانه دما ",
-                                                  style: TextStyle(fontSize: 16, color: white),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                        Obx(()=> Column(
-                                          mainAxisAlignment: MainAxisAlignment.start
-                                          ,
-                                          crossAxisAlignment: CrossAxisAlignment.end,
-                                          children: [
-                                            Row(
-                                              children: [
-                                                const Text(
-                                                  "فن",
-                                                  style: TextStyle(fontSize: 16, color: white),
-                                                ),
-                                                Radio.adaptive(
-                                                    value: TempType.fan,
-                                                    groupValue: viewModel.tempType.value,
-                                                    onChanged: (v) {
-                                                      print(v);
-                                                      viewModel.setTempType(v as TempType);
-                                                    }),
-                                              ],
-                                            ),
-                                            Row(
-                                              children: [
-                                                const Text(
-                                                  "هیتر",
-                                                  style: TextStyle(fontSize: 16, color: white),
-                                                ),
-                                                Radio.adaptive(
-                                                    value: TempType.heater,
-                                                    groupValue: viewModel.tempType.value,
-                                                    onChanged: (v) {
-                                                      print(v);
-                                                      viewModel.setTempType(v as TempType);
-                                                    }),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                                  // Container(
+                                  //   padding: EdgeInsets.only(left: 16,top: 24),
+                                  //   child: Row(
+                                  //     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  //     crossAxisAlignment: CrossAxisAlignment.start,
+                                  //     children: [
+                                  //       Column(
+                                  //         mainAxisAlignment: MainAxisAlignment.start,
+                                  //         crossAxisAlignment: CrossAxisAlignment.end,
+                                  //         children: [
+                                  //           Row(
+                                  //             crossAxisAlignment: CrossAxisAlignment.center,
+                                  //             mainAxisAlignment: MainAxisAlignment.center,
+                                  //             children: [
+                                  //               const Text(
+                                  //                 "درجه ",
+                                  //                 style: TextStyle(fontSize: 16, color: white),
+                                  //               ),
+                                  //               SizedBox(
+                                  //                 height: 160,
+                                  //                 width: 46,
+                                  //                 child: PageView.builder(
+                                  //                   controller: viewModel.tempPageController,
+                                  //                   scrollDirection: Axis.vertical,
+                                  //                   onPageChanged: (p) {
+                                  //                     viewModel.temp.value = p;
+                                  //                   },
+                                  //                   pageSnapping: true,
+                                  //                   itemCount: 120,
+                                  //                   itemBuilder: (c, i) {
+                                  //                     int index =  (i) -39;
+                                  //                     return Obx(
+                                  //                           () => Transform(
+                                  //                         alignment: Alignment.center,
+                                  //                         transform: Matrix4.identity()
+                                  //                           ..rotateX((viewModel.temp.value - i) * 0.5)
+                                  //                           ..scale(
+                                  //                             viewModel.temp.value == (i) ? 1.0 : 0.6,
+                                  //                           )
+                                  //                           ..translate(0.0, (i - viewModel.temp.value)*1, 0.0),
+                                  //                         child: Text("${index + 1}",
+                                  //                             style: TextStyle(fontSize: 24, color: viewModel.temp.value == (i) ? base : Colors.white38),
+                                  //                             textAlign: TextAlign.center),
+                                  //                       ),
+                                  //                     );
+                                  //                   },
+                                  //                 ),
+                                  //               ),
+                                  //               const Text(
+                                  //                 " :آستانه دما ",
+                                  //                 style: TextStyle(fontSize: 16, color: white),
+                                  //               ),
+                                  //             ],
+                                  //           ),
+                                  //         ],
+                                  //       ),
+                                  //       Obx(()=> Column(
+                                  //         mainAxisAlignment: MainAxisAlignment.center,
+                                  //         crossAxisAlignment: CrossAxisAlignment.end,
+                                  //         children: [
+                                  //           Row(
+                                  //             children: [
+                                  //               const Text(
+                                  //                 "فن",
+                                  //                 style: TextStyle(fontSize: 16, color: white),
+                                  //               ),
+                                  //               Radio.adaptive(
+                                  //                   value: TempType.fan,
+                                  //                   groupValue: viewModel.tempType.value,
+                                  //                   onChanged: (v) {
+                                  //                     print(v);
+                                  //                     viewModel.setTempType(v as TempType);
+                                  //                   }),
+                                  //             ],
+                                  //           ),
+                                  //           Row(
+                                  //             children: [
+                                  //               const Text(
+                                  //                 "هیتر",
+                                  //                 style: TextStyle(fontSize: 16, color: white),
+                                  //               ),
+                                  //               Radio.adaptive(
+                                  //                   value: TempType.heater,
+                                  //                   groupValue: viewModel.tempType.value,
+                                  //                   onChanged: (v) {
+                                  //                     print(v);
+                                  //                     viewModel.setTempType(v as TempType);
+                                  //                   }),
+                                  //             ],
+                                  //           ),
+                                  //         ],
+                                  //       ),
+                                  //       ),
+                                  //       Obx(()=> Column(
+                                  //         mainAxisAlignment: MainAxisAlignment.start
+                                  //         ,
+                                  //         crossAxisAlignment: CrossAxisAlignment.end,
+                                  //         children: [
+                                  //           Row(
+                                  //             children: [
+                                  //               const Text(
+                                  //                 "1 سنسور",
+                                  //                 style: TextStyle(fontSize: 16, color: white),
+                                  //               ),
+                                  //               Radio.adaptive(
+                                  //                   value: TempSensor.a,
+                                  //                   groupValue: viewModel.tempSensor.value,
+                                  //                   onChanged: (v) {
+                                  //                     print(v);
+                                  //                     viewModel.setTempSensor(v as TempSensor);
+                                  //                   }),
+                                  //             ],
+                                  //           ),
+                                  //           Row(
+                                  //             children: [
+                                  //               const Text(
+                                  //                 "2 سنسور",
+                                  //                 style: TextStyle(fontSize: 16, color: white),
+                                  //               ),
+                                  //               Radio.adaptive(
+                                  //                   value: TempSensor.b,
+                                  //                   groupValue: viewModel.tempSensor.value,
+                                  //                   onChanged: (v) {
+                                  //                     print(v);
+                                  //                     viewModel.setTempSensor(v as TempSensor);
+                                  //                   }),
+                                  //             ],
+                                  //           ),
+                                  //           Row(
+                                  //             children: [
+                                  //               const Text(
+                                  //                 "3 سنسور",
+                                  //                 style: TextStyle(fontSize: 16, color: white),
+                                  //               ),
+                                  //               Radio.adaptive(
+                                  //                   value: TempSensor.c,
+                                  //                   groupValue: viewModel.tempSensor.value,
+                                  //                   onChanged: (v) {
+                                  //                     print(v);
+                                  //                     viewModel.setTempSensor(v as TempSensor);
+                                  //                   }),
+                                  //             ],
+                                  //           ),
+                                  //         ],
+                                  //       ),
+                                  //       ),
+                                  //     ],
+                                  //   ),
+                                  // ),
+                                  SizedBox(),
                                   /// interval
                                   SizedBox(
                                     child: Row(
@@ -514,20 +699,21 @@ class SetTimer extends StatelessWidget {
                                                         scrollDirection: Axis.vertical,
                                                         onPageChanged: (p) {
                                                           viewModel.startH.value = p;
+                                                          print(p);
                                                         },
                                                         pageSnapping: true,
-                                                        itemCount: viewModel.timerType.value == TimerType.startStop ? 24 : perHours[viewModel.perH.value] - 1,
+                                                        itemCount: viewModel.timerType.value == TimerType.startStop ? 24 : perHours[viewModel.perH.value] ,
                                                         itemBuilder: (c, i) {
                                                           return Obx(
                                                                 () => Transform(
                                                               alignment: Alignment.center,
                                                               transform: Matrix4.identity()
-                                                                ..rotateX((viewModel.startH.value - i) * 0.5)
+                                                                ..rotateX((viewModel.startH.value - (i)) * 0.45)
                                                                 ..scale(
                                                                   viewModel.startH.value == (i) ? 1.0 : 0.6,
                                                                 )
-                                                                ..translate(0.0, (i - viewModel.startH.value) * 10, 0.0),
-                                                              child: Text("${i + 1}",
+                                                                ..translate(0.0, (i- viewModel.startH.value) * 10, 0.0),
+                                                              child: Text("${i}",
                                                                   style: TextStyle(fontSize: 24, color: viewModel.startH.value == (i) ? base : Colors.white38),
                                                                   textAlign: TextAlign.center),
                                                             ),
@@ -554,15 +740,17 @@ class SetTimer extends StatelessWidget {
                                                       },
                                                       itemCount: 60,
                                                       itemBuilder: (c, index) {
-                                                        String text = (index + 1) < 10 ? "0${index + 1}" : "${index + 1}" ;
+                                                        String text = (index + 1) < 10 ? "0${index }" : "${index }" ;
                                                         return Obx(
                                                               () => Transform(
                                                             transform: Matrix4.identity()
-                                                              ..rotateX((viewModel.startM.value - index) * .45)
-                                                              ..scale(
-                                                                viewModel.startM.value == (index) ? 1.0 : 0.6,
-                                                              )
-                                                              ..translate(0.0, (index - viewModel.startM.value) * 10, 0.0),
+
+                                                                  ..rotateX((viewModel.startM.value - (index)) * 0.45)
+                                                        ..scale(
+                                                        viewModel.startM.value == (index ) ? 1.0 : 0.6,
+                                                        )
+                                                        ..translate(0.0, ((index) - viewModel.startM.value) * 5, 0.0),
+
                                                             alignment: Alignment.center,
                                                             child: Text(text,
                                                                 style: TextStyle(fontSize: 24, color: viewModel.startM.value == (index) ? base : Colors.white38),
@@ -615,11 +803,12 @@ class SetTimer extends StatelessWidget {
                                                         return Obx(
                                                               () => Transform(
                                                             transform: Matrix4.identity()
-                                                              ..rotateX((viewModel.perH.value - index) * .45)
+                                                              ..rotateX((viewModel.perH.value - (index)) * 0.45)
                                                               ..scale(
-                                                                viewModel.perH.value == (index) ? 1.0 : 0.6,
+                                                                viewModel.perH.value == (index ) ? 1.0 : 0.6,
                                                               )
-                                                              ..translate(0.0, (index - viewModel.perH.value) * 10, 0.0),
+                                                              ..translate(0.0, ((index) - viewModel.perH.value) * 5, 0.0),
+
                                                             alignment: Alignment.center,
                                                             child: Text(text,
                                                                 style: TextStyle(fontSize: 24, color: viewModel.perH.value == (index) ? base : Colors.white38),
@@ -661,7 +850,7 @@ class SetTimer extends StatelessWidget {
                                                       controller: viewModel.endHPageController,
                                                       scrollDirection: Axis.vertical,
                                                       onPageChanged: (p) {
-                                                        viewModel.endH.value = p + 1;
+                                                        viewModel.endH.value = p ;
                                                       },
                                                       pageSnapping: true,
                                                       itemCount: 24,
@@ -669,13 +858,13 @@ class SetTimer extends StatelessWidget {
                                                         return Obx(() => Transform(
                                                           alignment: Alignment.center,
                                                           transform: Matrix4.identity()
-                                                            ..rotateX((viewModel.endH.value - (i + 1)) * 0.45)
+                                                            ..rotateX((viewModel.endH.value - (i )) * 0.45)
                                                             ..scale(
-                                                              viewModel.endH.value == (i + 1) ? 1.0 : 0.6,
+                                                              viewModel.endH.value == (i) ? 1.0 : 0.6,
                                                             )
-                                                            ..translate(0.0, ((i + 1) - viewModel.endH.value) * 10, 0.0),
+                                                            ..translate(0.0, ((i ) - viewModel.endH.value) * 5, 0.0),
                                                           child: Text("${i}",
-                                                              style: TextStyle(fontSize: 24, color: viewModel.endH.value == (i + 1) ? base : Colors.white38),
+                                                              style: TextStyle(fontSize: 24, color: viewModel.endH.value == (i ) ? base : Colors.white38),
                                                               textAlign: TextAlign.center),
                                                         ));
                                                       },
@@ -703,14 +892,14 @@ class SetTimer extends StatelessWidget {
                                                         return Obx(
                                                               () => Transform(
                                                             transform: Matrix4.identity()
-                                                              ..rotateX((viewModel.endM.value - (index + 1)) * .45)
+                                                              ..rotateX((viewModel.endM.value - (index )) * .45)
                                                               ..scale(
-                                                                viewModel.endM.value == (index + 1) ? 1.0 : 0.6,
+                                                                viewModel.endM.value == (index ) ? 1.0 : 0.6,
                                                               )
-                                                              ..translate(0.0, ((index + 1) - viewModel.endM.value) * 10, 0.0),
+                                                              ..translate(0.0, ((index ) - viewModel.endM.value) * 5, 0.0),
                                                             alignment: Alignment.center,
                                                             child: Text(text,
-                                                                style: TextStyle(fontSize: 24, color: viewModel.endM.value == (index + 1) ? base : Colors.white38),
+                                                                style: TextStyle(fontSize: 24, color: viewModel.endM.value == (index) ? base : Colors.white38),
                                                                 textAlign: TextAlign.center),
                                                           ),
                                                         );
@@ -752,11 +941,11 @@ class SetTimer extends StatelessWidget {
                                                             transform: Matrix4.identity()
                                                               ..rotateX((viewModel.startH.value - i) * 0.45)
                                                               ..scale(
-                                                                viewModel.startH.value == (i + 1) ? 1.0 : 0.6,
+                                                                viewModel.startH.value == (i ) ? 1.0 : 0.6,
                                                               )
-                                                              ..translate(0.0, ((i + 1) - viewModel.startH.value) * 5, 0.0),
+                                                              ..translate(0.0, ((i) - viewModel.startH.value) * 5, 0.0),
                                                             child: Text("${i}",
-                                                                style: TextStyle(fontSize: 24, color: viewModel.startH.value == (i + 1) ? base : Colors.white38),
+                                                                style: TextStyle(fontSize: 24, color: viewModel.startH.value == (i ) ? base : Colors.white38),
                                                                 textAlign: TextAlign.center),
                                                           ),
                                                         );
@@ -785,14 +974,14 @@ class SetTimer extends StatelessWidget {
                                                         return Obx(
                                                               () => Transform(
                                                             transform: Matrix4.identity()
-                                                              ..rotateX((viewModel.startM.value - (index + 1)) * .45)
+                                                              ..rotateX((viewModel.startM.value - (index )) * .45)
                                                               ..scale(
-                                                                viewModel.startM.value == (index + 1) ? 1.0 : 0.6,
+                                                                viewModel.startM.value == (index) ? 1.0 : 0.6,
                                                               )
-                                                              ..translate(0.0, ((index + 1) - viewModel.startM.value) * 5, 0.0),
+                                                              ..translate(0.0, ((index ) - viewModel.startM.value) * 5, 0.0),
                                                             alignment: Alignment.center,
                                                             child: Text(text,
-                                                                style: TextStyle(fontSize: 24, color: viewModel.startM.value == (index + 1) ? base : Colors.white38),
+                                                                style: TextStyle(fontSize: 24, color: viewModel.startM.value == (index ) ? base : Colors.white38),
                                                                 textAlign: TextAlign.center),
                                                           ),
                                                         );
@@ -815,10 +1004,7 @@ class SetTimer extends StatelessWidget {
                                         Expanded(
                                           child: Column(
                                             children: [
-                                              const Text(
-                                                "روشن",
-                                                style: TextStyle(fontSize: 16, color: dark_black),
-                                              ),
+
                                               const SizedBox(
                                                 height: 16,
                                               ),
@@ -851,7 +1037,7 @@ class SetTimer extends StatelessWidget {
                                                               () => Transform(
                                                             alignment: Alignment.center,
                                                             transform: Matrix4.identity()
-                                                              ..rotateX((viewModel.cycleM.value - i) * 0.5)
+                                                              ..rotateX((viewModel.cycleM.value - (i+1)) * 0.5)
                                                               ..scale(
                                                                 viewModel.cycleM.value == (i) ? 1.0 : 0.6,
                                                               )
@@ -886,17 +1072,41 @@ class SetTimer extends StatelessWidget {
                   ),
                 ),
                     const SizedBox(
-                      height: 24,
+                      height: 44,
                     ),
-                    Obx(
-                      () => BottomButton(
-                        height: 60,
-                        minWidth: 340,
-                        isLoading: viewModel.isLoading.value,
-                        title: "ذخیره",
-                        onPressed: () {
-                          viewModel.saveTimer(selectedRelay);
-                        },
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Obx(
+                            () => BottomButton(
+                              padding: 0,
+
+                              height: 60,
+                              minWidth: 160,
+                              isLoading: viewModel.isLoading.value,
+                              title: "ذخیره",
+                              onPressed: () {
+                                viewModel.saveTimer(selectedRelay);
+                              },
+                            ),
+                          ),
+                          Obx(
+                                () => BottomButton(
+                                  padding: 0,
+                              height: 60,
+                              minWidth: 160,
+                              isLoading: viewModel.isLoading.value,
+                              title: "بازگشت",
+                              bgColor: grey,
+                              txtColor: base,
+                              onPressed: () {
+                                Get.back();
+                              },
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(

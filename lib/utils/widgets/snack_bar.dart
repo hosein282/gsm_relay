@@ -95,7 +95,7 @@ class CustomSnackBar {
             // margin: EdgeInsets.only(bottom: 16, left: 16, right: 16),
             // padding: EdgeInsets.symmetric(vertical: 10, horizontal: 16),
             snackPosition: SnackPosition.TOP,
-            isDismissible: false,
+            isDismissible: true,
             backgroundColor: Colors.orange,
             titleText:
 
@@ -182,7 +182,8 @@ class CustomSnackBar {
       case SnackStatus.error:
         {
           Get.snackbar('', '',
-              isDismissible: false,
+              isDismissible: true,
+              dismissDirection: DismissDirection.horizontal,
               snackPosition: SnackPosition.TOP,
               backgroundColor: Colors.redAccent,
               titleText: Row(

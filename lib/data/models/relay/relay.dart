@@ -12,20 +12,24 @@ part 'relay.g.dart';
 class Relay {
   Relay({
     this.id,
+    this.actionTime = 3,
     this.output,
     this.label,
     this.type,
     this.color,
     this.timer,
     this.state,
+    this.action,
     this.isLoading= false,
   });
 
   int? id;
+  int actionTime ;
   int? output;
   String? label;
   String? type;
   String? color;
+  String? action;
   RelayTimer? timer;
   bool? state;
   bool isLoading ;

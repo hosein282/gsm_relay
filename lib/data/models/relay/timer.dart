@@ -18,18 +18,25 @@ class RelayTimer {
     this.cycleM,
     this.type,
     this.temperature,
+    this.tempSensor,
   }){
-    if(timer ==null || timer!.isEmpty ){
+    if(timer ==null || timer!.isEmpty || timer! == "-" ){
       type = TimerType.disable;
       return;
     }
-      if(timer![0] == "h" || timer![0] == "c"){
+    if(timer![0] == "t" && timer!.length >1 && timer!.length < 4){
+      type = TimerType.cyclic;
+      cycleM = int.tryParse(timer!.substring(1))??0;
+      return;
 
-        temperature = int.tryParse(timer!.substring(1));
+    }
+      if(timer![0] == "h" || timer![0] == "c"){
+        temperature = int.tryParse(timer!.substring(2));
+        tempSensor = timer!.substring(1,2);
         type = TimerType.temp;
         return;
       }
-      if (timer != "t") {
+      if ( timer != "t" )  {
         days = [];
         List str = timer!.substring(0, timer!.indexOf("/")).split("");
         for (var i in str) {
@@ -52,10 +59,6 @@ class RelayTimer {
           perH = int.tryParse(time.substring(0, 2)) ?? 0;
           startH = int.tryParse(time.substring(3, 5)) ?? 0;
           startM = int.tryParse(time.substring(6, 8)) ?? 0;
-        }else if(timer![0] == "t" && timer!.length >1 && timer!.length < 4){
-          type = TimerType.cyclic;
-
-          cycleM = int.tryParse(timer!.substring(1))??0;
         }
       }else{
         type = TimerType.disable;
@@ -73,6 +76,7 @@ class RelayTimer {
   int? perH;
   int? cycleM;
   int? temperature;
+  String? tempSensor;
 
   factory RelayTimer.fromJson(Map<String, dynamic> json) => _$RelayTimerFromJson(json);
 

@@ -49,7 +49,7 @@ Profile convertToJson(String body) {// r1-t-0=r2-t-0=r3-0123456/01/00:45-1=r4-t-
 return  Profile(
   relays: outputs,
   inputs: inputs,
-  temperature: double.tryParse(data.split("/")[0])??99.99,
+  temps: [double.tryParse(data.split("/")[0])??99.99],
   operator: data.split("/")[1],
   signal: int.tryParse(data.split("/")[2])??99,
   setting: Setting(

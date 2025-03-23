@@ -15,6 +15,7 @@ class CustomDialog {
   double height;
   double width;
   bool isLoading;
+  Color? pColor;
 
   final MyCallBack proceedCallBack;
   final MyCallBack? cancelCallBack;
@@ -26,7 +27,8 @@ class CustomDialog {
         this.isLoading = false,
         this.cText,
         this.height = 180,
-        this.width = 270,
+        this.width = 300,
+        this.pColor,
         this.isDismissible = true,
         this.cancelCallBack,
         required this.proceedCallBack});
@@ -46,7 +48,7 @@ class CustomDialog {
       },
       backgroundColor: Colors.transparent,
       content: Container(
-        padding: EdgeInsets.symmetric(horizontal: 4),
+        padding: EdgeInsets.symmetric(horizontal:8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           color:base,
@@ -144,7 +146,7 @@ class CustomDialog {
                                Text(
                             pText ?? "بله",
                             style: TextStyle(
-                                color: primary,
+                                color: pColor?? primary,
                                 fontWeight: FontWeight.w700,
                                 fontStyle: FontStyle.normal,
                                 fontSize: 14.0),

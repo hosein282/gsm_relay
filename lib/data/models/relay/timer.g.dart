@@ -8,6 +8,7 @@ part of 'timer.dart';
 
 RelayTimer _$RelayTimerFromJson(Map<String, dynamic> json) => RelayTimer(
       timer: json['timer'] as String,
+  tempSensor: json['tempSensor'] as String,
       days: (json['days'] as List<dynamic>?)
           ?.map((e) => (e as num).toInt())
           .toList(),
@@ -37,6 +38,7 @@ Map<String, dynamic> _$RelayTimerToJson(RelayTimer instance) {
   writeNotNull('endH', instance.endH);
   writeNotNull('endM', instance.endM);
   writeNotNull('perH', instance.perH);
+  writeNotNull('tempSensor', instance.tempSensor);
   writeNotNull('temperature', instance.temperature);
   writeNotNull('type', _$TimerTypeEnumMap[instance.type]);
   return val;

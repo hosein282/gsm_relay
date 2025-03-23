@@ -9,9 +9,9 @@ abstract class LocalRepositoryApplication {
   saveUser(User user);
 
   User? getUser();
-  saveDeviceData(Profile profile);
+  saveDeviceData(Profile profile,String userId);
 
-  List<Profile>? getDeviceData();
+  List<Profile>? getDeviceData(String userId);
 
   removeDeviceData(String phone);
 

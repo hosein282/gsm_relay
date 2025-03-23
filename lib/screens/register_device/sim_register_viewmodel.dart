@@ -107,9 +107,11 @@ class SimRegisterViewModel extends GetxController {
         lastUpdate: date,
         signal: device.signal,
         operator: device.operator,
-        temperature: device.temperature);
+        temps: device.temps,
 
-    localRepository.saveDeviceData(d);
+    );
+
+    localRepository.saveDeviceData(d,user!.id!);
     Get.to(() => Home(
           device: d,
           profiles: [],

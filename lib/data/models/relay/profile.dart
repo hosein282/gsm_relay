@@ -1,9 +1,14 @@
+import 'dart:convert';
+
 import 'package:get/get.dart';
+import 'package:gsm_relay/data/models/relay/pwm.dart';
 import 'package:gsm_relay/data/models/relay/relay.dart';
+import 'package:gsm_relay/data/models/relay/scenario.dart';
 import 'package:gsm_relay/data/models/relay/setting.dart';
 import 'package:gsm_relay/data/models/relay/timer.dart';
 import 'package:json_annotation/json_annotation.dart';
 
+import 'adc.dart';
 import 'input.dart';
 
 part 'profile.g.dart';
@@ -16,7 +21,8 @@ class Profile {
       this.operator,
       this.model,
       this.signal,
-      this.temperature,
+      this.analog,
+        this.temps,
       this.phone,
       this.email,
       this.relays,
@@ -27,7 +33,13 @@ class Profile {
       this.connected,
       this.outStates,
       this.inStates,
-      this.status
+      this.pwm,
+      this.status,
+      this.a_labels,
+      this.o_labels,
+      this.i_labels,
+      this.scenario,
+        this.admins
       });
 
   String? label;
@@ -36,7 +48,11 @@ class Profile {
   String? model;
   @JsonKey(name: 'signalQ')
   int? signal;
-  num? temperature;
+  List<ADC>? analog;
+  List<num>? temps;
+  num? temp0;
+  num? temp1;
+  num? temp2;
   String? phone;
   String? email;
   String? outStates;
@@ -44,10 +60,16 @@ class Profile {
   int? lastUpdate;
   List<Relay>? relays;
   List<Input>? inputs;
+  List<Pwm>? pwm;
+  List<Scenario>? scenario;
+  String? a_labels;
+  String? o_labels;
+  String? i_labels;
   int? connected;
   Setting? setting;
   String? settingList;
   String? status;
+  List<String>? admins;
 
   factory Profile.fromJson(Map<String, dynamic> json) => _$ProfileFromJson(json);
 

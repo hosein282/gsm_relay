@@ -14,10 +14,13 @@ import 'package:gsm_relay/screens/home/home.dart';
 import 'package:gsm_relay/utils/widgets/api_result.dart';
 import 'package:gsm_relay/utils/widgets/dialog.dart';
 import 'package:gsm_relay/utils/widgets/snack_bar.dart';
+import '../../data/models/relay/adc.dart';
+import '../../data/models/relay/scenario.dart';
 import '../../data/models/user/user.dart';
 import '../../data/repo/local/local_source_application_impl.dart';
 import '../../screens/register_device/profile_select.dart';
 import '../../screens/signin/singin_page.dart';
+import 'extensions.dart';
 
 class MyRouter {
   routeIntro() async {
@@ -33,6 +36,8 @@ class MyRouter {
       Get.to(SignInPage());
       return;
     } else {
+      // localRepository.wipe();
+      var devices = localRepository.getDeviceData(user.id!);
       ApiResult<dio.Response> result = await remoteRepository.getDevices(user.id!);
       switch (result.status) {
         case ApiStatus.success:
@@ -42,33 +47,79 @@ class MyRouter {
               var item = Profile.fromJson(e);
               print("Profile =>${item.toJson()}");
 
+              /// check local data
+              var localDevice = devices?.firstWhereOrNull((e) => e.mac == item.mac || e.phone == item.phone);
+
+              /// outputs and timers
+              item.relays = [];
               if (e['outStates'] != null) {
-                item.relays = (e['outStates'] as String).split('').map((relay) {
-                  return Relay(label: '', state: (relay) == '1', type: 'switch');
-                }).toList();
+                List labels = (item.o_labels ?? "").split(',');
+                List states = splitStringByTwoChars(e['outStates'] as String);
+
+                labels = [...labels, ...List.filled(states.length - labels.length, "")];
+                states.forEachIndexed((i, e) {
+                  item.relays?.add(
+                    Relay(
+                        label: labels[i] ?? localDevice?.relays?[i].label ?? '',
+                        state: (e[1]) == '1',
+                        type: localDevice?.relays?[i].type ?? 'switch',
+                        action: localDevice?.relays?[i].action ?? e[0],
+                        actionTime: localDevice?.relays?[i].actionTime ?? 3,
+                        color: localDevice?.relays?[i].color),
+                  );
+                });
               }
+
               if (e['timers'] != null) {
                 List timers = e['timers'].split(',');
-
                 timers.forEachIndexed((i, e) {
-                  if(e != "-") item.relays?[i].timer = RelayTimer(timer: e);
+                  if (e != "-") item.relays?[i].timer = RelayTimer(timer: e);
                 });
               }
 
-              if (e['programs'] != null) {
+              /// inputs
+              item.temps = [];
+              if (e['temps'] != null) {
+                List states = (e['temps'] as String).split(',');
+                states.forEachIndexed((i, e) {
+                  item.temps?.add(double.tryParse(e) ?? 0.0);
+                });
+              }
+
+              /// inputs
+              item.inputs = [];
+              if (e['inStates'] != null) {
+                List states = (e['inStates'] as String).split('');
+                List? labels = item.i_labels?.split(',');
+                states.forEachIndexed((i, e) {
+                  item.inputs?.add(Input(state: states[i] == '1', label: labels?[i] ?? "", color: localDevice?.inputs?[i].color));
+                });
+              }
+
+              /// scenarios
+              item.scenario = [];
+
+              if (e['programs'] != null && (e['programs'] as String).isNotEmpty) {
                 List prgs = e['programs'].split(',');
                 prgs.forEachIndexed((i, e) {
-                  if(e != "-")item.inputs?[i] = Input(value: e);
+                  if (e != "-") item.scenario?.add(Scenario(value: e.replaceAll('-', '')));
                 });
               }
-              if (e['inStates'] != null) {
-                item.inputs = (e['inStates'] as String).split('').map((relay) {
-                  return Input(label: '', state: (relay) == '1');
-                }).toList();
+
+              /// analog
+              if (e['a_labels'] != null) {
+                List labels = (e['a_labels'] as String).split(',');
+                labels = [...labels, ...List.filled((item.analog?.length ?? 0) - labels.length, "")];
+
+                labels.forEachIndexed((i, e) {
+                  item.analog?[i].label = e;
+                });
               }
+
               list.add(item);
             }
           }
+
           if (list.length == 1) {
             Get.to(() => Home(
                   device: list.first,
@@ -84,7 +135,7 @@ class MyRouter {
               pText: 'خروج',
               isDismissible: false,
               cText: 'تلاش مجدد',
-              cancelCallBack: (){
+              cancelCallBack: () {
                 Get.back();
                 MyRouter().routeIntro();
               },
