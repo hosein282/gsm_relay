@@ -10,6 +10,7 @@ class Model {
     this.outputs,
     this.inputs,
     this.lastVersion,
+    this.forceVersion,
     this.gsm,
     this.wifi,
     this.rf,
@@ -20,6 +21,7 @@ class Model {
   int? outputs;
   int? inputs;
   int? lastVersion;
+  int? forceVersion;
   bool? gsm;
   bool? wifi ;
   bool? rf;

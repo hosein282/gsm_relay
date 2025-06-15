@@ -1,3 +1,4 @@
+import 'package:gsm_relay/data/models/relay/log_model.dart';
 import 'package:gsm_relay/data/models/relay/relay.dart';
 
 import '../../models/relay/profile.dart';
@@ -20,6 +21,10 @@ abstract class LocalRepositoryApplication {
   String? getRefreshToken();
 
   String? getToken();
+
+   saveLogs(List<LogModel> list);
+  Future<List<LogModel>> loadLogs();
+  clearLogs();
 
   wipe();
 }

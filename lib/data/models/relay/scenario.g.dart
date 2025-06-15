@@ -7,6 +7,7 @@ part of 'scenario.dart';
 // **************************************************************************
 
 Scenario _$ScenarioFromJson(Map<String, dynamic> json) => Scenario(
+  inType: json['inType'] as String?,
   input: json['input'] as int?,
   outPin: json['outPin'] as int?,
   outValue: json['outValue'] as num?,
@@ -16,6 +17,7 @@ Scenario _$ScenarioFromJson(Map<String, dynamic> json) => Scenario(
   key: json['key'] as String?,
   condition: json['condition'] as String?,
   outState: json['outState'] as bool?,
+  active: json['active'] as bool?,
   isLoading: json['isLoading'] as bool,
 );
 
@@ -29,6 +31,7 @@ Map<String, dynamic> _$ScenarioToJson(Scenario instance) {
     }
   }
 
+  writeNotNull('inType', instance.inType);
   writeNotNull('input', instance.input);
   writeNotNull('outPin', instance.outPin);
   writeNotNull('outValue', instance.outValue);
@@ -37,6 +40,7 @@ Map<String, dynamic> _$ScenarioToJson(Scenario instance) {
   writeNotNull('value', instance.value);
   writeNotNull('key', instance.key);
   writeNotNull('condition', instance.condition);
+  writeNotNull('active', instance.active);
   writeNotNull('outState', instance.outState);
   writeNotNull('isLoading', instance.isLoading);
   return val;

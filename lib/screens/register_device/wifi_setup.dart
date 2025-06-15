@@ -1,11 +1,11 @@
+import 'dart:ffi';
+import 'dart:math';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:gsm_relay/screens/register_device/wifi_setup_viewmodel.dart';
-import 'package:gsm_relay/utils/widgets/dialog.dart';
 import 'package:gsm_relay/utils/widgets/snack_bar.dart';
-import 'package:wifi_iot/wifi_iot.dart';
 import 'package:wifi_scan/wifi_scan.dart';
 import '../../data/constants/constants.dart';
 import '../../data/models/relay/model.dart';
@@ -15,13 +15,16 @@ import '../../utils/widgets/modal.dart';
 import '../home/home.dart';
 
 class WifiRegister extends StatelessWidget {
-  WifiRegister({required this.deviceModel, super.key});
+  WifiRegister({required this.deviceModel, super.key,this.isUpdate});
+  bool? isUpdate ;
   Model deviceModel;
   WifiRegisterViewmodel viewModel = Get.put(WifiRegisterViewmodel());
   @override
   Widget build(BuildContext context) {
+    viewModel.isUpdate= isUpdate??false;
     return PopScope(
-      onPopInvoked: (a) async {
+      onPopInvokedWithResult: (_,a){
+        print(a);
         Get.delete<WifiRegisterViewmodel>();
       },
       child: Scaffold(
@@ -30,7 +33,7 @@ class WifiRegister extends StatelessWidget {
           child: ListView(
             children: [
               SizedBox(
-                height: MediaQuery.of(context).size.height - 60 - MediaQuery.of(context).viewInsets.bottom,
+                height: MediaQuery.of(context).size.height - 80 - MediaQuery.of(context).viewInsets.bottom,
                 child: Column(
                   children: [
                     Expanded(
@@ -42,7 +45,7 @@ class WifiRegister extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  "انتخاب دستگاه",
+                                  "اتصال دستگاه",
                                   style: TextStyle(color: dark_black, fontSize: 16),
                                 ),
                               ],
@@ -50,7 +53,24 @@ class WifiRegister extends StatelessWidget {
                           ),
                           Obx(
                             () => viewModel.state.value == WifiSearchState.searching
-                                ? const SizedBox(height: 340, child: CupertinoActivityIndicator())
+                                ?  GetBuilder(
+                              init: WifiRegisterViewmodel(),
+                                  builder: (v) {
+                                    return Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        const SizedBox(height: 260,),
+                                        Transform.translate(
+                                            offset: Offset(cos(viewModel.animation?.value??0.0)*10,sin(viewModel.animation?.value??0)*10),
+                                            child: const Icon(Icons.search,size: 80,color: black,)),
+                                      ],
+                                    );
+
+                                    //   Transform.translate(
+                                    // offset: Offset(sin((viewModel.animation?.value??0.0))*10,-cos((viewModel.animation?.value??0.0))*10),
+                                    // child: SizedBox(height: 340, child:   Icon(Icons.search,size: 120,color: button_1,)));
+                                  }
+                                )
                                 :
 
                                 /// Send First API
@@ -60,8 +80,8 @@ class WifiRegister extends StatelessWidget {
                                           const SizedBox(
                                               height: 300,
                                               child: Icon(
-                                                Icons.cast_connected_outlined,
-                                                size: 120,
+                                                Icons.wifi_protected_setup,
+                                                size: 80,
                                                 color: button_1,
                                               )),
                                           Obx(
@@ -70,14 +90,14 @@ class WifiRegister extends StatelessWidget {
                                                 Container(
                                                   margin: EdgeInsets.symmetric(vertical: 16),
                                                   width: 300,
-                                                  height: 20,
+                                                  height: 4,
                                                   decoration: BoxDecoration(color: Colors.black12, borderRadius: BorderRadius.circular(12)),
                                                 ),
                                                 AnimatedContainer(
                                                   duration: Duration(seconds: 1),
                                                   margin: EdgeInsets.symmetric(vertical: 16),
                                                   width: (viewModel.progress.value * 300) / 7,
-                                                  height: 20,
+                                                  height: 4,
                                                   decoration: BoxDecoration(color: Colors.blue, borderRadius: BorderRadius.circular(12)),
                                                 ),
                                               ],
@@ -143,26 +163,28 @@ class WifiRegister extends StatelessWidget {
                     ),
                     Column(
                       children: [
-                        BottomButton(
-                            title: "اتصال تست",
-                            minWidth: 320,
-                            onPressed: () async {
-                              viewModel.internetListener();
-                              viewModel.addDevice("D8:13:2A:7F:A2:29", Model(name: "G84-TR"));
-                              // bool connected = await WiFiForIoTPlugin.findAndConnect( "DSL_7884_6035",password: "Ib6861946");
-                              // bool connected = await WiFiForIoTPlugin.connect(
-                              //    "DSL_7884_6035",
-                              //    password: "Ib6861946",
-                              //  );
-                              // if(connected)print("CONNECTEDDDDDD");
-                            }),
+                        // BottomButton(
+                        //     title: "اتصال تست",
+                        //     minWidth: 320,
+                        //     onPressed: () async {
+                        //       viewModel.internetListener();
+                        //       viewModel.addDevice("D8:13:2A:7F:A2:29", Model(name: "G84-TR"));
+                        //       // bool connected = await WiFiForIoTPlugin.findAndConnect( "DSL_7884_6035",password: "Ib6861946");
+                        //       // bool connected = await WiFiForIoTPlugin.connect(
+                        //       //    "DSL_7884_6035",
+                        //       //    password: "Ib6861946",
+                        //       //  );
+                        //       // if(connected)print("CONNECTEDDDDDD");
+                        //     }),
                         const SizedBox(
                           height: 16,
                         ),
                         BottomButton(
-                            title: "جستجوی دستگاه",
+                            title: "جستجو",
                             minWidth: 320,
+                            isLoading: viewModel.isLoading.value,
                             onPressed: () {
+                              // Get.back();
                               // viewModel.addDevice("D7:13:2A:7F:A2:28");
                               viewModel.startScan();
                             }),
@@ -195,14 +217,22 @@ class WifiRegister extends StatelessWidget {
                 Obx(
                   () => selected.value.isNotEmpty
                       ? SizedBox(
-                          height: 46,
+                          height: 38,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                selected.value ?? "",
-                                style: TextStyle(color: button_4),
-                                textAlign: TextAlign.center,
+                              Row(
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 16.0,right: 8.0),
+                                    child: Icon(Icons.wifi,color: grey,size: 16,),
+                                  ),
+                                  Text(
+                                    selected.value ?? "",
+                                    style: TextStyle(color: button_4),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
                               ),
                               InkWell(
                                   onTap: () {
@@ -212,7 +242,7 @@ class WifiRegister extends StatelessWidget {
                             ],
                           ))
                       : SizedBox(
-                          height: 240,
+                          height: 140,
                           child: ListView.builder(
                             shrinkWrap: true,
                             itemCount: viewModel.fullList.length,
@@ -249,18 +279,19 @@ class WifiRegister extends StatelessWidget {
                         ),
                 ),
                 SizedBox(
-                  height: 24,
+                  height: 16,
                 ),
                 SizedBox(
-                  height: 60,
+                  height: 48,
                   child: TextFormField(
                     textAlign: TextAlign.left,
                     textAlignVertical: TextAlignVertical.top,
                     decoration: InputDecoration(
+                      prefixIcon: Icon(Icons.lock,color: grey,size: 16,),
                         hintText: "رمز وایفای",
                         hintStyle: TextStyle(fontSize: 16, color: grey),
                         contentPadding: EdgeInsets.all(12),
-                        border: OutlineInputBorder()),
+                    ),
                     style: const TextStyle(fontSize: 16, color: sharp),
                     controller: viewModel.wifiPasswordController,
                     onChanged: (value) {},
@@ -287,15 +318,23 @@ class WifiRegister extends StatelessWidget {
 
         final net = Wifi(ssid: selected.value, password: viewModel.wifiPasswordController.text);
         Navigator.pop(context);
-        showModalBottomSheet(
-            context: context,
-            elevation: 20,
-            backgroundColor: white,
-            useSafeArea: true,
-            isScrollControlled: true,
-            builder: (context) {
-              return formInputs(context, device, net, deviceModel);
-            });
+        if(isUpdate??false){
+          viewModel.connectWifi(device, net, deviceModel);
+
+        }else{
+          showModalBottomSheet(
+              context: context,
+              elevation: 20,
+              backgroundColor: white,
+              useSafeArea: true,
+              isScrollControlled: true,
+              builder: (context) {
+                if(deviceModel.name == null){
+                }
+                return formInputs(context, device, net, deviceModel);
+              });
+        }
+
       },
       submit: "ادامه",
     );

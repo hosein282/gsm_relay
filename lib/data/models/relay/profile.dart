@@ -20,6 +20,7 @@ class Profile {
       this.mac,
       this.operator,
       this.model,
+        this.net,
       this.signal,
       this.analog,
         this.temps,
@@ -39,6 +40,7 @@ class Profile {
       this.o_labels,
       this.i_labels,
       this.scenario,
+      this.version,
         this.admins
       });
 
@@ -48,6 +50,9 @@ class Profile {
   String? model;
   @JsonKey(name: 'signalQ')
   int? signal;
+  int? net;
+  @JsonKey(name: 'ver')
+  int? version;
   List<ADC>? analog;
   List<num>? temps;
   num? temp0;
@@ -73,22 +78,6 @@ class Profile {
 
   factory Profile.fromJson(Map<String, dynamic> json) => _$ProfileFromJson(json);
 
-  // factory Profile.fromModel(String model){
-  //   String outStates =  '';
-  //   String inStates = '';
-  //   switch (model){
-  //     case 'G84-T' :
-  //       outStates = '00000000';
-  //       inStates = '0000';
-  //       break;
-  //     case 'G44-T' :
-  //       outStates = '0000';
-  //       inStates = '0000';
-  //       break;
-  //   }
-  //
-  //   return Profile(model: model);
-  // }
 
   Map<String, dynamic> toJson() => _$ProfileToJson(this);
 }

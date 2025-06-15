@@ -55,7 +55,7 @@ return  Profile(
   setting: Setting(
     callOnAlert: (data.split("/")[3] == "1"),
     securityMode: data.split("/")[4] == "1",
-    notifySwitchOn: data.split("/")[5] == "1",
+    notifyScenarios: data.split("/")[5] == "1",
     remoteCount: int.tryParse(data.split("/")[6]),
   )
 );

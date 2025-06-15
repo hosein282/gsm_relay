@@ -13,6 +13,8 @@ Profile _$ProfileFromJson(Map<String, dynamic> json) => Profile(
     outStates: json['outStates'] as String?,
     inStates: json['inStates'] as String?,
     connected: json['connected'] as int?,
+    net: json['net'] as int?,
+    version: json['ver'] as int?,
     signal: json['signalQ'] as int?,
     operator: json['operator'] as String?,
     a_labels: json['a_labels'] as String?,
@@ -20,25 +22,21 @@ Profile _$ProfileFromJson(Map<String, dynamic> json) => Profile(
     i_labels: json['i_labels'] as String?,
     phone: json['phone'] as String?,
     email: json['email'] as String?,
-    analog: (json['analog'].runtimeType == List) ?
-     [...json['analog'].map((e)=>ADC(label: e['label'] ?? "" , voltage: e['voltage']??0.0))]
+    analog: (json['analog'].runtimeType == List)
+        ? [...json['analog'].map((e) => ADC(label: e['label'] ?? "", voltage: e['voltage'] ?? 0.0))]
         : (json['analog'] as String?)?.split(',').map((e) => ADC(voltage: int.tryParse(e))).toList(),
     status: json['status'] as String?,
     relays: (json['relays'] as List<dynamic>?)?.map((e) => Relay.fromJson(e as Map<String, dynamic>)).toList(),
     scenario: (json['scenario'] as List<dynamic>?)?.map((e) => Scenario.fromJson(e as Map<String, dynamic>)).toList(),
     inputs: (json['inputs'] as List<dynamic>?)?.map((e) => Input.fromJson(e as Map<String, dynamic>)).toList(),
-    admins: (json['admins'] as String?)?.split(",").map((e) => e != "null" ? e : "").toList(),
-    pwm: (json['pwm'] as String?)?.split(',').map((e) {
-      return Pwm(value: int.tryParse(e));
-    }).toList(),
+    admins: (json['admins'] as List<dynamic>?)?.map((e) => e.toString()).toList(), //String?)?.split(",").map((e) => e != "null" ? e : "").toList(),
+    pwm: ((json['pwm'].toString()).length == 1)
+        ? [Pwm(value: int.tryParse(json['pwm'] ?? "0"))]
+        : (json['pwm'] as String?)?.split(',').map((e) => Pwm(value: int.tryParse(e))).toList(),
     lastUpdate: (json['lastUpdate'] as num?)?.toInt(),
-    // setting: json['setting'] == null || (json['setting'] as String) == ""
-    //     ? null
-    //     :
-    // Setting.fromJson(
-    //     json['setting'] as dynamic,
-    // ),
-    settingList: json['setting'] as dynamic);
+    setting: (json['setting'].runtimeType == String) ? Setting(setting: json['setting'])  :
+    (json['setting'].runtimeType == Map) ? Setting.fromJson((json['setting']))  : null      ,
+    settingList: json['settingList'] as dynamic);
 
 Map<String, dynamic> _$ProfileToJson(Profile instance) {
   final val = <String, dynamic>{};
@@ -51,6 +49,8 @@ Map<String, dynamic> _$ProfileToJson(Profile instance) {
 
   writeNotNull('label', instance.label);
   writeNotNull('mac', instance.mac);
+  writeNotNull('net', instance.net);
+  writeNotNull('ver', instance.version);
   writeNotNull('model', instance.model);
   writeNotNull('outStates', instance.outStates);
   writeNotNull('inStates', instance.inStates);

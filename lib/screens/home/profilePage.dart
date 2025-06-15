@@ -8,12 +8,13 @@ import '../../data/constants/constants.dart';
 import '../../data/models/relay/profile.dart';
 import '../../utils/widgets/font_family.dart';
 import '../../utils/widgets/modal.dart';
+import '../register_device/profile_select.dart';
 import '../register_device/sim_register.dart';
 import 'home.dart';
 
 class ProfilePage extends StatelessWidget {
-   ProfilePage({required this.viewModel,required this.device,super.key});
-   Profile device;
+   ProfilePage({required this.viewModel,super.key});
+   // Profile device;
 
 HomeViewModel viewModel;
   @override
@@ -21,22 +22,25 @@ HomeViewModel viewModel;
     return Column(
       children: [
 
-        Align(
-          alignment: Alignment.centerRight,
-          child: Padding(
-            padding: const EdgeInsets.only(right: 16.0, top: 8, bottom: 8, left: 8),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Align(
-                  alignment: Alignment.topCenter,
-                  child: Icon(
-                    Icons.electrical_services,
-                    color: black,
+        Container(
+          decoration: BoxDecoration(color: b3),
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 16.0, top: 8, bottom: 8, left: 24),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Align(
+                    alignment: Alignment.topCenter,
+                    child: Icon(
+                      Icons.electrical_services,
+                      color: black,
+                    ),
                   ),
-                ),
-                Text("مشخصات دستگاه", style: TextStyle(color: button_1, fontFamily: MyFont.bold), textDirection: TextDirection.rtl),
-              ],
+                  Text("حساب کاربری", style: TextStyle(color: button_1, fontFamily: MyFont.bold), textDirection: TextDirection.rtl),
+                ],
+              ),
             ),
           ),
         ),
@@ -44,23 +48,59 @@ HomeViewModel viewModel;
           padding: const EdgeInsets.symmetric(horizontal: 24),
           shrinkWrap: true,
           children: [
-            buildRowDetail(title: "نام دستگاه", desc: device.label ?? ""),
-            buildRowDetail(title: "مدل", desc: device.model ?? ""),
-            buildRowDetail(title: "تعداد خروجی", desc: device.outStates?.length.toString() ?? ""),
-            buildRowDetail(title: "تعداد ورودی", desc: device.inStates?.length.toString() ?? ""),
-            buildRowDetail(title: "شماره سریال", desc: device.mac ?? ""),
-            buildRowDetail(title: "اپراتور", desc: device.operator ?? "ندارد"),
-            buildRowDetail(title: "شماره سیم دستگاه", desc: device.phone ?? "ثبت نشده"),
-            InkWell(
-                onTap: () => viewModel.logOut(),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16.0),
-                  child: Text(
-                    "خروج از حساب کاربری",
-                    style: TextStyle(color: Colors.red, fontSize: 16),
+            buildRowDetail(title: "نام دستگاه", desc: viewModel.device.value.label ?? ""),
+            buildRowDetail(title: "مدل", desc: viewModel.device.value.model ?? ""),
+            buildRowDetail(title: "تعداد خروجی", desc: ((viewModel.device.value.outStates?.length??1)~/2).toString() ?? ""),
+            buildRowDetail(title: "تعداد ورودی", desc: viewModel.device.value.inStates?.length.toString() ?? ""),
+            buildRowDetail(title: "شماره سریال", desc: viewModel.device.value.mac ?? ""),
+            buildRowDetail(title: "اپراتور", desc: viewModel.device.value.operator ?? "ندارد"),
+            buildRowDetail(title: "شماره سیم دستگاه", desc: viewModel.device.value.phone ?? "ثبت نشده"),
+            Divider(color: gradienr_1,height: 6,),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    viewModel.user.phone??"",
+                    style: const TextStyle(color: black, fontSize: 16),
                     textDirection: TextDirection.rtl,
                   ),
-                )),
+                  Text(
+                    "شماره همراه کاربر",
+                    style: const TextStyle(color: grey, fontSize: 12),
+                    textDirection: TextDirection.rtl,
+                  ),
+
+                ],
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                viewModel.mqtt?.client.unsubscribe("sub/${viewModel.device.value.mac}");
+                viewModel.mqtt?.client.disconnect();
+                Get.off(DeviceSelect(profiles: viewModel.profiles));
+              },
+              child: const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12.0),
+                child: Text(
+                  "مدیریت دستگاهها",
+                  style: TextStyle(color: black, fontSize: 14),
+                  textDirection: TextDirection.rtl,
+                ),
+              ),
+            ),
+           const SizedBox(height: 8),
+
+            ElevatedButton(
+              onPressed: () => viewModel.logOut(),
+              child: const Text(
+                "خروج از حساب کاربری",
+                style: TextStyle(color: Colors.red, fontSize: 16),
+                textDirection: TextDirection.rtl,
+              ),
+            ),
           ],
         ),
       ],
@@ -84,7 +124,7 @@ HomeViewModel viewModel;
                    style: const TextStyle(fontSize: 20, color: button_1, fontWeight: FontWeight.w900),
                    controller: viewModel.deviceNameController,
                    onChanged: (value) {
-                     if (value != (device.label ?? "")) {
+                     if (value != (viewModel.device.value.label ?? "")) {
                        viewModel.labelIsEdited.value = true;
                      } else {
                        viewModel.labelIsEdited.value = false;

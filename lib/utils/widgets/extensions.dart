@@ -1,11 +1,20 @@
-
+import 'dart:ui';
+import 'package:flutter/material.dart';
 
 import 'package:shamsi_date/shamsi_date.dart';
 
+extension ListExtensions on List<double> {
+  double average() {
+    if (isEmpty) return 0;
+    return reduce((a, b) => a + b) / length;
+  }
+}
+
 extension LocalPhone on String {
-  String localizePhone(){
+  String localizePhone() {
     return "0${substring(3)}";
   }
+
   String convertHexUnicodeToString() {
     String result = "";
     for (int i = 0; i < this.length; i += 4) {
@@ -17,8 +26,7 @@ extension LocalPhone on String {
   }
 }
 
-
-extension LocalTime on int{
+extension LocalTime on int {
   String localDateTime() {
     var date = DateTime.fromMillisecondsSinceEpoch(this * 1000);
     Jalali s = date.toJalali();
@@ -28,9 +36,11 @@ extension LocalTime on int{
 
   String passedTime() {
     final DateTime dateTime = DateTime.fromMillisecondsSinceEpoch(this * 1000);
-    Duration dist = dateTime.difference(DateTime.now()).abs();
-
-    if (dist.inDays > 0 && dist.inDays < 8 && dist.inHours > 24) {
+    var now =  DateTime.now();
+    Duration dist = now.difference(dateTime);
+    if (dist.inDays > 60) {
+      return "هیچ وقت";
+    } else if (dist.inDays > 0 && dist.inDays < 8 && dist.inHours > 24) {
       return "${dist.inDays} روز پیش ";
     } else if (dist.inDays > 7) {
       return "${dist.inDays ~/ 7} هفته پیش ";
@@ -51,16 +61,29 @@ extension LocalTime on int{
   }
 }
 
-
 List<String> splitStringByTwoChars(String input) {
   List<String> result = [];
+  if (input.length < 2) {
+    input += "0";
+  }
   for (int i = 0; i < input.length; i += 2) {
     int end = (i + 2 < input.length) ? i + 2 : input.length;
     result.add(input.substring(i, end));
   }
   return result;
 }
-
+extension GlobalKeyExtension on GlobalKey {
+  Rect? get globalPaintBounds {
+    final renderObject = currentContext?.findRenderObject();
+    final translation = renderObject?.getTransformTo(null).getTranslation();
+    if (translation != null && renderObject?.paintBounds != null) {
+      final offset = Offset(translation.x, translation.y);
+      return renderObject!.paintBounds.shift(offset);
+    } else {
+      return null;
+    }
+  }
+}
 // extension LocalTimeonDate on String{
 //   String localDateTime(){
 //     var date = DateTime.fromMillisecondsSinceEpoch(this * 1000 );

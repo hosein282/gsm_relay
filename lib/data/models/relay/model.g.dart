@@ -12,6 +12,7 @@ Model _$ModelFromJson(Map<String, dynamic> json) => Model(
     outputs: json['outputs'] as int?,
     inputs: json['inputs'] as int?,
     lastVersion: json['lastVersion'] as int?,
+  forceVersion: json['forceVersion'] as int?,
     gsm: json['gsm'] as bool?,
     wifi: json['wifi'] as bool?,
     temperature: json['temperature'] as bool?,
@@ -32,6 +33,7 @@ Map<String, dynamic> _$ModelToJson(Model instance) {
   writeNotNull('outputs', instance.outputs);
   writeNotNull('inputs', instance.inputs);
   writeNotNull('lastVersion', instance.lastVersion);
+  writeNotNull('forceVersion', instance.forceVersion);
   writeNotNull('gsm', instance.gsm);
   writeNotNull('wifi', instance.wifi);
   writeNotNull('rf', instance.rf);

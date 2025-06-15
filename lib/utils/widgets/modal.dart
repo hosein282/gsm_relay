@@ -65,19 +65,26 @@ class MyBottomSheet extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    BottomButton(
-                      minWidth: 140,
-                      title: submit??"ذخیره",
-                      onPressed: onSubmit??(){},
+                    Expanded(
+                      child: BottomButton(
+                        padding: 4,
+                        minWidth: 140,
+                        title: submit??"ذخیره",
+                        onPressed: onSubmit??(){},
+                      ),
                     ),
-                    BottomButton(
-                      minWidth: 140,
-                      bgColor: base,
-                      txtColor: grey,
-                      title: cancel?? "انصراف",
-                      onPressed:onCloseTap?? () {
-                        Navigator.pop(context);
-                      },
+                    Expanded(
+                      child: BottomButton(
+                        minWidth: 140,
+                        padding: 4,
+
+                        bgColor: base,
+                        txtColor: grey,
+                        title: cancel?? "انصراف",
+                        onPressed:onCloseTap?? () {
+                          Navigator.pop(context);
+                        },
+                      ),
                     ),
                   ],
                 ),

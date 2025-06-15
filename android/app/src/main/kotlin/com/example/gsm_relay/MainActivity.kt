@@ -1,4 +1,4 @@
-package com.example.gsm_relay
+package com.atbcode.viio
 
 import android.annotation.SuppressLint
 import io.flutter.embedding.android.FlutterFragmentActivity

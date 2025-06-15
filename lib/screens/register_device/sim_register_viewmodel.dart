@@ -52,6 +52,7 @@ class SimRegisterViewModel extends GetxController {
     // TODO: implement onReady
     super.onReady();
     user = localRepository.getUser();
+    update();
   }
 
   sendSms() async {
@@ -76,7 +77,7 @@ class SimRegisterViewModel extends GetxController {
         smsState.value = SmsState.complete;
 
         // Handle message
-        print(message.body);
+        // print(message.body);
         if (message.address != phone || message.body == null) {
           return;
         }
@@ -170,6 +171,7 @@ class SimRegisterViewModel extends GetxController {
 
           CustomSnackBar(status: SnackStatus.success, text: result.data!.data['message']);
           Get.offAll(Splash());
+          MyRouter().routeIntro();
         }
 
         break;

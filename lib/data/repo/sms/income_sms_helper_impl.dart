@@ -8,7 +8,7 @@ class IncomeSmsHelperImpl implements IncomeSmsHelper{
   backgrounMessageHandler(SmsMessage message) async {
 
     //Handle background message
-    print(message);
+    // print(message);
 
 
   }

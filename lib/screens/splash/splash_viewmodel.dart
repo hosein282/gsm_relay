@@ -9,10 +9,13 @@ class SplashViewModel extends GetxController {
   void onReady() async {
     // TODO: implement onReady
     super.onReady();
-    await Future.delayed(Duration(seconds: 2),);
+    await Future.delayed(Duration(seconds:2),);
   // localRepository.wipe();
     MyRouter().routeIntro();
   }
+
+
+
 
 
 }

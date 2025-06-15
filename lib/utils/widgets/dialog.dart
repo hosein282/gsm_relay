@@ -26,15 +26,15 @@ class CustomDialog {
         this.pText,
         this.isLoading = false,
         this.cText,
-        this.height = 180,
-        this.width = 300,
+        this.height = 220,
+        this.width = 320,
         this.pColor,
         this.isDismissible = true,
         this.cancelCallBack,
         required this.proceedCallBack});
 
   Future<bool> onWillPop() async {
-    print(subTitle.runtimeType);
+    // print(subTitle.runtimeType);
     await Get.defaultDialog<bool>(
 
       barrierDismissible: isDismissible,
@@ -48,9 +48,9 @@ class CustomDialog {
       },
       backgroundColor: Colors.transparent,
       content: Container(
-        padding: EdgeInsets.symmetric(horizontal:8),
+        padding:const EdgeInsets.symmetric(horizontal:8),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(24),
           color:base,
         ),
         height: height,
@@ -62,6 +62,8 @@ class CustomDialog {
               flex: 2,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+
                 children: [
                   const SizedBox(
                     height: 14,
@@ -83,17 +85,16 @@ class CustomDialog {
                   else if(subTitle.runtimeType == String)
                   Text(
                     subTitle,
-                    style: TextStyle(
+                    style: const TextStyle(
                         color: dark_black,
-                        fontWeight: FontWeight.w700,
                         height: 1.8,
                         fontSize: 14.0),
                     textAlign: TextAlign.center,
                     textDirection:  TextDirection.rtl ,
                   ),
-                  SizedBox(
-                    height: 16,
-                  ),
+                  // SizedBox(
+                  //   height: 16,
+                  // ),
                 ],
               ),
             ),
@@ -109,22 +110,18 @@ class CustomDialog {
                           onTap: cancelCallBack,
                           child: Container(
                             height: 56,
-
+                            margin: EdgeInsets.symmetric(horizontal: 4),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                                border: Border(
-                                  top: BorderSide(width: .5, color: dark_black),
-                                  left: Get.locale?.languageCode == 'fa'
-                                      ? BorderSide.none
-                                      : BorderSide(width: .5, color: dark_black),
-                                  right: Get.locale?.languageCode == 'fa'
-                                      ? BorderSide(width: .5, color: dark_black)
-                                      : BorderSide.none,
-                                )),
+                              borderRadius: BorderRadius.circular(24),
+                              border:
+                              Border.all(width: 1, color: grey),
+
+                            ),
                             child: Text(
                               cText ?? "خیر" ,
                               style: const TextStyle(
-                                  color: black,
+                                  color: grey,
                                   fontWeight: FontWeight.w700,
                                   fontStyle: FontStyle.normal,
                                   fontSize: 14.0),
@@ -136,12 +133,15 @@ class CustomDialog {
                       child: InkWell(
                         onTap: proceedCallBack,
                         child: Container(
-                          height: 56,
+                          height: 58,
+                          margin: EdgeInsets.symmetric(horizontal: 4),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                              border: Border(
-                                top: BorderSide(width: .5, color: dark_black),
-                              )),
+                            borderRadius: BorderRadius.circular(24),
+                              border:
+                                 Border.all(width: 1, color: pColor?? primary),
+
+                      ),
                           child:
                                Text(
                             pText ?? "بله",

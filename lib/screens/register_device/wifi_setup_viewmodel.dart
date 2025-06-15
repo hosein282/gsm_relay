@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/cupertino.dart';
@@ -17,6 +18,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:wifi_iot/wifi_iot.dart';
 import 'package:wifi_scan/wifi_scan.dart';
 
+import '../../data/constants/constants.dart';
 import '../../data/models/relay/model.dart';
 import '../../data/models/relay/profile.dart';
 import '../../data/models/relay/wifi.dart';
@@ -29,13 +31,16 @@ import '../../utils/widgets/snack_bar.dart';
 import '../../utils/widgets/splash_route.dart';
 import 'sim_register.dart';
 
-class WifiRegisterViewmodel extends GetxController {
+class WifiRegisterViewmodel extends GetxController with GetSingleTickerProviderStateMixin {
   RemoteRepositoryImpl remoteRepository = Get.find(tag: "remote");
   LocalRepositoryApplicationImpl localRepository = Get.find(tag: "application");
 
   RxBool isLoading = false.obs;
   RxBool isConnecting = false.obs;
   RxBool isConnected = false.obs;
+  bool isUpdate = false;
+
+  bool useWifi = false;
 
   Rx<WifiSearchState> state = WifiSearchState.searching.obs;
 
@@ -54,38 +59,57 @@ class WifiRegisterViewmodel extends GetxController {
   StreamSubscription<List<ConnectivityResult>>? subscription;
   StreamSubscription<List<WiFiAccessPoint>>? subscriptionScan;
 
+  Animation<double>? animation;
+  late AnimationController controller;
+  int randX = 10;
+  int randY = -5;
+
   @override
   void onReady() {
     // TODO: implement onReady
     super.onReady();
     // internetListener();
+    controller = AnimationController(vsync: this, duration: Duration(seconds: 3));
+    animation = Tween<double>(begin: 0, end: 6.28319).animate(controller)
+      ..addListener(() {
+        if (controller.isCompleted) {
+          randX = -20 + Random().nextInt(20);
+          randY = -16 + Random().nextInt(18);
+          // print(randX);
+          // print(randY);
+          controller.repeat();
+        }
+        update();
+      });
+
+    controller.forward();
+
     user = localRepository.getUser();
     startScan();
     internetListener();
   }
 
   @override
-  onClose() {
-    super.onClose();
+  onClose(){
     timer.cancel();
+    controller.dispose();
     subscription?.cancel();
     subscriptionScan?.cancel();
-
+ super.onClose();
   }
-
   late Timer timer;
 
   internetListener() async {
     // Received changes in available connectivity types!
     final List<ConnectivityResult> connectivityResult = await (Connectivity().checkConnectivity());
 
-
 // This condition is for demo purposes only to explain every connection type.
 // Use conditions which work for your requirements.
-    print(connectivityResult);
+//     print(connectivityResult);
     if (connectivityResult.contains(ConnectivityResult.mobile)) {
       // Mobile network available.
     } else if (connectivityResult.contains(ConnectivityResult.wifi)) {
+      useWifi = true;
       // Wi-fi is available.
       // Note for Android:
       // When both mobile and Wi-Fi are turned on system will return Wi-Fi only as active network type
@@ -116,33 +140,34 @@ class WifiRegisterViewmodel extends GetxController {
     if (can == CanStartScan.noLocationPermissionDenied) {
     } else if (can == CanStartScan.yes) {
       isLoading.value = true;
+      WiFiScan.instance.startScan();
 
-      timer = Timer.periodic(Duration(seconds: 10), (t) async {
-        final isScanning = await WiFiScan.instance.startScan();
-
-
+      timer = Timer.periodic(Duration(seconds: 5), (t) async {
+        // final isScanning = await WiFiScan.instance.startScan();
         isLoading.value = true;
 
         // final temp = await WiFiScan.instance.getScannedResults();
-        subscriptionScan= WiFiScan.instance.onScannedResultsAvailable.listen((temp){
+        subscriptionScan = WiFiScan.instance.onScannedResultsAvailable.listen((temp) {
           fullList.clear();
           list.clear();
           fullList.addAll(temp);
-          fullList.sort((a,b)=> b.level.compareTo(a.level) );
+          fullList.sort((a, b) => b.level.compareTo(a.level));
 
-          temp.forEach((e)=>print(e.ssid));
+          temp.forEach((e) => print(e.ssid));
           for (var e in temp) {
-            if (e.ssid.isNotEmpty && e.ssid.contains("RELEX")) {
+            if (e.ssid.isNotEmpty && e.ssid.contains("VIIO-")) {
               list.add(e);
               fullList.remove(e);
+              isLoading.value = false;
+              subscriptionScan?.cancel();
             }
           }
-          subscriptionScan?.cancel();
-          isLoading.value = false;
-          state.value = WifiSearchState.found;
-
+          // subscriptionScan?.cancel();
+          // isLoading.value = false;
+          if (list.isNotEmpty) {
+            state.value = WifiSearchState.found;
+          }
         });
-
       });
     }
     //  list.value = await WiFiForIoTPlugin.loadWifiList();
@@ -150,7 +175,7 @@ class WifiRegisterViewmodel extends GetxController {
 
   Wifi prevWifi = Wifi();
 
-  connectWifi(WiFiAccessPoint device, Wifi wifi,Model deviceModel) async {
+  connectWifi(WiFiAccessPoint device, Wifi wifi, Model deviceModel) async {
     state.value = WifiSearchState.connecting;
 
     subscription?.cancel();
@@ -165,7 +190,7 @@ class WifiRegisterViewmodel extends GetxController {
       await WiFiForIoTPlugin.disconnect();
     }
     for (int i = 0; i < 3; i++) {
-      debugPrint("try ${i + 1} to connect to ${device.ssid}");
+      // print("try ${i + 1} to connect to ${device.ssid}");
       isConnecting.value = true;
       var connected = await WiFiForIoTPlugin.connect(
         device.ssid,
@@ -182,7 +207,7 @@ class WifiRegisterViewmodel extends GetxController {
         await Future.delayed(Duration(seconds: 2));
 
         progress.value = 2;
-        postDeviceWifi(device, wifi,deviceModel);
+        postDeviceWifi(device, wifi, deviceModel);
 
         break;
       }
@@ -193,36 +218,36 @@ class WifiRegisterViewmodel extends GetxController {
     // remoteRepository.setupDeviceWifi();
   }
 
-  postDeviceWifi(WiFiAccessPoint wifi, Wifi netDevice,Model deviceModel) async {
+  postDeviceWifi(WiFiAccessPoint wifi, Wifi netDevice, Model deviceModel) async {
     progress.value = 3;
+    subscriptionScan?.cancel();
 
     await Future.delayed(Duration(seconds: 2), () {});
 
-    ApiResult<http.Response> response = await remoteRepository.setupDeviceWifi(netDevice,deviceModel.name??"");
+    ApiResult<http.Response> response = await remoteRepository.setupDeviceWifi(netDevice, deviceModel.name ?? "");
     switch (response.status) {
       case ApiStatus.success:
         if (response.data != null) {
           var data = jsonDecode(response.data!.body);
-          print(response.data!);
+          // print(response.data!);
           if (data["status"] == "received") {
             progress.value = 5;
             // await WiFiForIoTPlugin.removeWifiNetwork(wifi.ssid);
             await WiFiForIoTPlugin.disconnect();
-
-
             // postDeviceSp();
-            await Future.delayed(Duration(seconds: 3), () {
-
-            });
+            await Future.delayed(Duration(seconds: 3), () {});
             progress.value = 6;
             isConnecting.value = false;
             isConnected.value = true;
             subscriptionScan?.cancel();
 
-            await WiFiForIoTPlugin.forceWifiUsage(true);
-
-              addDevice(data["mac"],deviceModel);
-              return;
+            await WiFiForIoTPlugin.forceWifiUsage(useWifi);
+            if (isUpdate) {
+              updateDevice(data["mac"]);
+            } else {
+              addDevice(data["mac"], deviceModel);
+            }
+            return;
           }
         }
         break;
@@ -237,30 +262,65 @@ class WifiRegisterViewmodel extends GetxController {
     }
   }
 
-  addDevice(String mac,Model deviceModel) async {
+  addDevice(String mac, Model deviceModel) async {
     Profile profile = Profile(mac: mac, model: deviceModel.name);
 
-    if( deviceLabelController.text.length> 2){
+    if (deviceLabelController.text.length > 2) {
       profile.label = deviceLabelController.text;
     }
-    if( devicePhoneController.text.length == 11 ){
+    if (devicePhoneController.text.length == 11) {
       profile.phone = devicePhoneController.text;
     }
     ApiResult<dio.Response> result = await remoteRepository.addDevice(profile, user!.id!);
     switch (result.status) {
       case ApiStatus.success:
-        if(result.data!= null && result.data!.data["success"]){
+        if (result.data != null && result.data!.data["success"]) {
           progress.value = 7;
+          Get.offAll(() => Splash());
           MyRouter().routeIntro();
-          CustomSnackBar(status: SnackStatus.success,text : 'دستگاه با موفقیت ثبت شد');
-          print("Device Added Successfully!");
-
+          CustomSnackBar(status: SnackStatus.success, text: 'دستگاه با موفقیت ثبت شد');
+          // print("Device Added Successfully!");
         }
 
         break;
       case ApiStatus.failure:
         // if (result.error != null && (result.error!.message! as String).contains("duplicate key value violates unique constraint \"devices_mac_key\"")) {
-          // getMyDevices(supabase.auth.currentUser!.id);
+        // getMyDevices(supabase.auth.currentUser!.id);
+        // }
+        // print("Device Add Failed!");
+        state.value = WifiSearchState.searching;
+        CustomSnackBar(status: SnackStatus.error, text: "یک خطا رخ داده است");
+
+        // TODO: Handle this case.
+        break;
+      case null:
+        isConnecting.value = false;
+
+        print("Device Add Failed!");
+
+        // TODO: Handle this case.
+        break;
+    }
+  }
+
+  updateDevice(String mac) async {
+    Profile profile = Profile(
+      mac: mac,
+    );
+    ApiResult<dio.Response> result = await remoteRepository.updateDevice(profile, user!.id!);
+    switch (result.status) {
+      case ApiStatus.success:
+        if (result.data != null && result.data!.data["success"]) {
+          progress.value = 7;
+          MyRouter().routeIntro();
+          CustomSnackBar(status: SnackStatus.success, text: 'دستگاه با موفقیت ثبت شد');
+          print("Device Added Successfully!");
+        }
+
+        break;
+      case ApiStatus.failure:
+        // if (result.error != null && (result.error!.message! as String).contains("duplicate key value violates unique constraint \"devices_mac_key\"")) {
+        // getMyDevices(supabase.auth.currentUser!.id);
         // }
         print("Device Add Failed!");
         state.value = WifiSearchState.searching;

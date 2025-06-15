@@ -28,7 +28,7 @@ class MyRouter {
     RemoteRepositoryImpl remoteRepository = Get.find(tag: "remote");
     User? user = localRepository.getUser();
     List<Profile> list = [];
-
+    
     // var data = localRepository.getDeviceData();
     //
 
@@ -43,9 +43,11 @@ class MyRouter {
         case ApiStatus.success:
           var data = result.data!.data;
           if (data != null && (data["devices"] as List).isNotEmpty) {
+            Get.put(user, tag: "user");
+
             for (var e in data['devices'] as List) {
               var item = Profile.fromJson(e);
-              print("Profile =>${item.toJson()}");
+              // print("Profile =>${item.toJson()}");
 
               /// check local data
               var localDevice = devices?.firstWhereOrNull((e) => e.mac == item.mac || e.phone == item.phone);
@@ -61,11 +63,11 @@ class MyRouter {
                   item.relays?.add(
                     Relay(
                         label: labels[i] ?? localDevice?.relays?[i].label ?? '',
-                        state: (e[1]) == '1',
-                        type: localDevice?.relays?[i].type ?? 'switch',
-                        action: localDevice?.relays?[i].action ?? e[0],
-                        actionTime: localDevice?.relays?[i].actionTime ?? 3,
-                        color: localDevice?.relays?[i].color),
+                        state: ((e!=null && e.isNotEmpty)?(e?[1]):"1") == '1',
+                        type: (localDevice?.relays!= null && localDevice!.relays!.isNotEmpty )? (localDevice.relays![i].type) : 'switch',
+                        action: (localDevice?.relays!= null && localDevice?.relays![i].action != null)? (localDevice?.relays?[i].action) : e[0] ,
+                        actionTime:(localDevice?.relays!= null && localDevice?.relays![i].actionTime != null)? (localDevice!.relays![i].actionTime) : 3,
+                        color:(localDevice?.relays!= null && localDevice?.relays?[i].color != null)? (localDevice?.relays?[i].color): "" )  ,
                   );
                 });
               }
@@ -77,7 +79,7 @@ class MyRouter {
                 });
               }
 
-              /// inputs
+              /// temps
               item.temps = [];
               if (e['temps'] != null) {
                 List states = (e['temps'] as String).split(',');
@@ -89,10 +91,16 @@ class MyRouter {
               /// inputs
               item.inputs = [];
               if (e['inStates'] != null) {
-                List states = (e['inStates'] as String).split('');
-                List? labels = item.i_labels?.split(',');
+                List states =splitStringByTwoChars(e['inStates'] as String);// (e['inStates'] as String).split('');
+                List labels = item.i_labels?.split(',')??[];
+                labels = [...labels, ...List.filled((states.length ?? 0) - labels.length, "")];
+
                 states.forEachIndexed((i, e) {
-                  item.inputs?.add(Input(state: states[i] == '1', label: labels?[i] ?? "", color: localDevice?.inputs?[i].color));
+                  item.inputs?.add(Input(
+                      type:  ((e!=null && e.isNotEmpty)?(e?[0]):"0"),
+                      state: ((e!=null && e.isNotEmpty)?(e?[1]):"1") != (e?[0]??"0"),
+
+                      label: labels[i] ?? "" ));
                 });
               }
 
@@ -121,12 +129,12 @@ class MyRouter {
           }
 
           if (list.length == 1) {
-            Get.to(() => Home(
+            Get.offAll(() => Home(
                   device: list.first,
                   profiles: list,
                 ));
           } else {
-            Get.to(() => DeviceSelect(profiles: list));
+            Get.offAll(() => DeviceSelect(profiles: list));
           }
         case ApiStatus.failure:
           CustomDialog(

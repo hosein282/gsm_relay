@@ -21,27 +21,28 @@ class SignInPage extends StatelessWidget {
         child: ListView(
           // mainAxisAlignment: MainAxisAlignment.center,
           children: [
-           (MediaQuery.of(context).viewInsets.bottom==0)?
-            Padding(
-              padding: const EdgeInsets.only(top: 40.0),
-              child: Image.asset(
-                "asset/img/sign.jpg",
-                width: MediaQuery.of(context).size.width,
-              ),
-            ):SizedBox(),
-            SizedBox(
+            (MediaQuery.of(context).viewInsets.bottom == 0)
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 0.0),
+                    child: Image.asset(
+                      "asset/img/sign.jpg",
+                      width: MediaQuery.of(context).size.width,
+                    ),
+                  )
+                : const SizedBox(),
+            const SizedBox(
               height: 24,
             ),
             Text(
               "وارد حساب کاربری شوید ",
               style: TextStyle(
-                fontSize: 18,
+                fontSize: 16,
                 fontFamily: MyFont.regular,
                 color: base_blue,
               ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(
+            const SizedBox(
               height: 24,
             ),
 
@@ -51,15 +52,12 @@ class SignInPage extends StatelessWidget {
               height: 58,
               child: Directionality(
                 textDirection: TextDirection.rtl,
-
                 child: TextFormField(
-
                   textAlign: TextAlign.center,
-
+                  textDirection: TextDirection.ltr,
                   textInputAction: TextInputAction.next,
                   controller: viewModel.phoneController,
                   keyboardType: TextInputType.emailAddress,
-
                   style: const TextStyle(
                     fontSize: 16,
                     color: grey,
@@ -100,7 +98,7 @@ class SignInPage extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(
+            const SizedBox(
               height: 24,
             ),
             Container(
@@ -109,9 +107,9 @@ class SignInPage extends StatelessWidget {
               height: 58,
               child: Directionality(
                 textDirection: TextDirection.rtl,
-
                 child: TextFormField(
                   obscureText: true,
+                  textDirection: TextDirection.ltr,
                   textAlign: TextAlign.center,
                   controller: viewModel.passwordController,
                   keyboardType: TextInputType.visiblePassword,
@@ -121,39 +119,37 @@ class SignInPage extends StatelessWidget {
                   ),
                   onChanged: (value) {},
                   decoration: InputDecoration(
-                    focusColor: grey,
-                    //add prefix icon
-                    // prefixIcon: const Icon(Icons.phone_android, color: blue),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10.0),
-                      borderSide: BorderSide(color: blue),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: const BorderSide(color: blue, width: 1.0),
-                      borderRadius: BorderRadius.circular(10.0),
-                    ),
-                    fillColor: blue,
-                    hintText: "حداقل 8 کاراکتر",
-                    //make hint text
-                    hintStyle: TextStyle(
-                      color: Colors.black26,
-                      fontSize: 16,
-                      fontFamily: MyFont.regular,
-                      fontWeight: FontWeight.w400,
-                    ),
-                    //create lable
-                    labelText: "رمز عبور",
+                      focusColor: grey,
+                      //add prefix icon
+                      // prefixIcon: const Icon(Icons.phone_android, color: blue),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10.0),
+                        borderSide: BorderSide(color: blue),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: const BorderSide(color: blue, width: 1.0),
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
+                      fillColor: blue,
+                      hintText: "حداقل 8 کاراکتر",
+                      //make hint text
+                      hintStyle: TextStyle(
+                        color: Colors.black26,
+                        fontSize: 16,
+                        fontFamily: MyFont.regular,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      //create lable
+                      labelText: "رمز عبور",
 
-                    //lable style
-                    labelStyle: TextStyle(
-                      color: grey,
-                      fontSize: 16,
-                      fontFamily: MyFont.regular,
-
-                      fontWeight: FontWeight.w400,
-                    ),
-                    alignLabelWithHint: true
-                  ),
+                      //lable style
+                      labelStyle: TextStyle(
+                        color: grey,
+                        fontSize: 16,
+                        fontFamily: MyFont.regular,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      alignLabelWithHint: true),
                 ),
               ),
             ),
@@ -188,7 +184,10 @@ class SignInPage extends StatelessWidget {
                   viewModel.isRegister = true;
                   Get.to(ForgetPassword());
                 },
-                child: Text("ثبت نام",style: TextStyle(fontFamily: MyFont.bold,fontSize: 16),)),
+                child: Text(
+                  "ثبت نام",
+                  style: TextStyle(fontFamily: MyFont.bold, fontSize: 16),
+                )),
             const SizedBox(
               height: 24,
             ),

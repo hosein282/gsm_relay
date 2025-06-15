@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "846511678584",
+    "project_id": "relex-e5875",
+    "storage_bucket": "relex-e5875.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:846511678584:android:47c32a4b5372a2f84e798d",
+        "android_client_info": {
+          "package_name": "com.example.gsm_relay"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB4jXQBnMZ2k9sRVxuSNpLgpcpExdFPdsU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

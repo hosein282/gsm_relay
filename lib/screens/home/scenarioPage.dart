@@ -1,8 +1,13 @@
+import 'dart:convert';
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:gsm_relay/screens/home/home_viewmodel.dart';
 import 'package:gsm_relay/utils/widgets/font_family.dart';
+import 'package:crypto/crypto.dart';
 
 import '../../data/constants/constants.dart';
 import '../../data/models/relay/scenario.dart';
@@ -17,246 +22,364 @@ class ScenarioPage extends StatelessWidget {
   HomeViewModel viewModel;
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Obx(
-          () => ListView.builder(
-            shrinkWrap: true,
-            padding: EdgeInsets.zero,
-            itemCount: viewModel.device.value.scenario?.length ?? 0,
-            itemBuilder: (c, index) {
-              // Scenario? viewModel.device.value.scenario?[index] = viewModel.device.value.scenario?[index];
-              var cond = "";
-
-              String inVal = "";
-              String outVal = "";
-              if (viewModel.device.value.scenario?[index] != null &&
-                  viewModel.device.value.scenario?[index].value != null &&
-                  viewModel.device.value.scenario![index].value!.isNotEmpty) {
-                cond = viewModel.device.value.scenario?[index].value?[0] == "o" && viewModel.device.value.scenario?[index].condition == "=="
-                    ? "همسو با "
-                    : viewModel.device.value.scenario?[index].value?[0] == "o" && viewModel.device.value.scenario?[index].condition == "!="
-                        ? "معکوس"
-                        : viewModel.device.value.scenario?[index].condition == ">"
-                            ? "بیشتر از"
-                            : viewModel.device.value.scenario?[index].condition == "<"
-                                ? "کمتر از "
-                                : viewModel.device.value.scenario?[index].condition == "=="
-                                    ? "برابر با"
-                                    : "";
-
-                if (viewModel.device.value.scenario?[index].value?[0] == 'd') {
-                  if ((int.tryParse(viewModel.device.value.scenario?[index].value?.split(":")[2] ?? '0') ?? 0) == 1) {
-                    inVal = "روشن";
+    return Expanded(
+      child: Stack(
+        fit: StackFit.expand,
+        alignment: Alignment.topCenter,
+        // mainAxisAlignment: MainAxisAlignment.start,
+        children: [
+          Obx(
+            () =>
+                (viewModel.device.value.scenario == null
+                    || viewModel.device.value.scenario!.isEmpty)?
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.auto_awesome_mosaic_rounded,size: 80,color: gradienr_5,),
+                    Text("سناریویی ثبت نشده",style: TextStyle(color: gradienr_1),),
+                  ],
+                ):
+                ListView.builder(
+              padding: const EdgeInsets.only(bottom: 190),
+              itemCount: viewModel.device.value.scenario?.length ?? 0,
+              itemBuilder: (c, index) {
+                // Scenario? viewModel.device.value.scenario?[index] = viewModel.device.value.scenario?[index];
+                var item = viewModel.device.value.scenario?[index];
+                var cond = "";
+                String inVal = "";
+                String outVal = "";
+                String input = "";
+                String out = "";
+                String oOut = "";
+                ////
+                if (item?.inType == 'a') {
+                  if (
+                  viewModel.device.value.analog?[item?.input ?? 0].label != null &&
+                      viewModel.device.value.analog![item?.input ?? 0].label!.isNotEmpty) {
+                    input = viewModel.device.value.analog?[item?.input ?? 0].label ?? "";
                   } else {
-                    inVal = "خاموش";
+                    input = "آنالوگ";
                   }
-                } else {
-                  inVal = ((double.tryParse(viewModel.device.value.scenario?[index].value?[2] ?? '0') ?? 0) + 1).toString();
+                } else if (item?.inType == 't') {
+                  input = "دماسنج ${item?.input ?? 0}";
+                } else if (item?.inType == 'd') {
+                  if (viewModel.device.value.inputs?[item?.input ?? 0].label != null &&
+                      viewModel.device.value.inputs![item?.input ?? 0].label!.isNotEmpty) {
+                    input = viewModel.device.value.inputs?[item?.input ?? 0].label ?? "";
+                  } else {
+                    input = "دیجیتال ${item?.input}";
+                  }
+                }
+                /////
+                if (item?.value?[1] == 'r') {
+                  if (viewModel.device.value.relays?[item?.outPin ?? 0].label != "") {
+                    out = viewModel.device.value.relays?[item?.outPin ?? 0].label ?? "";
+                  } else {
+                    out = "رله ${(item?.outPin ?? 0) + 1}";
+                  }
+                } else if (item?.value?[1] == 'p') {
+                  out = "pwm ${(item?.outPin ?? 0) + 1}";
                 }
 
-                if (viewModel.device.value.scenario?[index].value?[1] == 'r') {
-                  outVal = (viewModel.device.value.scenario?[index].outState ?? false) ? "روشن" : "خاموش";
+                ///
+                if (viewModel.device.value.relays![item?.outPin ?? 0].label!.isNotEmpty) {
+                  oOut = viewModel.device.value.relays![item?.outPin ?? 0].label!;
                 } else {
-                  outVal = (viewModel.device.value.scenario?[index].outValue ?? 0).toString();
+                  oOut = "رله ${(item?.outPin ?? 0) + 1}";
                 }
-              }
 
-              return viewModel.device.value.scenario?[index] != null &&
-                      viewModel.device.value.scenario?[index].value != null &&
-                      viewModel.device.value.scenario![index].value!.isNotEmpty
-                  ? Container(
-                      margin: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                      padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      height: 76,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                          color: (viewModel.device.value.scenario![index].isLoading) ? button_3 : button_1,
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(color: Colors.black12)),
-                      child: Stack(
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  PopupMenuButton(
-                                    itemBuilder: (BuildContext context) {
-                                      return [
-                                        // PopupMenuItem(
-                                        //     onTap: () {
-                                        //     },
-                                        //     child: Row(
-                                        //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        //       children: [
-                                        //         const Icon(
-                                        //           Icons.settings,
-                                        //           color: button_4,
-                                        //           size: 18,
-                                        //         ),
-                                        //         Text(
-                                        //           "تنظیمات",
-                                        //           style: descStyle.copyWith(color: button_4, fontSize: 14),
-                                        //         ),
-                                        //       ],
-                                        //     )),${viewModel.device.value.scenario?[index][index].value?[0] == 'd' ? ((int.tryParse(viewModel.device.value.scenario?[index][index].value?[2] ?? '0') ?? 0) + 1).toString() : viewModel.device.value.scenario?[index][index].value?[0] == 't' ?  ((double.tryParse(viewModel.device.value.scenario?[index][index].value?[2] ?? '0') ?? 0) + 1).toString(): ""}"
-                                        PopupMenuItem(
-                                            onTap: () {
-                                              viewModel.removeScenario(index);
-                                            },
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                              children: [
-                                                const Icon(
-                                                  Icons.delete_forever,
-                                                  color: primary,
-                                                  size: 18,
-                                                ),
-                                                Text(
-                                                  "حذف",
-                                                  style: descStyle.copyWith(color: primary, fontSize: 14),
-                                                ),
-                                              ],
-                                            ))
-                                      ];
-                                    },
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                    child: const Icon(
-                                      Icons.more_vert,
-                                      color: base,
-                                      size: 18,
+                RxBool active = (viewModel.device.value.scenario?[index].active ?? false).obs;
+                if (item != null && item.value != null && item.value!.isNotEmpty) {
+                  cond = item.value?[0] == "o" && item.condition == "=="
+                      ? "همسو با "
+                      : item.value?[0] == "o" && item.condition == "!="
+                          ? "معکوس"
+                          : item.condition == ">"
+                              ? "بیشتر از"
+                              : item.condition == "<"
+                                  ? "کمتر از "
+                                  : item.condition == "=="
+                                      ? "برابر با"
+                                      : "";
+
+                  if (item.value?[0] == 'd') {
+                    if ((int.tryParse(item.value?.split(":")[2] ?? '0') ?? 0) == 1) {
+                      inVal = "خاموش، ";
+                    } else {
+                      inVal = "روشن، ";
+                    }
+                  } else {
+                    inVal = ((double.tryParse(item.value?[2] ?? '0') ?? 0) + 1).toString();
+                  }
+
+                  if (item.value?[1] == 'r') {
+                    outVal = (item.outState ?? false) ? "روشن" : "خاموش";
+                  } else {
+                    outVal = (item.outValue ?? 0).toString();
+                  }
+                }
+
+                return item != null && item.value != null && item.value!.isNotEmpty
+                    ? Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        height: 106,
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                            color: (item.active??false) ?  button_1:button_3, borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.black12)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                PopupMenuButton(
+                                  itemBuilder: (BuildContext context) {
+                                    return [
+                                      // PopupMenuItem(
+                                      //     onTap: () {
+                                      //     },
+                                      //     child: Row(
+                                      //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      //       children: [
+                                      //         const Icon(
+                                      //           Icons.settings,
+                                      //           color: button_4,
+                                      //           size: 18,
+                                      //         ),
+                                      //         Text(
+                                      //           "تنظیمات",
+                                      //           style: descStyle.copyWith(color: button_4, fontSize: 14),
+                                      //         ),
+                                      //       ],
+                                      //     )),${viewModel.device.value.scenario?[index][index].value?[0] == 'd' ? ((int.tryParse(viewModel.device.value.scenario?[index][index].value?[2] ?? '0') ?? 0) + 1).toString() : viewModel.device.value.scenario?[index][index].value?[0] == 't' ?  ((double.tryParse(viewModel.device.value.scenario?[index][index].value?[2] ?? '0') ?? 0) + 1).toString(): ""}"
+                                      PopupMenuItem(
+                                          onTap: () {
+                                            viewModel.removeScenario(index);
+                                          },
+                                          child: Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              const Icon(
+                                                Icons.delete_forever,
+                                                color: primary,
+                                                size: 18,
+                                              ),
+                                              Text(
+                                                "حذف",
+                                                style: descStyle.copyWith(color: primary, fontSize: 14),
+                                              ),
+                                            ],
+                                          ))
+                                    ];
+                                  },
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  child: const Icon(
+                                    Icons.more_vert,
+                                    color: base,
+                                    size: 18,
+                                  ),
+                                ),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 8.0),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          Text(
+                                            "سناریو ${index + 1}",
+                                            style: TextStyle(color: base, fontSize: 16, fontFamily: MyFont.bold),
+                                          ),
+                                          const SizedBox(
+                                            height: 6,
+                                          ),
+                                          Text(
+                                            (active.value ?? false) ? " روشن" : "خاموش",
+                                            style: TextStyle(color: base, fontSize: 10),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  Text(
-                                    "سناریو ${index + 1}",
-                                    style: TextStyle(color: base, fontSize: 16, fontFamily: MyFont.bold),
-                                  ),
-                                ],
-                              ),
-                              // Text(
-                              //   viewModel.device.value.scenario?[index].value??"",
-                              //   style: TextStyle(
-                              //     color: base,
-                              //     fontSize: 16,
-                              //   ),
-                              //   textAlign: TextAlign.center,
-                              // ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                textDirection: TextDirection.rtl,
-                                children: [
-                                  viewModel.device.value.scenario?[index].value?[0] == 'o'
-                                      ? Text(
-                                          "خروجی ${((int.tryParse(viewModel.device.value.scenario?[index].value?[2] ?? '0') ?? 0) + 1).toString()} ",
-                                          style: TextStyle(
-                                            color: base,
-                                            fontSize: 16,
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        )
-                                      : Text(
-                                          " اگر ${viewModel.device.value.scenario?[index].value?[0] == 'a' ? "آنالوگ" : viewModel.device.value.scenario?[index].value?[0] == 't' ? "دماسنج" : "دیجیتال"} ${((int.tryParse(viewModel.device.value.scenario?[index].value?[2] ?? '0') ?? 0) + 1).toString()} ",
-                                          style: TextStyle(
-                                            color: base,
-                                            fontSize: 16,
-                                          ),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                  Text(
-                                    " ${cond}",
-                                    style: TextStyle(color: base, fontSize: 16),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                  (viewModel.device.value.scenario?[index].value?[0] == 'o')
-                                      ? SizedBox()
-                                      : Text(
-                                          "${viewModel.device.value.scenario?[index].value?[0] == 'a' ? "%${viewModel.device.value.scenario![index].threshold?.toInt()} " : viewModel.device.value.scenario?[index].value?[0] == 'd' || viewModel.device.value.scenario?[index].value?[0] == 'o' ? inVal :
-                                          viewModel.device.value.scenario?[index].value?[0] == 't'? "${viewModel.device.value.scenario![index].threshold} درجه ":
-                                          ""}",
-                                          style: TextStyle(
-                                            color: base,
-                                            fontSize: 16,
-                                          ),
-                                          textDirection: TextDirection.rtl,
 
-                                          textAlign: TextAlign.center,
-                                        ),
-                                  (viewModel.device.value.scenario?[index].value?[0] == 'o')
-                                      ? Text(
-                                          "${viewModel.device.value.relays?[viewModel.device.value.scenario?[index].outPin ?? 0].label != null && viewModel.device.value.relays![viewModel.device.value.scenario?[index].outPin ?? 0].label!.isNotEmpty ? viewModel.device.value.relays![viewModel.device.value.scenario![index].outPin ?? 0].label! : "رله ${(viewModel.device.value.scenario?[index].outPin ?? 0) + 1}"}",
-                                          style: TextStyle(
-                                            color: base,
-                                            fontSize: 16,
+                                    /// Buttons
+                                    GestureDetector(
+                                      onTap: () {
+                                        if (item.isLoading ?? false) {
+                                          return;
+                                        }
+
+                                        viewModel.toggleScenario(index);
+                                      },
+                                      child: Stack(
+                                        children: [
+                                          Container(
+                                            decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(50),
+                                              color: (active.value ?? false) ? base : base2,
+                                            ),
+                                            height: 64,
+                                            width: 38,
                                           ),
-                                          textAlign: TextAlign.center,
-                                        )
-                                      : Text(
-                                          " ${viewModel.device.value.scenario?[index].value?[1] == 'r' ? "رله" : "pwm"}  ${(viewModel.device.value.scenario?[index].outPin ?? 0) + 1}",
-                                          style: TextStyle(
-                                            color: base,
-                                            fontSize: 16,
+                                          AnimatedPositioned(
+                                            top: (active.value) ? 1 : 27,
+                                            right: 0,
+                                            left: 0,
+                                            curve: Curves.linearToEaseOut,
+                                            duration: const Duration(milliseconds: 300),
+                                            child: Obx(
+                                              () => Container(
+                                                height: 34,
+                                                width: 34,
+                                                decoration:  BoxDecoration(
+                                                  // border: Border.all(color: gradienr_3),
+                                                  shape: BoxShape.circle,
+                                                  color:  (active.value) ? sharp : white,
+                                                ),
+                                                margin: const EdgeInsets.symmetric(vertical: 1),
+                                                child: (viewModel.device.value.scenario![index].isLoading ?? false)
+                                                    ? const CupertinoActivityIndicator(
+                                                        color: base,
+                                                      )
+                                                    : Icon(
+                                                        Icons.power_settings_new_rounded,
+                                                        size: 22,
+                                                        weight: 1,
+                                                        color: (active.value) ?  base : grey,
+                                                      ),
+                                              ),
+                                            ),
                                           ),
-                                          textAlign: TextAlign.center,
+                                        ],
+                                      ),
+                                    )
+                                  ],
+                                ),
+                              ],
+                            ),
+                            // Text(
+                            //   viewModel.device.value.scenario?[index].value??"",
+                            //   style: TextStyle(
+                            //     color: base,
+                            //     fontSize: 16,
+                            //   ),
+                            //   textAlign: TextAlign.center,
+                            // ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              textDirection: TextDirection.rtl,
+                              children: [
+                                viewModel.device.value.scenario?[index].value?[0] == 'o'
+                                    ? Text(
+                                        "خروجی ${((int.tryParse(viewModel.device.value.scenario?[index].value?[2] ?? '0') ?? 0) + 1).toString()} ",
+                                        style: const TextStyle(
+                                          color: base,
+                                          fontSize: 14,
                                         ),
-                                  (viewModel.device.value.scenario?[index].value?[0] == 'o')
-                                      ? SizedBox()
-                                      : Text(
-                                          "${outVal}",
-                                          style: TextStyle(
-                                            color: base,
-                                            fontSize: 16,
-                                          ),
-                                          textAlign: TextAlign.center,
+                                        textAlign: TextAlign.center,
+                                      )
+                                    : Text(
+                                        " اگر ${input} ",
+                                        style: const TextStyle(
+                                          color: base,
+                                          fontSize: 14,
                                         ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          Positioned(
-                              right: -20,
-                              top: -20,
-                              child: Icon(
-                                Icons.auto_awesome_mosaic_rounded,
-                                size: 122,
-                                color: white.withAlpha(10),
-                              ))
-                        ],
-                      ))
-                  : SizedBox();
-            },
-          ),
-        ),
-        InkWell(
-          onTap: () {
-            Get.to(CreateScenario(
-              viewModel: viewModel,
-            ));
-            // showModalBottomSheet(
-            //     context: context,
-            //     elevation: 20,
-            //     // constraints: BoxConstraints(maxHeight: 640),
-            //     backgroundColor: white,
-            //     isScrollControlled: true,
-            //     builder: (context) {
-            //       return buildInputModal(context);
-            //     });
-          },
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 60),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.add_circle),
-                Text('ِیک سناریوی جدید'),
-              ],
+                                        textAlign: TextAlign.center,
+                                  textDirection: TextDirection.rtl,
+                                      ),
+                                Text(
+                                  " ${cond}",
+                                  style: TextStyle(color: base, fontSize: 14),
+                                  textAlign: TextAlign.center,
+                                ),
+                                (item.inType == 'o')
+                                    ? const SizedBox()
+                                    : Text(
+                                        "${viewModel.device.value.scenario?[index].value?[0] == 'a' ? "%${viewModel.device.value.scenario![index].threshold?.toInt()} " : viewModel.device.value.scenario?[index].value?[0] == 'd' || viewModel.device.value.scenario?[index].value?[0] == 'o' ? inVal : viewModel.device.value.scenario?[index].value?[0] == 't' ? "${viewModel.device.value.scenario![index].threshold} درجه " : ""}",
+                                        style: const TextStyle(
+                                          color: base,
+                                          fontSize: 14,
+                                        ),
+                                        textDirection: TextDirection.rtl,
+                                        textAlign: TextAlign.center,
+                                      ),
+                                (viewModel.device.value.scenario?[index].value?[0] == 'o')
+                                    ? Text(
+                                        " $out",
+                                        style: const TextStyle(
+                                          color: base,
+                                          fontSize: 14,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      )
+                                    : Text(
+                                        " $out",
+                                        style: const TextStyle(
+                                          color: base,
+                                          fontSize: 14,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                (viewModel.device.value.scenario?[index].value?[0] == 'o')
+                                    ? SizedBox()
+                                    : Text(
+                                        "${outVal}",
+                                        style: TextStyle(
+                                          color: base,
+                                          fontSize: 14,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                              ],
+                            ),
+                          ],
+                        ))
+                    : const SizedBox();
+              },
             ),
           ),
-        )
-      ],
+          Positioned(
+            bottom: 100,
+            right: 16,
+            child: InkWell(
+              onTap: () {
+                // var pass = md5.convert(utf8.encode("ll00")).toString();
+                // print(pass);
+                Get.to(CreateScenario(
+                  viewModel: viewModel,
+                ));
+                // showModalBottomSheet(
+                //     context: context,
+                //     elevation: 20,
+                //     // constraints: BoxConstraints(maxHeight: 640),
+                //     backgroundColor: white,
+                //     isScrollControlled: true,
+                //     builder: (context) {
+                //       return buildInputModal(context);
+                //     });
+              },
+              child: Container(
+                decoration: const BoxDecoration(shape: BoxShape.circle, color: white, boxShadow: [BoxShadow(color: button_3, blurRadius: 10)]),
+                height: 50,
+                width: 50,
+                child: const Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.add_rounded,
+                      color: black,
+                      size: 40,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -281,11 +404,13 @@ class ScenarioPage extends StatelessWidget {
     digitals.forEach((e) => input.add({'label': e, 'icon': Icons.insert_link_outlined, 'type': bool}));
     temps.forEach((e) => input.add({'label': e, 'icon': Icons.thermostat_auto, 'type': double}));
 
-    print([
+    if (kDebugMode) {
+      print([
       ...(viewModel.device.value.inputs ?? []).map((v) => v.label ?? "${viewModel.device.value.inputs?.indexOf(v)}"),
       ...(viewModel.device.value.analog ?? []).map((q) => q.label ?? "آنالوگ ${viewModel.device.value.analog?.indexOf(q)}"),
       ...(viewModel.device.value.temps ?? []).map((e) => "دماسنج ${viewModel.device.value.temps?.indexOf(e)}"),
     ]);
+    }
     print(input);
     return SingleChildScrollView(
       padding: MediaQuery.of(context).viewInsets,

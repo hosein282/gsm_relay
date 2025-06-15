@@ -7,30 +7,36 @@ class Setting {
   Setting({
     this.callOnAlert,
     this.securityMode,
-    this.notifySwitchOn,
+    this.notifyScenarios,
     this.remoteCount,
     this.admins,
     this.hasWifi,
     this.hasGSM,
+    this.forceGPRS,
+    this.saveLastState,
     this.setting,
   }){
-      if(setting!=null &&(setting as List<bool>).length == 5){
-       callOnAlert =  setting![0];
-       securityMode =  setting![1];
-       notifySwitchOn =  setting![2];
-       hasWifi =  setting![3];
-       hasGSM =  setting![4];
+      if(setting!=null &&(setting as String).length == 7){
+       securityMode =  setting![0] == "1";
+       callOnAlert =  setting![1]=="1";
+       notifyScenarios =  setting![2]=="1";
+       hasWifi =  setting![3]=="1";
+       hasGSM =  setting![4]=="1";
+       forceGPRS =  setting![5]=="1";
+       saveLastState =  setting![6]=="1";
       }
   }
 
   bool? callOnAlert;
   bool? hasGSM;
   bool? securityMode;
-  bool? notifySwitchOn;
+  bool? notifyScenarios;
   bool? hasWifi;
+  bool? saveLastState;
+  bool? forceGPRS;
   int? remoteCount ;
   List<String>? admins ;
-  List<bool>? setting ;
+  String? setting ;
 
 
   factory Setting.fromJson(Map<String, dynamic> json) => _$SettingFromJson(json);

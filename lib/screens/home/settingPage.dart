@@ -18,26 +18,31 @@ class Settingpage extends StatelessWidget {
   HomeViewModel viewModel;
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return ListView(
+      shrinkWrap: true,
       children: [
         Align(
             alignment: Alignment.centerRight,
-            child: Padding(
-              padding: EdgeInsets.all(16.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Icon(
-                    Icons.settings_outlined,
-                    size: 24,
-                    color: black,
-                  ),
-                  Text(
-                    "تنظیمات",
-                    style: TextStyle(fontSize: 16, color: black, fontFamily: MyFont.bold),
-                    textDirection: TextDirection.rtl,
-                  ),
-                ],
+            child: Container(
+              decoration: BoxDecoration(color: b3),
+
+              child: Padding(
+                padding: const EdgeInsets.only(right: 16.0, top: 8, bottom: 8, left: 24),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Icon(
+                      Icons.settings_outlined,
+                      size: 20,
+                      color: black,
+                    ),
+                    Text(
+                      "تنظیمات",
+                      style: TextStyle( color: button_1, fontFamily: MyFont.bold),
+                      textDirection: TextDirection.rtl,
+                    ),
+                  ],
+                ),
               ),
             )),
         GetBuilder<HomeViewModel>(
@@ -45,13 +50,44 @@ class Settingpage extends StatelessWidget {
             builder: (context) {
               return ListView(
                 shrinkWrap: true,
+
                 padding: EdgeInsets.symmetric(horizontal: 16),
                 children: [
-                  buildSettingRow("برقرار تماس برای هشدار", (v) => viewModel.toggleCall(), viewModel.device.value.setting?.callOnAlert ?? false),
+                  // Divider(color: gradienr_2,height: 2,),
+                  buildSettingRow(title: "سیستم تماس دستگاه با مدیر",onChange:  (v) => viewModel.toggleSetting(v,1),value:  viewModel.device.value.setting?.callOnAlert ?? false,icon:  Icons.call,
+
+                  ),
+                  Divider(color: gradienr_2,height: 2,),
+
                   buildSettingRow(
-                      "ارسال پیامک بعد از روشن شدن دستگاه", (v) => viewModel.toggleNotifyDeviceOn(), viewModel.device.value.setting?.notifySwitchOn ?? false),
-                  buildSettingRow("سیستم دزدگیر", (v) => viewModel.toggleSecurity(), viewModel.device.value.setting?.securityMode ?? false),
-                  buildSettingRow("تعداد ریموت های ثبت شده", (v) {}, viewModel.device.value.setting?.remoteCount ?? 0),
+                  title:     "هشدارهای های سناریوها(تماس و پیامک)",onChange: (v) => viewModel.toggleSetting(v,2),value: viewModel.device.value.setting?.notifyScenarios ?? false,icon:Icons.notifications_active,
+                  hint: "تماس و پبامک هایی که برای سناریوها تنظیم شده\u200cاند "
+                  ),
+                  Divider(color: gradienr_2,height: 2,),
+
+                  buildSettingRow(
+                      title:
+                      "وایفای دستگاه",onChange: (v) => viewModel.toggleSetting(v,3),value:  viewModel.device.value.setting?.hasWifi ?? false,icon:Icons.wifi_outlined),
+                  Divider(color: gradienr_2,height: 2,),
+
+                  buildSettingRow(
+                      title:
+                      "شبکه سیم کارت دستگاه",onChange: (v) => viewModel.toggleSetting(v,4),value:  viewModel.device.value.setting?.hasGSM ?? false,icon:Icons.signal_cellular_alt,
+                  ),
+                  Divider(color: gradienr_2,height: 2,),
+
+                  buildSettingRow(title:"اینترنت سیم کارت",onChange: (v) => viewModel.toggleSetting(v,5),value: viewModel.device.value.setting?.forceGPRS ?? false,icon:Icons.g_mobiledata_rounded,
+                      hint: "در صورتیکه سیم کارت در دستگاه قرار داده اید و تمایل دارید از اینترنت شیکه سیم کارت استفاده شود  "
+
+                  ),
+                  Divider(color: gradienr_2,height: 2,),
+
+                  buildSettingRow(title:"راه اندازی با وضعیت فعلی خروجی ها", onChange:(v) => viewModel.toggleSetting(v,6),value: viewModel.device.value.setting?.saveLastState ?? false,icon:Icons.refresh,
+                      hint: "وضعیت فعلی خروجی ها ذخیره شده و در صورتیکه دستگاه به هر دلیلی خاموش شود در راه اندازی مجدد ، خروجی ها با شرایط ذخیره شده خواهند بود"
+
+                  ),
+                  Divider(color: gradienr_2,height: 2,),
+
                   Column(
                     children: [
                       InkWell(
@@ -61,7 +97,7 @@ class Settingpage extends StatelessWidget {
                         child: Align(
                             alignment: Alignment.centerRight,
                             child: Padding(
-                              padding: const EdgeInsets.only(top: 16.0),
+                              padding: const EdgeInsets.only(top: 12.0),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
@@ -69,10 +105,18 @@ class Settingpage extends StatelessWidget {
                                     padding: const EdgeInsets.only(left: 16.0),
                                     child: Icon(viewModel.showPhones ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_left, size: 28),
                                   ),
-                                  const Text(
-                                    "شماره های مدیران",
-                                    style: TextStyle(fontSize: 14, color: dark_black),
-                                    textDirection: TextDirection.rtl,
+                                  const Row(
+                                    children: [
+                                      Text(
+                                        "لیست مدیران این دستگاه",
+                                        style: TextStyle(fontSize: 14, color: dark_black),
+                                        textDirection: TextDirection.rtl,
+                                      ),
+                                      Padding(
+                                        padding: EdgeInsets.only(left: 8.0),
+                                        child: Icon(Icons.manage_accounts_rounded,color: dark_black,size: 20,),
+                                      )
+                                    ],
                                   ),
                                 ],
                               ),
@@ -83,9 +127,9 @@ class Settingpage extends StatelessWidget {
                         child: ListView.builder(
                           padding: EdgeInsets.symmetric(horizontal: 8),
                           shrinkWrap: true,
-                          itemCount: viewModel.device.value.setting?.admins?.length ?? 0,
+                          itemCount: viewModel.device.value.admins?.length ?? 0,
                           itemBuilder: (BuildContext context, int index) {
-                            var item = viewModel.device.value.setting?.admins?[index];
+                            var item = viewModel.device.value.admins?[index];
                             return Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -93,7 +137,7 @@ class Settingpage extends StatelessWidget {
                                   children: [
                                     Text(
                                       "${index + 1}",
-                                      style: TextStyle(fontSize: 14),
+                                      style: const TextStyle(fontSize: 14),
                                       textDirection: TextDirection.ltr,
                                     ),
                                     Text(
@@ -117,7 +161,7 @@ class Settingpage extends StatelessWidget {
                                                 return buildAdminPhoneModal(context, index);
                                               });
                                         },
-                                        icon: Icon(
+                                        icon: const Icon(
                                           Icons.add,
                                           color: Colors.green,
                                         )),
@@ -125,7 +169,7 @@ class Settingpage extends StatelessWidget {
                                         onPressed: () {
                                           viewModel.getAdminsPhones(index: index);
                                         },
-                                        icon: Icon(
+                                        icon: const Icon(
                                           Icons.delete,
                                           color: Colors.red,
                                         )),
@@ -138,55 +182,85 @@ class Settingpage extends StatelessWidget {
                       )
                     ],
                   ),
-                  const SizedBox(
-                    height: 24,
-                  ),
-                  InkWell(
-                      onTap: () => viewModel.requestDeviceOTA(),
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16.0),
-                        child: Text(
-                          "بروزرسانی دستگاه",
-                          style: TextStyle(color: dark_black, fontSize: 14),
-                          textDirection: TextDirection.rtl,
-                        ),
-                      )),
-                  InkWell(
-                      onTap: () => Get.off(DeviceSelect(profiles: profiles)),
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16.0),
-                        child: Text(
-                          "مدیریت دستگاهها",
-                          style: TextStyle(color: dark_black, fontSize: 14),
-                          textDirection: TextDirection.rtl,
-                        ),
-                      )),
+                  Divider(color: gradienr_2,height: 2,),
+
+
+
                   InkWell(
                       onTap: () {
-                        CustomDialog(
-                                title: 'ثبت ریموت جدید',
-                                subTitle: 'بعد تایید در کنار دستگاه ریموت را ثبت کنید',
-                                proceedCallBack: () {
-                                  viewModel.addRemote();
-                                },
-                                pText: "تایید",
-                                pColor: Colors.green,
-                                cancelCallBack: () => Get.back(),
-                                cText: 'انصراف')
-                            .onWillPop();
-                        // Get.to(RemoteManage(viewModel: viewModel,))
+                           viewModel.getRemotes();
+                        Get.to(RemoteManage(viewModel: viewModel,));
                       },
                       child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16.0),
-                        child: Text(
-                          "ثبت ریموت",
-                          style: TextStyle(color: dark_black, fontSize: 14),
-                          textDirection: TextDirection.rtl,
+                        padding: EdgeInsets.symmetric(vertical: 12.0),
+                        child: Row(
+                          mainAxisAlignment : MainAxisAlignment.end,
+                          children: [
+                            Text(
+                              "مدیریت ریموت ها",
+                              style: TextStyle(color: dark_black, fontSize: 14),
+                              textDirection: TextDirection.rtl,
+                            ),
+                            Padding(
+                              padding: EdgeInsets.only(left: 8.0),
+                              child: Icon(Icons.settings_remote_rounded,color: dark_black,size: 20,),
+                            )
+                          ],
                         ),
                       )),
+                  Divider(color: gradienr_2,height: 2,),
+
+
+                  InkWell(
+                      onTap: () => viewModel.requestDeviceOTA(),
+                      child:Row(
+                        mainAxisAlignment : MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              
+                               Padding(
+                                padding: EdgeInsets.only(right:8.0),
+                                child: Icon(
+                                    (viewModel.device.value.version??0) < (viewModel.model?.lastVersion??0)?
+                                    Icons.download_for_offline_rounded :
+                                    Icons.verified
+                                    ,color: Colors.green,size: 20,),
+                              )
+
+                              ,
+                              Text("${viewModel.device.value.version??0} نسخه",style: TextStyle(color:
+                              (viewModel.device.value.version??0) == viewModel.model?.lastVersion?
+                                  gr1 : sharp
+                              ),),
+
+                            ],
+                          ),
+                          const Row(
+                            mainAxisAlignment : MainAxisAlignment.end,
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 12.0),
+                                child: Text(
+                                  "بروزرسانی دستگاه",
+                                  style: TextStyle(color: dark_black, fontSize: 14),
+                                  textDirection: TextDirection.rtl,
+                                ),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.only(left: 8.0),
+                                child: Icon(Icons.security_update,color: dark_black,size: 20,),
+                              )
+                            ],
+                          ),
+                        ],
+                      )),
+                  Divider(color: gradienr_2,height: 2,),
+
                 ],
               );
             }),
+
       ],
     );
   }

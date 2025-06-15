@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
+import 'package:get/get.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
 import 'package:uuid/uuid.dart';
@@ -12,8 +13,9 @@ import 'mqtt_listener.dart';
 class MqttHelper {
   String? deviceTopic;
   Function(List<MqttReceivedMessage<MqttMessage>> event)? onMessage;
+  Rx<MqttConnectionState>? mqttState;
 
-  MqttHelper(this.deviceTopic, this.onMessage) {
+  MqttHelper(this.deviceTopic, this.onMessage,this.mqttState) {
     connect(deviceTopic ?? "");
   }
 
@@ -32,11 +34,16 @@ class MqttHelper {
     /// Set the correct MQTT protocol for mosquito
     client.secure = false;
 
+    client.autoReconnect = false;
+
+    client.resubscribeOnAutoReconnect = true;
+
     /// If you intend to use a keep alive you must set it here otherwise keep alive will be disabled.
     client.keepAlivePeriod = 20;
 
     /// The connection timeout period can be set if needed, the default is 5 seconds.
     client.connectTimeoutPeriod = 2000; // milliseconds
+
 
     /// Add the unsolicited disconnection callback
     client.onDisconnected = onDisconnected;
@@ -58,7 +65,7 @@ class MqttHelper {
     /// in some circumstances the broker will just disconnect us, see the spec about this, we however will
     /// never send malformed messages.
     try {
-      await client.connect('hosein282' , 'At9127995883');
+      await client.connect('application' , 'JZ34cLM92`#D');
     } on NoConnectionException catch (e) {
       // Raised by the client when connection fails.
       print('EXAMPLE::client exception - $e');
@@ -76,12 +83,15 @@ class MqttHelper {
       // const topic = 'sub>D8:13:2A:7F:A2:29'; // Not a wildcard topic
       client.subscribe(topic ?? "", MqttQos.atLeastOnce);
       // To receive messages:
-
+      mqttState?.value = client.connectionStatus!.state;
       client.updates!.listen(onMessage);
+
       print('EXAMPLE::Mosquitto client connected');
     } else {
       /// Use status here rather than state if you also want the broker return code.
       print('EXAMPLE::ERROR Mosquitto client connection failed - disconnecting, status is ${client.connectionStatus}');
+      mqttState?.value = client.connectionStatus!.state;
+
       client.disconnect();
       // exit(-1);
     }
@@ -129,21 +139,45 @@ class MqttHelper {
   }
 
   void onAutoReconnect() {
-    client.updates!.listen(onMessage);
+    print('EXAMPLE::onAutoReconnect');
+    print('EXAMPLE::Subscribing to the  $deviceTopic');
+    MqttSubscriptionStatus status = client.getSubscriptionsStatus(deviceTopic!);
+    print(status);
+    if (client.connectionStatus!.state == MqttConnectionState.connected
+&& status != MqttSubscriptionStatus.active
+    ) {
+      /// Ok, lets try a subscription
+      print('EXAMPLE::Subscribing to the  $deviceTopic');
+      // const topic = 'sub>D8:13:2A:7F:A2:29'; // Not a wildcard topic
+      client.subscribe(deviceTopic ?? "", MqttQos.atLeastOnce);
+      // To receive messages:
+      mqttState?.value = client.connectionStatus!.state;
+      client.updates!.listen(onMessage);
+
+      print('EXAMPLE::Mosquitto client connected');
+    }
   }
 
   /// The unsolicited disconnect callback
-  void onDisconnected() {
+  void onDisconnected()async {
+
     print('EXAMPLE::OnDisconnected client callback - Client disconnection');
     if (client.connectionStatus!.disconnectionOrigin == MqttDisconnectionOrigin.solicited) {
       print('EXAMPLE::OnDisconnected callback is solicited, this is correct');
     } else {
+      await client.connect();
+
       print('EXAMPLE::OnDisconnected callback is unsolicited or none, this is incorrect - exiting');
     }
+    mqttState?.value = client.connectionStatus!.state;
+
   }
 
   /// The successful connect callback
   void onConnected() {
+    print('EXAMPLE::Subscribing to the  $deviceTopic');
+    mqttState?.value = client.connectionStatus!.state;
+    // client.subscribe(deviceTopic ?? "", MqttQos.atLeastOnce);
     print('EXAMPLE::OnConnected client callback - Client connection was successful');
   }
 

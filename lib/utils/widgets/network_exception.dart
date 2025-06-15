@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:gsm_relay/utils/widgets/snack_bar.dart';
 
+import '../../screens/splash/splash.dart';
 import 'dialog.dart';
 
 
@@ -48,6 +49,10 @@ class NetworkExceptions {
                   return NetworkExceptions(type: ErrorType.conflict, statusCode: error.response!.statusCode);
                 case 408:
                   return NetworkExceptions(type: ErrorType.requestTimeout, statusCode: error.response!.statusCode);
+                case 429:
+                  Get.offAll(()=>Splash());
+              return NetworkExceptions(type: ErrorType.forbidden, statusCode: error.response!.statusCode);
+
                 case 500:
                   return NetworkExceptions(type: ErrorType.internalServerError, statusCode: error.response!.statusCode);
                 case 503:

@@ -26,7 +26,7 @@ class SimRegister extends StatelessWidget {
     return PopScope(
       onPopInvoked: (a) async {
         viewModel.isLoading.value = false;
-        print(a);
+        // print(a);
       },
       child: Scaffold(
         backgroundColor: white,

@@ -1,22 +1,17 @@
 import 'dart:async';
 import 'dart:ffi';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../data/constants/constants.dart';
 import '../../main.dart';
+import 'font_family.dart';
 
-enum SnackStatus {
-  success,
-  warning,
-  error,
-  message,
-}
+enum SnackStatus { success, warning, error, message, hint }
 
-enum WifiSearchState {
-searching,connecting,connected,found
-}
+enum WifiSearchState { searching, connecting, connected, found }
 
 class CustomSnackBar {
   SnackStatus status;
@@ -40,6 +35,7 @@ class CustomSnackBar {
       case SnackStatus.success:
         {
           Get.snackbar(
+            borderRadius: 32,
             '',
             '',
             // icon: Icon(Icons.person, color: Colors.white),
@@ -226,30 +222,28 @@ class CustomSnackBar {
       case SnackStatus.message:
         {
           RxDouble width = (smsState.value == SmsState.delivered) ? 120.0.obs : 0.0.obs;
-            double min = 0;
+          double min = 0;
           Timer.periodic(Duration(seconds: 1), (s) {
-
-            width.value = ((s.tick * 340) / 100 ) + min;
+            width.value = ((s.tick * 340) / 100) + min;
             // print(width.value);
 
             if (s.tick == mDTime) {
               s.cancel();
             }
-            if ( width.value <84 && ((smsState.value == SmsState.delivered))) {
+            if (width.value < 84 && ((smsState.value == SmsState.delivered))) {
               mText = "پیام توسط دستگاه دریافت شد";
-              min = 85- width.value;
+              min = 85 - width.value;
               width.value = 85;
-
             }
-            if (width.value > 95  && (smsState.value == SmsState.delivered)) {
+            if (width.value > 95 && (smsState.value == SmsState.delivered)) {
               mText = "منتظر پاسخ دستگاه";
             }
-            if((smsState.value == SmsState.complete)){
+            if ((smsState.value == SmsState.complete)) {
               width.value = 295;
               s.cancel();
               Get.back();
             }
-            if(width.value>295){
+            if (width.value > 295) {
               s.cancel();
               Get.back();
             }
@@ -337,10 +331,40 @@ class CustomSnackBar {
           );
         }
         break;
-      case SnackStatus.warning:
-      // TODO: Handle this case.
-      case SnackStatus.message:
-      // TODO: Handle this case.
+      case SnackStatus.hint:
+        {
+          showCupertinoDialog(
+              barrierDismissible: true,
+              // icon: Icon(Icons.person, color: Colors.white),
+              context: Get.context!,
+              builder: (BuildContext context) {
+                return CupertinoAlertDialog(
+                  content: Text(
+                    mText,
+                    maxLines: 4,
+                    textAlign: TextAlign.right,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: sharp, fontSize: 12, fontWeight: FontWeight.bold, height: lineHeight, fontFamily: MyFont.regular),
+                    textDirection: TextDirection.rtl,
+                  ),
+                  actions: [
+                    ElevatedButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        child: const Text(
+                          "متوجه شدم",
+                          style: TextStyle(color: sharp),
+                        )),
+                  ],
+                );
+              }
+
+              /// without Button
+
+              );
+        }
+        break;
     }
   }
 }

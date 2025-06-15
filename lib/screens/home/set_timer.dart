@@ -27,7 +27,6 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
         appBar: AppBar(
           backgroundColor: sharp,
 
-          centerTitle: true,
           leading: InkWell(
             onTap: () {
               viewModel.clearForm();
@@ -38,9 +37,12 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
               color: base,
             ),
           ),
-          title:  Text(
-            "خروجی ${selectedRelay+1}",
-            style: TextStyle(fontSize: 24, color: base, fontWeight: FontWeight.w900),
+          title:  Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              "خروجی ${selectedRelay+1}",
+              style: TextStyle(fontSize: 24, color: base, fontWeight: FontWeight.w900),
+            ),
           ),
         ),
         body: Obx(()=> Container(
@@ -113,7 +115,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                       flex:1,
 
                                       child: Text(
-                                        "برچسب",
+                                        "عنوان",
                                         style: TextStyle(color: white, fontSize: 12, fontFamily: MyFont.regular),
                                         textAlign: TextAlign.center,
                                       ),
@@ -130,7 +132,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                           alignment: Alignment.centerRight,
 
                           child: Text(
-                            "نوع خروجی",
+                            "آیکن",
                             style: titleStyle,
                           ),
                         ),
@@ -150,7 +152,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                               height: 8,
                             ),
                             SizedBox(
-                              height: 24,
+                              height: 36,
                               child: ListView.builder(
                                   scrollDirection: Axis.horizontal,
                                   reverse: true,
@@ -161,12 +163,19 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                       onTap: (){
                                         viewModel.setOutputType(i,selectedRelay);
                                       },
-                                      child: Obx(()=>Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                                        child: Text(
-                                          type[i]["label"],
-                                          style: TextStyle(color: viewModel.selectedName.value == i ? dark_blue : grey),
-                                        ),
+                                      child: Obx(()=>Column(
+                                        children: [
+                                          Icon(type[i]["icon"],color:viewModel.selectedName.value == i ? white : grey,size: 16,),
+
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                                            child: Text(
+                                              type[i]["label"],
+                                              style: TextStyle(color: viewModel.selectedName.value == i ? white : grey),
+                                            ),
+                                          ),
+
+                                        ],
                                       ),
                                       ),
                                     );
@@ -322,7 +331,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                             value: TimerType.disable,
                                             groupValue: viewModel.timerType.value,
                                             onChanged: (v) {
-                                              print(v);
+                                              // print(v);
                                               viewModel.setType(v as TimerType);
                                             }),
                                       ],
@@ -364,7 +373,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                             value: TimerType.cyclic,
                                             groupValue: viewModel.timerType.value,
                                             onChanged: (v) {
-                                              print(v);
+                                              // print(v);
                                               viewModel.setType(v as TimerType);
                                             }),
                                       ],
@@ -386,7 +395,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                             value: TimerType.startStop,
                                             groupValue: viewModel.timerType.value,
                                             onChanged: (v) {
-                                              print(v);
+                                              // print(v);
                                               viewModel.setType(v as TimerType);
                                             }),
                                       ],
@@ -699,7 +708,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                                         scrollDirection: Axis.vertical,
                                                         onPageChanged: (p) {
                                                           viewModel.startH.value = p;
-                                                          print(p);
+                                                          // print(p);
                                                         },
                                                         pageSnapping: true,
                                                         itemCount: viewModel.timerType.value == TimerType.startStop ? 24 : perHours[viewModel.perH.value] ,
@@ -858,7 +867,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                                         return Obx(() => Transform(
                                                           alignment: Alignment.center,
                                                           transform: Matrix4.identity()
-                                                            ..rotateX((viewModel.endH.value - (i )) * 0.45)
+                                                            ..rotateX((viewModel.endH.value -i) * 0.45)
                                                             ..scale(
                                                               viewModel.endH.value == (i) ? 1.0 : 0.6,
                                                             )
@@ -884,7 +893,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                                       controller: viewModel.endMPageController,
                                                       scrollDirection: Axis.vertical,
                                                       onPageChanged: (p) {
-                                                        viewModel.endM.value = p + 1;
+                                                        viewModel.endM.value = p ;
                                                       },
                                                       itemCount: 60,
                                                       itemBuilder: (c, index) {
@@ -929,8 +938,8 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                                       controller: viewModel.startHPageController,
                                                       scrollDirection: Axis.vertical,
                                                       onPageChanged: (p) {
-                                                        viewModel.startH.value = p + 1;
-                                                        print(p);
+                                                        viewModel.startH.value = p ;
+                                                        // print(p);
                                                       },
                                                       pageSnapping: true,
                                                       itemCount: 24,
@@ -966,7 +975,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                                       controller: viewModel.startMPageController,
                                                       scrollDirection: Axis.vertical,
                                                       onPageChanged: (p) {
-                                                        viewModel.startM.value = p + 1;
+                                                        viewModel.startM.value = p ;
                                                       },
                                                       itemCount: 60,
                                                       itemBuilder: (c, index) {

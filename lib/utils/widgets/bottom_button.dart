@@ -25,6 +25,7 @@ bool isLoading;
             elevation: 0,
             minWidth: minWidth ??205,
 
+
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             child:
             isLoading ?

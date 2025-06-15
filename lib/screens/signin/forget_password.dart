@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:gsm_relay/screens/home/home.dart';
 import 'package:gsm_relay/screens/signin/signin_page_viewModel.dart';
 import 'package:pinput/pinput.dart';
 
@@ -16,14 +17,13 @@ class ForgetPassword extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      onPopInvokedWithResult: (c,r){
+      onPopInvokedWithResult: (c, r) {
         viewModel.passwordController.clear();
         viewModel.repeatPasswordController.clear();
         viewModel.phoneController.clear();
-        viewModel.isLoading.value= false;
-        viewModel.codeSent.value= false;
-        viewModel.page=0;
-
+        viewModel.isLoading.value = false;
+        viewModel.codeSent.value = false;
+        viewModel.page = 0;
       },
       child: Scaffold(
         body: ListView(
@@ -36,21 +36,26 @@ class ForgetPassword extends StatelessWidget {
                   Expanded(
                       child: ListView(
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(top: 60.0, right: 16, left: 16),
-                        child: Image.asset(
-                          "asset/img/forget.jpg",
-                          width: MediaQuery.of(context).size.width,
-                        ),
-                      ),
+                      (MediaQuery.of(context).viewInsets.bottom == 0)
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 60.0, right: 16, left: 16),
+                              child: Image.asset(
+                                "asset/img/forget.jpg",
+                                width: MediaQuery.of(context).size.width,
+                              ),
+                            )
+                          : const SizedBox(
+                              height: 80,
+                            ),
                       const SizedBox(
                         height: 24,
                       ),
                       SizedBox(
                         height: 300,
                         child: PageView(
+                          // physics: const NeverScrollableScrollPhysics(),
                           controller: viewModel.pageController,
-                          onPageChanged: (p){
+                          onPageChanged: (p) {
                             viewModel.page = p;
                           },
                           children: [NumberInput(context), codeInput(), PasswordInputs()],
@@ -63,20 +68,31 @@ class ForgetPassword extends StatelessWidget {
                     minWidth: 320,
                     onPressed: () {
                       if (viewModel.page == 0) {
-                        if(viewModel.isRegister){
+                        if (viewModel.isRegister) {
                           viewModel.signUp();
-                        }else{
-                        viewModel.forgetPassword(viewModel.phoneController.text);
+                        } else {
+                          viewModel.forgetPassword(viewModel.phoneController.text);
                         }
                       } else if (viewModel.page == 1) {
                         if (viewModel.codeController.text.length != 4) {
                           CustomSnackBar(status: SnackStatus.error, text: 'کد دریافتی را وارد نمایید');
                           return;
                         }
-                        viewModel.verifyForget(viewModel.codeController.text);
+                        if (viewModel.isRegister) {
+                          viewModel.verifyCode(viewModel.codeController.text);
+                        }else{
+                          viewModel.verifyForget(viewModel.codeController.text);
+
+                        }
+
+
                       } else if (viewModel.page == 2) {
-                        if(viewModel.validatePassword()){
-                          viewModel.resetPassword();
+                        if (viewModel.validatePassword()) {
+                          if (viewModel.isRegister) {
+                            viewModel.verifyRegister(viewModel.codeController.text);
+                          } else {
+                            viewModel.resetPassword();
+                          }
                         }
                       }
                     },
@@ -93,6 +109,8 @@ class ForgetPassword extends StatelessWidget {
 
   Widget NumberInput(BuildContext context) {
     return ListView(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -110,7 +128,6 @@ class ForgetPassword extends StatelessWidget {
           height: 24,
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
           width: 300,
           height: 58,
           child: Directionality(
@@ -118,14 +135,18 @@ class ForgetPassword extends StatelessWidget {
             child: Obx(
               () => TextFormField(
                 textAlign: TextAlign.center,
+
                 maxLength: 11,
                 controller: viewModel.phoneController,
                 keyboardType: TextInputType.phone,
                 enabled: !viewModel.codeSent.value,
+                textDirection: TextDirection.ltr,
                 style: const TextStyle(
                   fontSize: 16,
                   color: grey,
+
                 ),
+
                 onChanged: (value) {},
                 decoration: InputDecoration(
                   focusColor: grey,
@@ -147,9 +168,11 @@ class ForgetPassword extends StatelessWidget {
                     fontSize: 16,
                     fontFamily: MyFont.regular,
                     fontWeight: FontWeight.w400,
+
                   ),
                   //create lable
                   labelText: "شماره همراه",
+
                   counter: SizedBox(),
                   //lable style
                   labelStyle: TextStyle(
@@ -163,6 +186,7 @@ class ForgetPassword extends StatelessWidget {
             ),
           ),
         ),
+        buildInfo(text: "یک کد 4 رقمی به شماره شما ارسال خواهد شد")
       ],
     );
   }
@@ -206,7 +230,12 @@ class ForgetPassword extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
               ),
             ),
-            onCompleted: (pin) => viewModel.verifyForget(pin),
+            onCompleted: (pin){    if (viewModel.isRegister) {
+              viewModel.verifyCode(pin);
+            }else{
+              viewModel.verifyForget(pin);
+
+            }},
           ),
         ),
         SizedBox(
@@ -265,7 +294,6 @@ class ForgetPassword extends StatelessWidget {
             textDirection: TextDirection.rtl,
             child: TextFormField(
               obscureText: true,
-
               controller: viewModel.passwordController,
               keyboardType: TextInputType.visiblePassword,
               style: const TextStyle(

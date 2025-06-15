@@ -56,7 +56,7 @@ class RemoteRepositoryImpl implements RemoteRepository {
     String baseurl1 = "http://192.168.4.1/sw";
     final body = {"ssid": netDevice.ssid, "password": netDevice.password, "m_server":mqttUrl,'model':model};
     String encoded = stringToBase64.encode(jsonEncode(body)); // dXNlcm5hbWU6cGFzc3dvcmQ=
-    print(encoded);
+    // print(encoded);
 
     final response = await Http().request(baseurl1, method: HttpMethod.post, body: encoded);
     if (response?.statusCode != 200) {
@@ -76,15 +76,16 @@ class RemoteRepositoryImpl implements RemoteRepository {
     }
   }
 
-  // @override
-  // Future<ApiResult<List<Map<String, dynamic>>>> updateDevice(Profile profile) async {
-  //   // try {
-  //   //   // final res = await supabase.from('devices').update(profile.toJson()).eq("mac", profile.mac!);
-  //   //   return ApiResult<List<Map<String, dynamic>>>().success(res);
-  //   // } catch (e) {
-  //   //   return ApiResult<List<Map<String, dynamic>>>().failure(HttpException(e.toString()));
-  //   // }
-  // }
+  @override
+  Future<ApiResult<dio.Response>> updateDevice(Profile profile, String userId) async{
+    var body = {"user_id": userId, "mac": profile.mac};
+    try {
+      final dio.Response response = await _dio.patch(UPDATE_DEVICE, data: body);
+      return ApiResult<dio.Response>().success(response);
+    } catch (e) {
+      return ApiResult<dio.Response>().failure(NetworkExceptions.getDioException(e));
+    }
+  }
 
   @override
   Future<ApiResult<dio.Response>> getDevices(String userId) async {
@@ -96,6 +97,7 @@ class RemoteRepositoryImpl implements RemoteRepository {
       return ApiResult<dio.Response>().failure(NetworkExceptions.getDioException(e));
     }
   }
+
 
   @override
   Future<ApiResult<dio.Response>> userSingIn({required String phone, required String password}) async {
@@ -121,10 +123,9 @@ class RemoteRepositoryImpl implements RemoteRepository {
   }
 
   @override
-  Future<ApiResult<dio.Response>> verifySingUp({required String id, required String code,required String password})async {
-    var pass = md5.convert(utf8.encode(password)).toString();
+  Future<ApiResult<dio.Response>> verifySingUp({required String id, required String code})async {
 
-    final body = {"id": id, "code": code,"password": pass};
+    final body = {"id": id, "code": code};
     try {
       final response = await _dio.post(VERIFY, data: body);
       return ApiResult<dio.Response>().success(response);
@@ -132,6 +133,8 @@ class RemoteRepositoryImpl implements RemoteRepository {
       return ApiResult<dio.Response>().failure(NetworkExceptions.getDioException(e));
     }
   }
+
+
 
   @override
   Future<ApiResult<dio.Response>> forgetPassword({required String phone}) async{
@@ -188,4 +191,46 @@ class RemoteRepositoryImpl implements RemoteRepository {
       return ApiResult<dio.Response>().failure(NetworkExceptions.getDioException(e));
     }
   }
+
+  @override
+  Future<ApiResult<dio.Response>> getDeviceLog(String mac,String startDate,String endDate, int limit, String sortOrder)async {
+    var query = {
+      "mac" : mac,
+      "startDate" : startDate , "endDate" :  endDate,"limit" : limit,"sortOrder" : sortOrder
+    };
+    try {
+      dio.Response response = await _dio.get(DEVICE_LOG, queryParameters: query);
+      return ApiResult<dio.Response>().success(response);
+    } catch (e) {
+      return ApiResult<dio.Response>().failure(NetworkExceptions.getDioException(e));
+    }
+  }
+
+  @override
+  Future<ApiResult<dio.Response>> getDeviceConfig(String model)async {
+    var query = {
+      "model" : model
+    };
+    try {
+      dio.Response response = await _dio.get(DEVICE_CONFIG, queryParameters: query);
+      return ApiResult<dio.Response>().success(response);
+    } catch (e) {
+      return ApiResult<dio.Response>().failure(NetworkExceptions.getDioException(e));
+    }
+  }
+
+  @override
+  Future<ApiResult<dio.Response>> verifyRegister({required String phone, required String password}) async{
+    var pass = md5.convert(utf8.encode(password)).toString();
+
+    final body = {"phone": phone,"newPassword" : pass};
+    try {
+      final response = await _dio.post(VERIFY_REG, data: body);
+      return ApiResult<dio.Response>().success(response);
+    } catch (e) {
+      return ApiResult<dio.Response>().failure(NetworkExceptions.getDioException(e));
+    }
+  }
+
+
 }

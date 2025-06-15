@@ -46,7 +46,7 @@ class AddDevice extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 24),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              childAspectRatio: 1.0,
+              childAspectRatio: 1.1,
               crossAxisSpacing: 16,
               mainAxisSpacing: 16.0,
             ),

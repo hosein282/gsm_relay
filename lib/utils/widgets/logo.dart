@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:lottie/lottie.dart';
 
 import '../../data/constants/constants.dart';
 
@@ -23,23 +24,33 @@ class buidLogoWidget extends StatelessWidget {
       children: [
         Align(
           alignment: Alignment.topCenter,
-          child: 
-            TweenAnimationBuilder(
-              duration: Duration(seconds: 2),
-              tween: Tween(begin: 0.0,end: 1.0),
+          child:
+          Lottie.asset('asset/img/Logo.json',
+              height:height??130,
+              animate: true,
+              repeat: false,
 
-              builder: (context , val , _) {
-                // print(val);
-                return Opacity(
 
-                  opacity: val ,
-                  child: Transform.translate(
-                    offset: Offset(1.0,(val)*-10),
-                    child: Image.asset('asset/img/logo.png',height: height??130,color: color),
-                  ),
-                );
-              }
-            )
+          ),
+
+            // TweenAnimationBuilder(
+            //   duration: Duration(microseconds: 1500),
+            //   tween: Tween(begin: 0.0,end: 1.0),
+            //
+            //   builder: (context , val , _) {
+            //     // print(val);
+            //     return Opacity(
+            //
+            //       opacity: val ,
+            //       child: Transform.translate(
+            //         offset: Offset(1.0,(val)*-15),
+            //         child:
+            //
+            //         // Image.asset('asset/img/logo.png',height: height??130,color: color),
+            //       ),
+            //     );
+            //   }
+            // )
           // SvgPicture.asset(
           //   "asset/img/logo.svg",
           //  
