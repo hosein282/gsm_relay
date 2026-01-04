@@ -1,15 +1,13 @@
-import 'dart:ffi';
 import 'dart:io';
-
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart' hide Response;
 import 'package:gsm_relay/screens/signin/singin_page.dart';
+import 'package:gsm_relay/screens/splash/splash.dart';
 import 'package:gsm_relay/utils/widgets/snack_bar.dart';
 import 'package:wifi_iot/wifi_iot.dart';
-
-import '../../models/token/token.dart';
 import '../local/local_source_application_impl.dart';
 
 class HeaderInterceptor extends QueuedInterceptorsWrapper {
@@ -24,7 +22,7 @@ class HeaderInterceptor extends QueuedInterceptorsWrapper {
     if (accessToken != null && accessToken!.isNotEmpty && (options.headers["token"] == null || (options.headers["token"] as String).isEmpty)) {
       // String? token = await localRepository.getAccessToken();
       options.headers["Authorization"] = "Bearer $accessToken";
-      print(accessToken);
+    if(kDebugMode)  print(accessToken);
       // print(options.headers["Authorization"]);
     } else {
       options.headers.remove("token");
@@ -35,9 +33,9 @@ class HeaderInterceptor extends QueuedInterceptorsWrapper {
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     // TODO: implement onResponse
-    var currentTime = DateTime.now().microsecondsSinceEpoch;
-    var startAt = response.requestOptions.headers["startAt"];
-    var responseTime = currentTime - startAt;
+    // var currentTime = DateTime.now().microsecondsSinceEpoch;
+    // var startAt = response.requestOptions.headers["startAt"];
+    // var responseTime = currentTime - startAt;
     super.onResponse(response, handler);
   }
 
@@ -51,7 +49,7 @@ class HeaderInterceptor extends QueuedInterceptorsWrapper {
     var data = err.requestOptions.data ?? "";
 
     // String accessToken = Get.find(tag: "TOKEN");
-    print("Error => ${err.response?.data}");
+  if(kDebugMode)  print("Error => ${err.response?.data}");
 
     /// 401 on Web
     if (statusCode == 409) {
@@ -59,10 +57,16 @@ class HeaderInterceptor extends QueuedInterceptorsWrapper {
       CustomSnackBar(status: SnackStatus.error,text: 'این شماره قبلا ثبت نام شده، لطفا وارد شوید یا فراموشی رمز عبور را بزنید');
     }
    else if (statusCode == 401) {
+      /// 401 on Web
+      if (kIsWeb) {
+        await localRepository.wipe();
+        Get.offAll(Splash());
+        CustomSnackBar(status: SnackStatus.error,text: 'لطفا دوباره وارد شوید');
+      }
       if (await refreshToken()) {
         RequestOptions options = err.response!.requestOptions;
         final Dio _dio = Get.find();
-        print("+++++++++++++++++ AFTER REFRESH TOKEN SUCCESS +++++++++++++++++++");
+      if(kDebugMode)  print("+++++++++++++++++ AFTER REFRESH TOKEN SUCCESS +++++++++++++++++++");
         // _dio.interceptors.requestLock.unlock();
         // _dio.interceptors.errorLock.unlock();
         // _dio.interceptors.responseLock.unlock();
@@ -102,7 +106,7 @@ class HeaderInterceptor extends QueuedInterceptorsWrapper {
         RequestOptions options = err.response!.requestOptions;
 
         err.requestOptions.headers["Authorization"] = "Bearer $accessToken";
-        print(accessToken);
+      if(kDebugMode)  print(accessToken);
       });
       // super.onError(err, handler);
       return;
@@ -110,7 +114,8 @@ class HeaderInterceptor extends QueuedInterceptorsWrapper {
       final List<ConnectivityResult> connectivityResult = await (Connectivity().checkConnectivity());
       connectivityResult.forEach((e)=>print(e));
       if(connectivityResult.contains( ConnectivityResult.mobile)){
-       await WiFiForIoTPlugin.forceWifiUsage(false);
+       // await WiFiForIoTPlugin.forceWifiUsage(false);
+
        RequestOptions options = err.response!.requestOptions;
 
        final opts = Options(method: err.response!.requestOptions.method, headers: err.requestOptions.headers);
@@ -145,11 +150,13 @@ class HeaderInterceptor extends QueuedInterceptorsWrapper {
       String? token = localRepository.getRefreshToken();
 
       var body = {"token": token};
-      (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
-        final client = HttpClient();
-        client.badCertificateCallback = (cert, host, port) => true;
-        return client;
-      };
+      if(!kIsWeb) {
+        (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
+          final client = HttpClient();
+          client.badCertificateCallback = (cert, host, port) => true;
+          return client;
+        };
+      }
       Response response = await dio.post(
         'api/refresh-token',
         data: body,

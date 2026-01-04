@@ -8,7 +8,14 @@ extension ListExtensions on List<double> {
     if (isEmpty) return 0;
     return reduce((a, b) => a + b) / length;
   }
+
+  double max() {
+    if (isEmpty) return 0;
+    return reduce((curr, next) => curr > next? curr: next);
+  }
 }
+
+
 
 extension LocalPhone on String {
   String localizePhone() {

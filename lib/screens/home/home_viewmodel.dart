@@ -1,17 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
-import 'dart:math';
 
-import 'package:dio/dio.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:another_telephony/telephony.dart';
 import 'package:collection/collection.dart';
+import 'package:dio/dio.dart' as dio;
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_connect/http/src/response/response.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:gsm_relay/data/models/relay/convertSmsToJson.dart';
 import 'package:gsm_relay/data/models/relay/scenario.dart';
 import 'package:gsm_relay/data/models/relay/setting.dart';
@@ -25,8 +21,7 @@ import 'package:gsm_relay/utils/widgets/api_result.dart';
 import 'package:gsm_relay/utils/widgets/extensions.dart';
 import 'package:gsm_relay/utils/widgets/snack_bar.dart';
 import 'package:mqtt_client/mqtt_client.dart';
-import 'package:telephony/telephony.dart';
-
+import 'package:shamsi_date/shamsi_date.dart';
 import '../../data/constants/constants.dart';
 import '../../data/models/relay/adc.dart';
 import '../../data/models/relay/input.dart';
@@ -36,20 +31,18 @@ import '../../data/models/relay/profile.dart';
 import '../../data/models/relay/relay.dart';
 import '../../data/models/user/user.dart';
 import '../../data/repo/mqtt/mqtt.dart';
-import '../../data/repo/mqtt/mqtt_listener.dart';
 import '../../data/repo/remote/api_constants.dart';
 import '../../data/repo/sms/sms_helper_impl.dart';
 import '../../main.dart';
 import '../../utils/widgets/dialog.dart';
-import 'package:dio/dio.dart' as dio;
-
+import '../../utils/widgets/font_family.dart';
 import '../../utils/widgets/log_organizer.dart';
 
 class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixin {
   List<Profile> profiles = [];
   LocalRepositoryApplicationImpl localRepository = Get.find(tag: "application");
   RemoteRepositoryImpl remoteRepository = Get.find(tag: "remote");
-  User user = Get.find(tag: "user");
+  late User user;
 
   Rx<Profile> device = Profile().obs;
 
@@ -68,6 +61,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
   TabController? tabBarController;
   RxInt tabIndex = 0.obs;
   TextEditingController deviceNameController = TextEditingController();
+  TextEditingController connectionTypeController = TextEditingController();
   TextEditingController labelController = TextEditingController();
   TextEditingController phoneController = TextEditingController();
   TextEditingController scenarioThresholdController = TextEditingController(text: "0.0");
@@ -84,6 +78,14 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
     "security",
     "pump",
   ];
+
+  List scenariosTemps = [
+    'شخصی سازی',
+    'دزدگیر',
+    'گلخانه',
+    'آپارتمان',
+  ];
+  RxString selectedScenarioTemp = "شخصی سازی".obs;
 
   RxList<String> rfList = <String>[].obs;
 
@@ -134,6 +136,11 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
   void onInit() {
     // TODO: implement onInit
     super.onInit();
+    try {
+      user = Get.find(tag: "user");
+    } catch (e) {
+      user = localRepository.getUser() ?? User();
+    }
     tabBarController = TabController(
       length: 3,
       vsync: this,
@@ -212,7 +219,6 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
 
         break;
       case 'feedback':
-
         if (data['rfList'] != null) {
           if (data['rfList'] == "") {
             rfList.clear();
@@ -240,10 +246,10 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
           });
         }
         if (data['iSt'] != null) {
-          List states =splitStringByTwoChars(data['iSt'] as String);// (e['inStates'] as String).split('');
+          List states = splitStringByTwoChars(data['iSt'] as String); // (e['inStates'] as String).split('');
           device.value.inputs?.forEachIndexed((index, d) {
-            d.type=  states[index][0];
-            d.state=states[index][1] != (d.type);
+            d.type = states[index][0];
+            d.state = states[index][1] != (d.type);
             // d.state = states[index] == "1";
           });
         }
@@ -288,7 +294,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
         if (data['sets'] != null) {
           device.value.setting = Setting(setting: data['sets']);
         }
-        device.value.net = data['net']??device.value.net;
+        device.value.net = data['net'] ?? device.value.net;
 
         device.value.status = "ONLINE";
         update();
@@ -339,10 +345,10 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
           });
         }
         if (data['inStates'] != null) {
-          List states =splitStringByTwoChars(data['inStates'] as String);// (e['inStates'] as String).split('');
+          List states = splitStringByTwoChars(data['inStates'] as String); // (e['inStates'] as String).split('');
           device.value.inputs?.forEachIndexed((i, e) {
-            e.type=  states[i][0];
-            e.state=states[i][1] != (e.type);
+            e.type = states[i][0];
+            e.state = states[i][1] != (e.type);
             // e.state = states[i] == "1";
           });
         }
@@ -391,10 +397,10 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
           });
         }
         if (data['inStates'] != null) {
-          List states =splitStringByTwoChars(data['inStates'] as String);// (e['inStates'] as String).split('');
+          List states = splitStringByTwoChars(data['inStates'] as String); // (e['inStates'] as String).split('');
           device.value.inputs?.forEachIndexed((i, e) {
-            e.type=  states[i][0];
-            e.state=states[i][1] != (e.type);
+            e.type = states[i][0];
+            e.state = states[i][1] != (e.type);
           });
         }
         if (data['status'] != null) {
@@ -563,12 +569,12 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
       // print(mqtt?.client.connectionMessage);
       // mqtt?.client.resubscribe();
       MqttSubscriptionStatus? status = mqtt?.client.getSubscriptionsStatus("sub/${device.value.mac}");
-      print(status);
-      if(status != MqttSubscriptionStatus.active){
+      if (kDebugMode) print(status);
+      if (status != MqttSubscriptionStatus.active) {
         // mqtt?.client.subscribe("sub/${device.value.mac}",MqttQos.atMostOnce);
-        mqtt = MqttHelper('sub/${device.value.mac}', onMessage, mqttState);
+        // mqtt = MqttHelper('sub/${device.value.mac}', onMessage, mqttState);
 
-        print("not active");
+        if (kDebugMode) print("not active");
       }
       bool? isScenarioOut = device.value.scenario?.any((a) {
             if (a.value != null && a.value!.isNotEmpty) {
@@ -587,7 +593,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
 
       // if(mqtt?.mqttState?.value != MqttConnectionState.connected){
       //
-      //   print("MQTT disconnected");
+      // if(kDebugMode)  print("MQTT disconnected");
       //
       // }
     });
@@ -627,7 +633,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
       'event': event.name,
     };
 
-    print(key);
+    if (kDebugMode) print(key);
     switch (event) {
       case MqttEvent.io:
         data["state"] = !(state ?? false);
@@ -691,10 +697,10 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
         break;
     }
 
-    print(jsonEncode(data));
+    if (kDebugMode) print(jsonEncode(data));
 
     String encoded = stringToBase64.encode(jsonEncode(data)); // dXNlcm5hbWU6cGFzc3dvcmQ=
-    print(encoded);
+    if (kDebugMode) print(encoded);
 
     int ret = await mqtt?.publishMqtt('action_server', encoded) ?? 0;
     if (ret == 0) {
@@ -703,7 +709,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
     if (callback != null) {
       callback();
     }
-    print("ret $ret");
+    if (kDebugMode) print("ret $ret");
   }
 
   updateDevice() {
@@ -734,7 +740,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
 
     String encoded = stringToBase64.encode(jsonEncode(data)); // dXNlcm5hbWU6cGFzc3dvcmQ=
 
-    print(jsonEncode(data));
+    if (kDebugMode) print(jsonEncode(data));
     mqtt?.publishMqtt('action_server', encoded);
   }
 
@@ -746,7 +752,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
 
       String encoded = stringToBase64.encode(jsonEncode(data)); // dXNlcm5hbWU6cGFzc3dvcmQ=
 
-      print(jsonEncode(data));
+      if (kDebugMode) print(jsonEncode(data));
       mqtt?.publishMqtt('action_server', encoded);
     } else {
       CustomSnackBar(status: SnackStatus.success, text: "آخرین نسخه برنامه روی دستگاه شما نصب است");
@@ -806,7 +812,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
     startM.value = (timer.startM ?? 0);
     endH.value = (timer.endH ?? 0);
     endM.value = (timer.endM ?? 0);
-    print(timer.startH);
+    if (kDebugMode) print(timer.startH);
     startHPageController = PageController(viewportFraction: 0.15, initialPage: startH.value);
     startMPageController = PageController(viewportFraction: 0.15, initialPage: startM.value);
     endHPageController = PageController(viewportFraction: 0.15, initialPage: endH.value);
@@ -954,9 +960,9 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
     } else {
       timer = "";
     }
-    print("d====${day}");
-    print("t=====${time}");
-    print("=====${timer}");
+    if (kDebugMode) print("d====${day}");
+    if (kDebugMode) print("t=====${time}");
+    if (kDebugMode) print("=====${timer}");
 
     if (device.value.relays![index].timer?.timer?.replaceAll("-", "") != timer) {
       if (timerType.value == TimerType.temp || timerType.value == TimerType.cyclic) {
@@ -1143,7 +1149,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
           oLabels += ",";
         }
       });
-      print(oLabels);
+      if (kDebugMode) print(oLabels);
     }
 
     if (useInternet.value) {
@@ -1184,7 +1190,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
             device.value.phone!.substring(device.value.phone!.length - 10, device.value.phone!.length)) {
           return;
         } else if (message.body!.contains(labelController.text)) {
-          print(message.body);
+          if (kDebugMode) print(message.body);
           labelIsEdited.value = false;
           smsState.value = SmsState.complete;
           FocusManager.instance.primaryFocus?.unfocus();
@@ -1230,7 +1236,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
       smsState.value = SmsState.complete;
 
       // Handle message
-      print(message.body);
+      if (kDebugMode) print(message.body);
       if (message.address?.substring((message.address?.length ?? 0) - 10, (message.address?.length ?? 0)) != phone || message.body == null) {
         return;
       }
@@ -1279,7 +1285,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
 
         return;
       }
-      print(inputVariable['threshold']);
+      if (kDebugMode) print(inputVariable['threshold']);
       // ap0:>:30:1:85:
       payload = "${inputVariable['type'][0]}${outputVariable['type'][0] == 'o' ? 'r' : 'p'}${inputVariable['index']}:";
 
@@ -1303,8 +1309,8 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
 
       payload += ":1";
 
-      print('p=>>>>>>>>>>>>>>');
-      print(payload);
+      if (kDebugMode) print('p=>>>>>>>>>>>>>>');
+      if (kDebugMode) print(payload);
       if (device.value.scenario?.any((e) => e.value == payload) ?? false) {
         CustomSnackBar(status: SnackStatus.error, text: "این سناریو تکرای است");
         isLoading.value = false;
@@ -1338,7 +1344,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
         smsState.value = SmsState.complete;
 
         // Handle message
-        print(message.body);
+        if (kDebugMode) print(message.body);
         if (message.address?.substring((message.address?.length ?? 0) - 10, (message.address?.length ?? 0)) != phone || message.body == null) {
           return;
         }
@@ -1422,7 +1428,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
         smsState.value = SmsState.complete;
 
         // Handle message
-        print(message.body);
+        if (kDebugMode) print(message.body);
         if (message.address?.substring((message.address?.length ?? 0) - 10, (message.address?.length ?? 0)) != phone || message.body == null) {
           return;
         }
@@ -1472,7 +1478,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
         smsState.value = SmsState.complete;
 
         // Handle message
-        print(message.body);
+        if (kDebugMode) print(message.body);
         if (message.address?.substring((message.address?.length ?? 0) - 10, (message.address?.length ?? 0)) != phone || message.body == null) {
           return;
         }
@@ -1534,7 +1540,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
       smsState.value = SmsState.complete;
 
       // Handle message
-      print(message.body);
+      if (kDebugMode) print(message.body);
       if (message.address != phone || message.body == null) {
         return;
       }
@@ -1564,7 +1570,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
       smsState.value = SmsState.complete;
 
       // Handle message
-      print(message.body);
+      if (kDebugMode) print(message.body);
       if (message.address != phone || message.body == null) {
         return;
       }
@@ -1657,22 +1663,10 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
   ];
 
   RxString chartHelper = "".obs;
-  List<Color> colors = [gr4, Colors.redAccent, sharp];
+  List<Color> colors = [gr5, red1, sharp];
   List<LineChartBarData> lineBarData = <LineChartBarData>[];
   int maxLimit = 200;
   bool hasData = false;
-
-  setHistoryType(String type) {
-    selectedHistoryType.value = type;
-    chartHelper.value = "";
-    selectedHistory.value = "";
-    largestGeekValue = 0.0;
-    smallestGeekValue = 0.0;
-    lineBarData.clear();
-    prepareDate("month");
-    // localRepository.clearLogs();
-    update();
-  }
 
   prepareDate(String period) async {
     chartHelper.value = historyTypes.firstWhere((e) => e.keys.first == selectedHistoryType.value).values.first;
@@ -1686,20 +1680,20 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
 
     switch (period) {
       case "day":
-        var start = DateTime.now().subtract(const Duration(hours: 24));
-        var end = DateTime.now();
+        final start = DateTime.now().subtract(const Duration(hours: 24)).millisecondsSinceEpoch ~/ 1000;
+        final end = DateTime.now().millisecondsSinceEpoch ~/ 1000;
         if (logs.isNotEmpty) {
-          final endIsNew = (logs.first.created_at?.isBefore(end.subtract(const Duration(minutes: 10))) ?? false);
+          final endIsNew = (logs.first.timestamp ?? 0) < (end - 600);
           bool startIsFull = false;
           logs.forEach((e) {
-            if (e.created_at?.isBefore(start) ?? false) {
+            if ((e.timestamp ?? 0) < (start)) {
               startIsFull = true;
               return;
             }
           });
           if (logs.isNotEmpty && endIsNew) {
-            print(endIsNew);
-            print(startIsFull);
+            if (kDebugMode) print(endIsNew);
+            if (kDebugMode) print(startIsFull);
 
             if (startIsFull) {
               filterLogs();
@@ -1712,16 +1706,19 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
         getLog(start, end);
         break;
       case "week":
-        var start = DateTime.now().subtract(Duration(days: 7)).copyWith(hour: 0, minute: 0);
-        var end = DateTime.now();
-        if (logs.isNotEmpty) {
-          final endIsNew = (logs.last.created_at?.isAfter(end.subtract(const Duration(minutes: 10))) ?? false);
-          final startIsFull = (logs.first.created_at?.isBefore(start.subtract(Duration(minutes: 5))) ?? false);
-          if (logs.isNotEmpty && endIsNew) {
-            print(endIsNew);
-            print(startIsFull);
-            start = logs.last.created_at!;
+        var startDate = DateTime.now().subtract(Duration(days: 7)).copyWith(hour: 0, minute: 0);
+        if (kDebugMode) print(startDate);
+        var start = startDate.millisecondsSinceEpoch ~/ 1000;
 
+        var end = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+        if (logs.isNotEmpty) {
+          final endIsNew = ((logs.last.timestamp ?? 0) > (end - 600));
+          final startIsFull = ((logs.first.timestamp ?? 0) < (start + 600));
+          if (logs.isNotEmpty && endIsNew) {
+            if (kDebugMode) print(endIsNew);
+            if (kDebugMode) print(startIsFull);
+            // start = logs.last.timestamp??0;
+            end = logs.last.timestamp ?? 0;
             if (startIsFull) {
               filterLogs();
               return;
@@ -1731,17 +1728,17 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
         getLog(start, end);
         break;
       case "month":
-        var start = DateTime.now().subtract(const Duration(days: 30)).copyWith(hour: 0, minute: 0);
-        var end = DateTime.now();
+        var start = DateTime.now().subtract(const Duration(days: 30)).copyWith(hour: 0, minute: 0).millisecondsSinceEpoch ~/ 1000;
+        var end = DateTime.now().millisecondsSinceEpoch ~/ 1000;
         // print("start : ${start.toString()}");
         // print("end : ${end.toUtc().toString()}");
         if (logs.isNotEmpty) {
-          final endIsNew = (logs.last.created_at?.isAfter(end.subtract(const Duration(minutes: 10))) ?? false);
-          final startIsFull = (logs.first.created_at?.isAfter(start.subtract(Duration(minutes: 5))) ?? false);
+          final endIsNew = ((logs.last.timestamp ?? 0) > end - 600);
+          final startIsFull = ((logs.first.timestamp ?? 0) < start + 600);
           if (logs.isNotEmpty && endIsNew) {
-            print(endIsNew);
-            print(startIsFull);
-            start = logs.last.created_at!;
+            if (kDebugMode) print(endIsNew);
+            if (kDebugMode) print(startIsFull);
+            end = logs.last.timestamp ?? 0;
 
             if (startIsFull) {
               filterLogs();
@@ -1756,6 +1753,19 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
     return "";
   }
 
+  setHistoryType(String type) async {
+    selectedHistoryType.value = type;
+    chartHelper.value = "";
+    selectedHistory.value = "";
+    largestGeekValue = 0.0;
+    smallestGeekValue = 0.0;
+    lineBarData.clear();
+    // logs.clear();
+    // await localRepository.clearLogs();
+    prepareDate("day");
+    update();
+  }
+
   loadLogsLocal() async {
     logs = await localRepository.loadLogs();
   }
@@ -1764,11 +1774,10 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
     localRepository.saveLogs(data);
   }
 
-  getLog(DateTime startDate, DateTime endDate) async {
-    print("startDate API => ${startDate.toIso8601String()}");
-    print("endDate API => ${endDate.toIso8601String()}");
-    ApiResult<dio.Response> result =
-        await remoteRepository.getDeviceLog(device.value.mac ?? "", startDate.toIso8601String(), endDate.toIso8601String(), maxLimit, "ASC");
+  getLog(int startDate, int endDate) async {
+    if (kDebugMode) print("startDate API => ${DateTime.fromMillisecondsSinceEpoch(startDate * 1000)}");
+    if (kDebugMode) print("endDate API => ${DateTime.fromMillisecondsSinceEpoch(endDate * 1000)}");
+    ApiResult<dio.Response> result = await remoteRepository.getDeviceLog(device.value.mac ?? "", startDate, endDate, maxLimit, "ASC");
     switch (result.status) {
       case null:
         // TODO: Handle this case.
@@ -1789,55 +1798,39 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
           /// convert data to model
           for (var e in (result.data!.data['logs'] as List)) {
             var item = LogModel.fromJson(e);
-
-            if (selectedHistory.value == 'day') {
-              x = double.tryParse(
-                      "${item.created_at?.day.toString()}${item.created_at?.hour.toString().padLeft(2, "0")}${item.created_at?.minute.toString().padLeft(2, "0")}") ??
-                  0.0;
-            } else if (selectedHistory.value == 'week') {
-              x = double.tryParse("${item.created_at?.month.toString()}${item.created_at?.day.toString()}") ?? 0.0;
-              print(x);
-            } else if (selectedHistory.value == 'month') {
-              x = double.tryParse("${item.created_at?.month.toString()}${item.created_at?.day.toString()}") ?? 0.0;
-              print(x);
-            }
-            // item.spot = (FlSpot(x, item.temps?[0] ?? 0.0));
+            x = item.timestamp?.toDouble() ?? 0.0;
+            // if (selectedHistory.value == 'day') {
+            // } else if (selectedHistory.value == 'week') {
+            // } else if (selectedHistory.value == 'month') {
+            // if(kDebugMode)  print(x);
+            // }
+            item.spot = (FlSpot(x, item.temps?[0] ?? 0.0));
             tempLogs.add(item);
           }
 
           // handle pagination
           if ((result.data?.data['logs'] as List).length == 200) {
             hasData = true;
-            getLog(tempLogs.last.created_at!, endDate);
-            print("pagination start date : ${tempLogs.last.created_at!}");
+            getLog(tempLogs.last.timestamp ?? 0 * 1000, endDate);
+            if (kDebugMode) print("pagination start date : ${tempLogs.last.created_at!}");
           } else {
             hasData = false;
           }
 
           //add last  fetch time to end
-          if ((tempLogs.last.created_at?.isBefore(endDate) ?? false) && !hasData) {
-            var item = LogModel(created_at: endDate);
-            if (selectedHistory.value == 'day') {
-              x = double.tryParse(
-                      "${item.created_at?.hour.toString()}${((item.created_at?.minute ?? 0.0) > 9) ? item.created_at?.minute.toString() : "0${item.created_at?.minute.toString()}"}") ??
-                  0.0;
-            } else {
-              x = double.tryParse("${item.created_at?.month.toString().padLeft(2, "0")}${item.created_at?.day.toString().padLeft(2, "0")}") ?? 0.0;
-            }
+          if ((tempLogs.last.timestamp ?? 0) < (endDate) && !hasData) {
+            var item = LogModel(timestamp: endDate);
+            x = item.timestamp?.toDouble() ?? 0.0;
+
             item.spot = (FlSpot(x, item.temps?[0] ?? 0.0));
             tempLogs.add(item);
           }
 
           // add first fetch time to start
-          if ((tempLogs.first.created_at?.isAfter(startDate) ?? false) && !hasData) {
-            var item = LogModel(created_at: startDate);
-            if (selectedHistory.value == 'day') {
-              x = double.tryParse(
-                      "${item.created_at?.hour.toString()}${((item.created_at?.minute ?? 0.0) > 9) ? item.created_at?.minute.toString() : "0${item.created_at?.minute.toString()}"}") ??
-                  0.0;
-            } else {
-              x = double.tryParse("${item.created_at?.month.toString().padLeft(2, "0")}${item.created_at?.day.toString().padLeft(2, "0")}") ?? 0.0;
-            }
+          if (((tempLogs.first.timestamp ?? 0) > (startDate) ?? false) && !hasData) {
+            var item = LogModel(timestamp: startDate);
+            x = item.timestamp?.toDouble() ?? 0.0;
+
             item.spot = (FlSpot(x, item.temps?[0] ?? 0.0));
             tempLogs.insert(0, item);
           }
@@ -1858,7 +1851,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
     }
   }
 
-  filterLogs() {
+  void filterLogs() {
     lineBarData.clear();
 
     if (selectedHistory.value == 'day') {
@@ -1867,11 +1860,7 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
       int yesterday = DateTime.now().subtract(Duration(days: 1)).day;
       int day = DateTime.now().day;
       List<String> days = ['$yesterday', '$day'];
-      // print(yesterday);
-      // print(day);
       int l = 1;
-      String min = "00";
-      // DateTime.now().subtract(const Duration(hours: 1)).minute.toString();
 
       if (selectedHistoryType.value == "temp") {
         l = device.value.temps?.length ?? 0;
@@ -1883,10 +1872,11 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
         l = 1;
       }
       for (int index = 0; index < l; index++) {
-        print("CHART Bar $index");
+        if (kDebugMode) print("CHART Bar $index");
         List<List<FlSpot>> chart = List.generate(l, (i) => []);
+
         for (int d = 0; d < days.length; d++) {
-          // print("For Loop day ${days[d]}");
+          if (kDebugMode) print("For Loop day ${days[d]}");
           int h;
           String statement;
           if (d == 0) {
@@ -1914,29 +1904,21 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
                     } else if (selectedHistoryType.value == "digital") {
                       y = (e.outputs?[index] == "0") ? 0.0 : (double.tryParse(e.outputs?[index] ?? "0") ?? 0.0);
                     } else if (selectedHistoryType.value == "current") {
-                      print("current => ${e.current}");
+                      if (kDebugMode) print("current => ${e.current}");
                       y = e.current?.toDouble() ?? 0.0;
                     }
 
-                    String? h = e.created_at?.hour.toString().padLeft(2, "0");
-                    String? m = e.created_at?.minute.toString().padLeft(2, "0");
-
-                    return FlSpot(double.tryParse("${days[d]}${h?.padLeft(2, "0")}${m?.padLeft(2, "0")}") ?? 0.0, y);
+                    return FlSpot(e.timestamp?.toDouble() ?? 0.0, y);
                   }).toList() ??
                   [];
 
-              var ay = list.map((e) => e.y).toList().average();
-              // for (var e in list) {
-              //   print(e.x);
-              // }
+              var ay = list.map((e) => e.y).toList().max();
+
               chart[index].add(FlSpot(list.isNotEmpty ? list.first.x : 0.0, double.tryParse(ay.toStringAsFixed(2)) ?? 0.0));
-            } else {
-              chart[index].add(FlSpot(double.tryParse("${days[d]}${hour.padLeft(2, "0")}${min.padLeft(2, "0")}") ?? 0.0, 0.0));
-              // print("timestamp : ${days[d]}${hour.padLeft(2, "0")}${min.padLeft(2, "0")}");
-              // print(double.tryParse("${days[d]}${hour.padLeft(2, "0")}${min.padLeft(2, "0")}"));
             }
           }
         }
+        chart[index].sort((a, b) => a.x.compareTo(b.x));
         addLineChart(chart[index], index);
       }
       createLineChart();
@@ -1954,18 +1936,17 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
         l = 1;
       }
       for (int index = 0; index < l; index++) {
-        print("CHART Bar $index");
+        if (kDebugMode) print("CHART Bar $index");
         List<List<FlSpot>> chart = List.generate(l, (i) => []);
         for (var i = 7; i >= 0; i--) {
           int month = DateTime.now().subtract(Duration(days: i)).month;
           int day = DateTime.now().subtract(Duration(days: i)).day;
+          if (kDebugMode) print("date = >${month} $day");
+
           if (data["$month"]?['$day'] == null) {
             continue;
-            // chart[index].add(FlSpot(0.0, 0.0));
-            // index = l;
-          }
-          if (data['$month']?['$day'] != null) {
-            var list = data["$month"]?[(day).toString()]?.toList().map((e) {
+          } else {
+            var list = data["$month"]?['$day']?.toList().map((e) {
                   double y = 0.0;
                   if (selectedHistoryType.value == "temp") {
                     y = (e.temps?[index] ?? 0) < -80 ? 0.0 : e.temps?[index] ?? 0.0;
@@ -1976,18 +1957,16 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
                   } else if (selectedHistoryType.value == "current") {
                     y = e.current?.toDouble() ?? 0.0;
                   }
-                  return FlSpot(double.tryParse("${'${month}' '${day.toString().padLeft(2, "0")}'.padLeft(2, "0")}") ?? e.spot?.x ?? 0.0, y);
+                  return FlSpot(e.timestamp?.toDouble() ?? 0.0, y);
+                  // FlSpot(double.tryParse("${'${month}' '${day.toString().padLeft(2, "0")}'.padLeft(2, "0")}") ?? e.spot?.x ?? 0.0, y);
                 }).toList() ??
                 [];
 
-            // var ax = list.map((e)=>e.x).reduce((a,b)=>(a+ b) / list.length);
-            var ay = list.map((e) => e.y).toList().average();
-            // list?.forEach((e)=>print(e));
+            var ay = list.map((e) => e.y).toList().max();
             chart[index].add(FlSpot(list.first.x, double.tryParse(ay.toStringAsFixed(2)) ?? 0.0));
-          } else {
-            chart[index].add(FlSpot(double.tryParse("${month}${day}") ?? 0.0, 0.0));
           }
         }
+
         addLineChart(chart[index], index);
       }
       createLineChart();
@@ -2006,18 +1985,17 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
         l = 1;
       }
       for (int index = 0; index < l; index++) {
-        print("CHART Bar $index");
+        if (kDebugMode) print("CHART Bar $index");
         List<List<FlSpot>> chart = List.generate(l, (i) => []);
         for (var i = 31; i >= 0; i--) {
           int month = DateTime.now().subtract(Duration(days: i)).month;
           int day = DateTime.now().subtract(Duration(days: i)).day;
-          // print("date = >${month} $day");
+          if (kDebugMode) print("date = >${month} $day");
           if (data["$month"]?['$day'] == null) {
             continue;
             // chart[index].add(FlSpot(0.0, 0.0));
             // index = l;
-          }
-          if (data["$month"]?['$day'] != null) {
+          } else {
             var list = data["$month"]?['$day']?.toList().map((e) {
                   double y = 0.0;
                   if (selectedHistoryType.value == "temp") {
@@ -2031,17 +2009,16 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
                   }
                   // print("y : $y");
 
-                  return FlSpot(double.tryParse("${'$month' '${day.toString().padLeft(2, "0")}'.padLeft(2, "0")}") ?? 0.0, y);
+                  return FlSpot(e.timestamp?.toDouble() ?? 0.0, y);
+                  // FlSpot(double.tryParse("${'$month' '${day.toString().padLeft(2, "0")}'.padLeft(2, "0")}") ?? 0.0, y);
                 }).toList() ??
                 [];
 
             // var ax = list.map((e)=>e.x).reduce((a,b)=>(a+ b) / list.length);
-            var ay = list.map((e) => e.y).toList().average();
+            var ay = list.map((e) => e.y).toList().max();
             // list?.forEach((e)=>print(e));
 
             chart[index].add(FlSpot(list.first.x, double.tryParse(ay.toStringAsFixed(2)) ?? 0.0));
-          } else {
-            chart[index].add(FlSpot(double.tryParse("${'$month' '${day.toString().padLeft(2, "0")}'.padLeft(2, "0")}") ?? 0.0, 0.0));
           }
         }
         addLineChart(chart[index], index);
@@ -2078,26 +2055,26 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
       }
     }
 
-    // print("max=>$largestGeekValue");
-    // print("min=>$smallestGeekValue");
+    print("max=>$largestGeekValue");
+    print("min=>$smallestGeekValue");
     lineBarData.add(LineChartBarData(
         spots: chart,
         isCurved: true,
-        barWidth: 4,
+        barWidth: 1.5,
         // showingIndicators: [largestGeekValue.toInt(),smallestGeekValue.toInt()],
         // shadow: const Shadow(
         //     blurRadius: 4,
         //   ),
         belowBarData: BarAreaData(
-          show: false,
+          show: true,
           gradient: LinearGradient(
-            colors: [blue.withAlpha(150), Colors.red.withAlpha(150)],
+            colors: [colors[index].withAlpha(150), colors[index].withAlpha(50)],
             begin: Alignment.bottomCenter,
             end: Alignment.topCenter,
           ),
         ),
-        dotData: const FlDotData(show: false),
-        curveSmoothness: 0.5,
+        dotData: const FlDotData(show: true),
+        curveSmoothness: 0.3,
         isStrokeCapRound: true,
         preventCurveOverShooting: true,
         color: colors[index]));
@@ -2106,30 +2083,25 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
   createLineChart() {
     String label = historyTypes.firstWhereOrNull((e) => e.keys.first == selectedHistoryType.value)!.values.first;
     if (selectedHistoryType.value == "current") {
-      label = "KW/h " + label;
+      label = "W/h " + label;
     }
     // if(selectedHistoryType.value == "analog"){
     //   chartHelper.value = device.value.analog[lineBarData.indexOf(e)];
     // }
     lineChartData = LineChartData(
-      // showingTooltipIndicators: showingTooltipOnSpots.map((index) {
-      //   return ShowingTooltipIndicators([
-      //     LineBarSpot(
-      //       LineChartBarData(barWidth: 5),
-      //         maxIndex,chart[maxIndex]
-      //       // lineBarData.indexOf(tooltipsOnBar),
-      //       // tooltipsOnBar.spots[index],
-      //     ),
-      //   ]);
-      // }).toList(),
       lineTouchData: LineTouchData(
         enabled: true,
         handleBuiltInTouches: true,
+        touchTooltipData: LineTouchTooltipData(
+          showOnTopOfTheChartBoxArea: true,
+          fitInsideVertically: true,
+        ),
       ),
       lineBarsData: lineBarData,
       // minY: v.chart.reduce((curr, next) => (curr.x < next.x) ? curr : next) ,
-      minY: selectedHistoryType.value == "temp" || selectedHistoryType.value == "current" ? smallestGeekValue * 1.2 : smallestGeekValue,
+      minY: selectedHistoryType.value == "temp" || selectedHistoryType.value == "current" ? smallestGeekValue : smallestGeekValue,
       maxY: selectedHistoryType.value == "temp" || selectedHistoryType.value == "current" ? largestGeekValue * 1.2 : largestGeekValue,
+
       titlesData: FlTitlesData(
         leftTitles: AxisTitles(
           axisNameWidget: Text(label),
@@ -2150,13 +2122,17 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
           ),
         ),
         bottomTitles: AxisTitles(
+          drawBelowEverything: true,
           sideTitles: SideTitles(
             showTitles: true,
-            interval: selectedHistory.value == "week" ? lineBarData[0].spots.length * 21 + 1 : lineBarData[0].spots.length * 50,
+            // interval: 10,
+            minIncluded: false,
+            maxIncluded: false,
+            // selectedHistory.value == "week" ? lineBarData[0].spots.length /10 : 4,
             getTitlesWidget: (value, meta) {
               return bottomTitleWidgets(value, meta);
             },
-            reservedSize: 30,
+            // reservedSize: 30,
           ),
         ),
         topTitles: AxisTitles(
@@ -2244,36 +2220,37 @@ class HomeViewModel extends GetxController with GetSingleTickerProviderStateMixi
   }
 
   Widget bottomTitleWidgets(double value, TitleMeta meta) {
-    const style = TextStyle(
+    TextStyle style = TextStyle(
       fontWeight: FontWeight.bold,
-      color: black,
-      fontFamily: 'Digital',
-      fontSize: 12,
+      color: button_1,
+      fontFamily: MyFont.regular,
+      fontSize: 10,
     );
-    String text = value.toString().split(".").first;
+    int v = value.toInt();
+    String text = "";
+    Jalali date = Jalali.fromMillisecondsSinceEpoch(v * 1000);
+
+    // = value.toString().split(".").first;
     if (text.length < 6) {
-      text = text.padLeft(6, "0");
+      // text = text.padLeft(6, "0");
     }
     if (selectedHistory.value == "day") {
-      text = text.substring(2, 4) + ":" + text.substring(4);
+      text = "${(date.hour.toString().padLeft(2, "0"))}:${(date.minute.toString()).padLeft(2, "0")} - ${date.formatter.mm}/${date.day}";
     } else if (selectedHistory.value == "week" || selectedHistory.value == "month") {
-      text = text.substring(2, 4) + "/" + text.substring(4);
+      // text = text.substring(2, 4) + "/" + text.substring(4);
+      text = "${date.day} ${date.formatter.mN}";
     }
-    // if (hour > 0 && hour < 400) {
-    //   text = ;
-    // } else if (hour > 400 && hour < 800) {
-    //   text = text.substring(0, 2) + ":" + text.substring(2);
-    // } else if (hour > 800 && hour < 1200) {
-    //   text = text.substring(0, 2) + ":" + text.substring(2);
-    // } else if (hour > 1200 && hour < 1600) {
-    //   text = text.substring(0, 2) + ":" + text.substring(2);
-    // } else if (hour > 1600 && hour < 2000) {
-    //   text = text.substring(0, 2) + ":" + text.substring(2);
-    // }
-
     return SideTitleWidget(
+      angle: -1.57,
       meta: meta,
-      child: Text(text, style: style),
+      child: Padding(
+        padding: const EdgeInsets.only(right: 36.0),
+        child: Text(
+          text,
+          style: style,
+          textDirection: TextDirection.rtl,
+        ),
+      ),
     );
   }
 }

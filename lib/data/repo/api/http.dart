@@ -1,13 +1,5 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:dio/dio.dart';
-import 'package:get/get.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:http/http.dart' as http;
-
-import '../../models/token/token.dart';
-import '../local/local_source_application_impl.dart';
+import 'package:http/http.dart' as HttpMethod;
 
 class Http {
 
@@ -19,7 +11,7 @@ class Http {
 
   Http._internal();
 
-   Future<http.Response?> request(String url, {required HttpMethod method, dynamic body,String? query}) async {
+   Future<http.Response?> request(String url, {required var method, dynamic body,String? query}) async {
     String u = url  ;
     if(query !=null){
       u +=  "?$query";

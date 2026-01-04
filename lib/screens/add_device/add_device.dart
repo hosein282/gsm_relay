@@ -61,16 +61,16 @@ class AddDevice extends StatelessWidget {
                   alignment: Alignment.center,
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(20),
-                      color: base_blue,
-                      gradient: LinearGradient(colors:
-                      [
-                        button_1,
-                        base_blue
-                      ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      )
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(32),
+                      color: black,
+                      // gradient: LinearGradient(colors:
+                      // [
+                      //   button_1,
+                      //   base_blue
+                      // ],
+                      //   begin: Alignment.topLeft,
+                      //   end: Alignment.bottomRight,
+                      // )
           
                   ),
                   child:  Column(

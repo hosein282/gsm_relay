@@ -3,7 +3,10 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:esp_smartconfig/esp_smartconfig.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get/get_rx/get_rx.dart';
@@ -11,6 +14,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:gsm_relay/screens/splash/splash.dart';
 import 'package:gsm_relay/utils/widgets/api_result.dart';
 import 'package:gsm_relay/utils/widgets/dialog.dart';
+import 'package:gsm_relay/utils/widgets/modal.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart' as dio;
 
@@ -29,6 +33,7 @@ import '../../data/repo/remote/remote_repository_impl.dart';
 import '../../main.dart';
 import '../../utils/widgets/snack_bar.dart';
 import '../../utils/widgets/splash_route.dart';
+import '../home/home.dart';
 import 'sim_register.dart';
 
 class WifiRegisterViewmodel extends GetxController with GetSingleTickerProviderStateMixin {
@@ -64,10 +69,13 @@ class WifiRegisterViewmodel extends GetxController with GetSingleTickerProviderS
   int randX = 10;
   int randY = -5;
 
+  // final provisioner = Provisioner.espTouch();
+
   @override
   void onReady() {
     // TODO: implement onReady
     super.onReady();
+
     // internetListener();
     controller = AnimationController(vsync: this, duration: Duration(seconds: 3));
     animation = Tween<double>(begin: 0, end: 6.28319).animate(controller)
@@ -90,13 +98,14 @@ class WifiRegisterViewmodel extends GetxController with GetSingleTickerProviderS
   }
 
   @override
-  onClose(){
+  onClose() {
     timer.cancel();
     controller.dispose();
     subscription?.cancel();
     subscriptionScan?.cancel();
- super.onClose();
+    super.onClose();
   }
+
   late Timer timer;
 
   internetListener() async {
@@ -105,7 +114,7 @@ class WifiRegisterViewmodel extends GetxController with GetSingleTickerProviderS
 
 // This condition is for demo purposes only to explain every connection type.
 // Use conditions which work for your requirements.
-//     print(connectivityResult);
+//   if(kDebugMode)  print(connectivityResult);
     if (connectivityResult.contains(ConnectivityResult.mobile)) {
       // Mobile network available.
     } else if (connectivityResult.contains(ConnectivityResult.wifi)) {
@@ -175,11 +184,40 @@ class WifiRegisterViewmodel extends GetxController with GetSingleTickerProviderS
 
   Wifi prevWifi = Wifi();
 
+  // connectWifi(WiFiAccessPoint device, Wifi wifi, Model deviceModel) async {
+  //   state.value = WifiSearchState.connecting;
+  //   subscription?.cancel();
+  //   subscriptionScan?.cancel();
+  //   prevWifi = wifi;
+  //   progress.value = 1;
+  //   timer.cancel();
+  //   provisioner.listen((response) {
+  //     print("esptouch V2 connected $response");
+  //     var data = {"mac": response.bssidText};
+  //
+  //     if (isUpdate) {
+  //       updateDevice(response.bssidText);
+  //     } else {
+  //       addDevice(response.bssidText, deviceModel);
+  //     }
+  //   });
+  //   try {
+  //     await provisioner.start(ProvisioningRequest.fromStrings(
+  //       ssid: wifi.ssid ?? "",
+  //       // bssid: wifi.bssid??"", // Optional
+  //       password: wifi.password,
+  //     ));
+  //     await Future.delayed(Duration(seconds: 10));
+  //   } catch (e) {
+  //     print(e);
+  //   }
+  // }
   connectWifi(WiFiAccessPoint device, Wifi wifi, Model deviceModel) async {
     state.value = WifiSearchState.connecting;
 
     subscription?.cancel();
     subscriptionScan?.cancel();
+
     prevWifi = wifi;
     final selectedWifi = fullList.firstWhere((w) => w.ssid == wifi.ssid);
 
@@ -241,7 +279,38 @@ class WifiRegisterViewmodel extends GetxController with GetSingleTickerProviderS
             isConnected.value = true;
             subscriptionScan?.cancel();
 
+            if (useWifi && prevWifi.ssid != null) {
+               try{
+
+              await WiFiForIoTPlugin.setEnabled(true);
+              await Future.delayed(Duration(seconds: 3), () {});
+
+              for(int i = 0 ; i <3 ; i++){
+
+                 await WiFiForIoTPlugin.findAndConnect(prevWifi.ssid!,
+                     password: prevWifi.password,  withInternet: true,timeoutInSeconds: 20,joinOnce: true);
+                 if(await WiFiForIoTPlugin.isConnected()){
+                   break;
+                 }
+                 await Future.delayed(Duration(seconds: 3), () {});
+
+              }
+               }catch(e){
+                 print(e);
+               }
+              // await showModalBottomSheet(
+              //     context: Get.context!,
+              //     elevation: 20,
+              //     backgroundColor: white,
+              //     useSafeArea: true,
+              //     isScrollControlled: true,
+              //     builder: (context) {
+              //       return connectToPrevWifi();
+              //     });
+            }
             await WiFiForIoTPlugin.forceWifiUsage(useWifi);
+            await Future.delayed(Duration(seconds: 3), () {});
+
             if (isUpdate) {
               updateDevice(data["mac"]);
             } else {
@@ -296,7 +365,7 @@ class WifiRegisterViewmodel extends GetxController with GetSingleTickerProviderS
       case null:
         isConnecting.value = false;
 
-        print("Device Add Failed!");
+        if (kDebugMode) print("Device Add Failed!");
 
         // TODO: Handle this case.
         break;
@@ -314,7 +383,7 @@ class WifiRegisterViewmodel extends GetxController with GetSingleTickerProviderS
           progress.value = 7;
           MyRouter().routeIntro();
           CustomSnackBar(status: SnackStatus.success, text: 'دستگاه با موفقیت ثبت شد');
-          print("Device Added Successfully!");
+          if (kDebugMode) print("Device Added Successfully!");
         }
 
         break;
@@ -322,7 +391,7 @@ class WifiRegisterViewmodel extends GetxController with GetSingleTickerProviderS
         // if (result.error != null && (result.error!.message! as String).contains("duplicate key value violates unique constraint \"devices_mac_key\"")) {
         // getMyDevices(supabase.auth.currentUser!.id);
         // }
-        print("Device Add Failed!");
+        if (kDebugMode) print("Device Add Failed!");
         state.value = WifiSearchState.searching;
 
         // TODO: Handle this case.
@@ -330,11 +399,33 @@ class WifiRegisterViewmodel extends GetxController with GetSingleTickerProviderS
       case null:
         isConnecting.value = false;
 
-        print("Device Add Failed!");
+        if (kDebugMode) print("Device Add Failed!");
 
         // TODO: Handle this case.
         break;
     }
+  }
+
+  Widget connectToPrevWifi() {
+    return MyBottomSheet(
+        title: "اتصال وایفای گوشی",
+        body: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24),
+          child: SizedBox(
+            height: 400,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                buildInfo(hPadding: 16, text: "با زدن دکمه تایید به تنظیمات گوشی رفته و در صورت نیاز به مودم وایفای خود متصل شوید"),
+              ],
+            ),
+          ),
+        ),
+        submit: "تایید",
+        onSubmit: () async {
+          Get.back();
+          await WiFiForIoTPlugin.setEnabled(true, shouldOpenSettings: true);
+        });
   }
 
   Future<List<Map<String, dynamic>>?> getMyDevices(String id) async {
@@ -366,7 +457,7 @@ class WifiRegisterViewmodel extends GetxController with GetSingleTickerProviderS
     // await FlutterBluePlus.startScan(timeout: const Duration(seconds: 4));
     // //  list.value = await WiFiForIoTPlugin.loadWifiList();
     // FlutterBluePlus.scanResults.listen((v) {
-    //   print(v);
+    // if(kDebugMode)  print(v);
     //   list.clear();
     //   // list.value = v;
     // });
@@ -379,12 +470,12 @@ class WifiRegisterViewmodel extends GetxController with GetSingleTickerProviderS
     //   if (s == BluetoothAdapterState.off) {
     //     FlutterBluePlus.turnOn();
     //   }
-    //   print(s);
+    // if(kDebugMode)  print(s);
     // });
     // try {
     //   await Permission.bluetooth.request();
     // } catch (e) {
-    //   print(e.toString());
+    // if(kDebugMode)  print(e.toString());
     // }
     // subscription.cancel();
   }

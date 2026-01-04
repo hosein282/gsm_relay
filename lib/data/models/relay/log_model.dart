@@ -1,4 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter/material.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
@@ -14,6 +15,7 @@ class LogModel {
     this.inputs,
     this.outputs,
     this.created_at,
+    this.timestamp,
     this.spot,
 
   });
@@ -24,6 +26,7 @@ class LogModel {
   String? inputs;
   String? outputs;
   DateTime? created_at;
+  int? timestamp;
   FlSpot? spot;
 
 

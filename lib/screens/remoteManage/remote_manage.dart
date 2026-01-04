@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../data/constants/constants.dart';
 import '../../utils/widgets/dialog.dart';
@@ -16,7 +17,7 @@ class RemoteManage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: white,
         title: Align(
           alignment: Alignment.centerRight,
           child: Text(
@@ -231,7 +232,7 @@ class RemoteManage extends StatelessWidget {
         Navigator.pop(context);
       },
       onSubmit: () {
-        print(viewModel.labelController.text);
+      if(kDebugMode)  print(viewModel.labelController.text);
         if (viewModel.isLoading.value) {
           return;
         }

@@ -1,6 +1,6 @@
+import 'package:another_telephony/telephony.dart';
 import 'package:get/get.dart';
 import 'package:gsm_relay/data/repo/sms/income_sms_helper.dart';
-import 'package:telephony/telephony.dart';
 
 class IncomeSmsHelperImpl implements IncomeSmsHelper{
 

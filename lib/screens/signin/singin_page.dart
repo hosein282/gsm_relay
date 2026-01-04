@@ -57,13 +57,15 @@ class SignInPage extends StatelessWidget {
                   textDirection: TextDirection.ltr,
                   textInputAction: TextInputAction.next,
                   controller: viewModel.phoneController,
-                  keyboardType: TextInputType.emailAddress,
+                  keyboardType: TextInputType.phone,
                   style: const TextStyle(
                     fontSize: 16,
                     color: grey,
                   ),
                   onChanged: (value) {},
+                  maxLength: 11,
                   decoration: InputDecoration(
+                    counter: SizedBox(),
                     focusColor: grey,
                     //add prefix icon
                     // prefixIcon: const Icon(Icons.phone_android, color: blue),
@@ -131,7 +133,7 @@ class SignInPage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10.0),
                       ),
                       fillColor: blue,
-                      hintText: "حداقل 8 کاراکتر",
+                      hintText: "",
                       //make hint text
                       hintStyle: TextStyle(
                         color: Colors.black26,

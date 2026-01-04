@@ -21,14 +21,16 @@ Widget buildSettingRow({
         child: Text(value.toString()),
       )
           : value.runtimeType == bool
-          ? SizedBox(height:36,width: 40, child: FittedBox(
-          fit: BoxFit.fill,
+          ? SizedBox(height:34,width: 40, child: FittedBox(
+          fit: BoxFit.contain,
           child: Switch(
             activeColor: black,
             trackOutlineColor:const WidgetStatePropertyAll(grey),
+            activeTrackColor: base,
+            inactiveTrackColor: base,
             value: value, onChanged: onChange,padding: EdgeInsets.zero,)))
           : const SizedBox(
-        height: 24,
+        height: 32,
       ),
       Row(
         children: [
@@ -43,7 +45,7 @@ Widget buildSettingRow({
       //     // Timer(Duration(seconds: 3), () {
       //     //   showHint.value = false;
       //     //
-      //     //   print("Timer finished!");
+      //     // if(kDebugMode)  print("Timer finished!");
       //     // });
       //   },
 

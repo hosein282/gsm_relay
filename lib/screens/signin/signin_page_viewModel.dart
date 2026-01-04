@@ -1,24 +1,16 @@
 import 'dart:convert';
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
-import 'package:get/get.dart';
-import 'package:gsm_relay/data/models/token/token.dart';
 import 'package:dio/dio.dart' as dio;
-
+import 'package:flutter/cupertino.dart';
+import 'package:get/get.dart';
 import 'package:gsm_relay/data/repo/remote/remote_repository_impl.dart';
 import 'package:gsm_relay/screens/signin/singin_page.dart';
-import 'package:gsm_relay/screens/signin/verify_code.dart';
 import 'package:gsm_relay/utils/widgets/api_result.dart';
-import 'package:http/http.dart';
-import 'package:wifi_iot/wifi_iot.dart';
 
 import '../../data/models/user/user.dart';
 import '../../data/repo/local/local_source_application_impl.dart';
-import '../../main.dart';
 import '../../utils/widgets/snack_bar.dart';
 import '../../utils/widgets/splash_route.dart';
-import '../register_device/profile_select.dart';
 
 class SignInPageViewmodel extends GetxController {
   LocalRepositoryApplicationImpl localRepository = Get.find(tag: "application");

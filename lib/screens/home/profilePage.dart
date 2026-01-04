@@ -2,12 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:gsm_relay/screens/home/home_viewmodel.dart';
+import 'package:gsm_relay/screens/splash/splash.dart';
 import 'package:gsm_relay/utils/widgets/extensions.dart';
+import 'package:gsm_relay/utils/widgets/hint.dart';
+import 'package:mqtt_client/mqtt_client.dart';
 
 import '../../data/constants/constants.dart';
 import '../../data/models/relay/profile.dart';
 import '../../utils/widgets/font_family.dart';
 import '../../utils/widgets/modal.dart';
+import '../../utils/widgets/splash_route.dart';
 import '../register_device/profile_select.dart';
 import '../register_device/sim_register.dart';
 import 'home.dart';
@@ -51,10 +55,14 @@ HomeViewModel viewModel;
             buildRowDetail(title: "نام دستگاه", desc: viewModel.device.value.label ?? ""),
             buildRowDetail(title: "مدل", desc: viewModel.device.value.model ?? ""),
             buildRowDetail(title: "تعداد خروجی", desc: ((viewModel.device.value.outStates?.length??1)~/2).toString() ?? ""),
-            buildRowDetail(title: "تعداد ورودی", desc: viewModel.device.value.inStates?.length.toString() ?? ""),
+            buildRowDetail(title: "تعداد ورودی", desc: ((viewModel.device.value.inStates?.length??1)~/2).toString() ?? ""),
             buildRowDetail(title: "شماره سریال", desc: viewModel.device.value.mac ?? ""),
-            buildRowDetail(title: "اپراتور", desc: viewModel.device.value.operator ?? "ندارد"),
+            buildRowDetail(title: "اپراتور", desc: viewModel.device.value.operator ?? "سیم ندارد"),
             buildRowDetail(title: "شماره سیم دستگاه", desc: viewModel.device.value.phone ?? "ثبت نشده"),
+            buildRowDetail(
+                title: "مالک دستگاه", desc: (viewModel.user.phone == viewModel.device.value.owner)? "خودم" :viewModel.device.value.owner??"",
+
+            ),
             Divider(color: gradienr_1,height: 6,),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16.0),
@@ -67,9 +75,9 @@ HomeViewModel viewModel;
                     style: const TextStyle(color: black, fontSize: 16),
                     textDirection: TextDirection.rtl,
                   ),
-                  Text(
-                    "شماره همراه کاربر",
-                    style: const TextStyle(color: grey, fontSize: 12),
+                  const Text(
+                    "شماره همراه حساب کاربری",
+                    style: TextStyle(color: grey, fontSize: 12),
                     textDirection: TextDirection.rtl,
                   ),
 
@@ -80,7 +88,9 @@ HomeViewModel viewModel;
               onPressed: () {
                 viewModel.mqtt?.client.unsubscribe("sub/${viewModel.device.value.mac}");
                 viewModel.mqtt?.client.disconnect();
-                Get.off(DeviceSelect(profiles: viewModel.profiles));
+
+                Get.delete<HomeViewModel>();
+                MyRouter().routeIntro();
               },
               child: const Padding(
                 padding: EdgeInsets.symmetric(vertical: 12.0),
@@ -101,6 +111,7 @@ HomeViewModel viewModel;
                 textDirection: TextDirection.rtl,
               ),
             ),
+            const SizedBox(height: 48),
           ],
         ),
       ],
@@ -152,14 +163,21 @@ HomeViewModel viewModel;
        },
      );
    }
-   Padding buildRowDetail({required String title, required String desc}) {
+   Padding buildRowDetail({required String title, required String desc,String? hint}) {
+    GlobalKey key = GlobalKey();
      return Padding(
-       padding: const EdgeInsets.symmetric(vertical: 12.0),
+       key: key,
+       padding: const EdgeInsets.symmetric(vertical: 10.0),
        child: Row(
          mainAxisAlignment: MainAxisAlignment.spaceBetween,
          children: [
            Text(desc, style: TextStyle(color: grey, fontFamily: MyFont.bold), textDirection: TextDirection.rtl),
-           Text(title, style: TextStyle(color: dark_black, fontFamily: MyFont.bold), textDirection: TextDirection.rtl),
+           Row(
+             children: [
+           if(hint!=null)Hint(hint: hint,parentKey: key,),
+               Text(title, style: TextStyle(color: dark_black, fontFamily: MyFont.bold), textDirection: TextDirection.rtl),
+             ],
+           ),
          ],
        ),
      );

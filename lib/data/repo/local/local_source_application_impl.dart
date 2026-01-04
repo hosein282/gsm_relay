@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -113,22 +114,26 @@ class LocalRepositoryApplicationImpl implements LocalRepositoryApplication {
     List<LogModel> old = await loadLogs();
     List<LogModel> newList = [];
     if(old.isNotEmpty){
-      print("old.first.created_at! ${old.first.created_at??""}");
-      print("old.first.created_at! ${old.last.created_at??""}");
+    if(kDebugMode)if(kDebugMode)  print("list.first.created_at! ${list.first.timestamp??""}");
+    if(kDebugMode)  print("list.first.created_at! ${list.last.timestamp!??""}");
+    if(kDebugMode)  print("old.first.created_at! ${old.first.timestamp!??""}");
+    if(kDebugMode)  print("old.first.created_at! ${old.last.timestamp!??""}");
 
-      if (list.first.created_at!.isAfter(old.last.created_at!.subtract(Duration(minutes: 5)))) {
-        print("list.first.created_at!.isAfter(old.last.created_at!)");
+      // if (list.first.created_at!.isAfter(old.last.created_at!.subtract(Duration(minutes: 5)))) {
+      if (list.first.timestamp!>(old.last.timestamp!)) {
+
+      if(kDebugMode)  print("list.first.created_at!.isAfter(old.last.created_at!)");
         newList = [...old, ...list];
       } else {
         newList.addAll(list);
         // newList.addAll(old);
         // newList.insertAll(0, old);
         list.forEach((e){
-          if (e.created_at!.isAfter(old.last.created_at!)) {
+          if (e.timestamp!>(old.last.timestamp!)) {
             newList.add(e);
           }
         });
-        print("list.first.created_at!.isBefore(old.last.created_at!)");
+      if(kDebugMode)  print("list.first.created_at!.isBefore(old.last.created_at!)");
 
         // newList = [...list, ...old];
       }
@@ -136,10 +141,10 @@ class LocalRepositoryApplicationImpl implements LocalRepositoryApplication {
       newList = list;
     }
 
-    print("list.first.created_at! ${list.first.created_at!}");
-    print("list.last.created_at! ${list.last.created_at!}");
-    print("newList.first.created_at! ${newList.first.created_at!}");
-    print("newList.last.created_at! ${newList.last.created_at!}");
+    // print("list.first.created_at! ${list.first.created_at!}");
+    // print("list.last.created_at! ${list.last.created_at!}");
+    // print("newList.first.created_at! ${newList.first.created_at!}");
+    // print("newList.last.created_at! ${newList.last.created_at!}");
     var newListString =  newList.map((t)=>t.toJson()).toList();
 
     getStorage.write(history_key, newListString as List<dynamic>);

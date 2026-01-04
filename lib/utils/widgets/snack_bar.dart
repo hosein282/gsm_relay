@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ffi';
+// import 'dart:ffi';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -84,6 +84,8 @@ class CustomSnackBar {
           Get.snackbar(
             '',
             '',
+            borderRadius: 32,
+
             // icon: Icon(Icons.person, color: Colors.white),
             messageText: SizedBox(),
             animationDuration: Duration(seconds: 1),
@@ -179,6 +181,8 @@ class CustomSnackBar {
         {
           Get.snackbar('', '',
               isDismissible: true,
+              borderRadius: 32,
+
               dismissDirection: DismissDirection.horizontal,
               snackPosition: SnackPosition.TOP,
               backgroundColor: Colors.redAccent,
@@ -254,6 +258,8 @@ class CustomSnackBar {
             '',
             '',
             // icon: Icon(Icons.person, color: Colors.white),
+            borderRadius: 32,
+
             snackPosition: SnackPosition.TOP,
             isDismissible: true,
             backgroundColor: Colors.green,
@@ -335,6 +341,7 @@ class CustomSnackBar {
         {
           showCupertinoDialog(
               barrierDismissible: true,
+
               // icon: Icon(Icons.person, color: Colors.white),
               context: Get.context!,
               builder: (BuildContext context) {

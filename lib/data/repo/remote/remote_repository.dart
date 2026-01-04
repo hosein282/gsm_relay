@@ -2,7 +2,6 @@
 
 
 import 'package:http/http.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../utils/widgets/api_result.dart';
 import '../../models/relay/profile.dart';
@@ -23,7 +22,6 @@ abstract class RemoteRepository {
   Future<ApiResult<dio.Response>> getDeviceConfigs();
   Future<ApiResult<dio.Response>> getDeviceConfig(String model);
   Future<ApiResult<dio.Response>> deleteDevice(String mac);
-  Future<ApiResult<int>> updateRelay(Relay relay,String mac,int out);
   // Future<ApiResult<List<Map<String,dynamic>>>> updateDevice(Profile profile);
 
 
@@ -43,7 +41,11 @@ abstract class RemoteRepository {
   Future<ApiResult<dio.Response>> resetPassword({required String phone ,required String newPassword});
 
   Future<ApiResult<dio.Response>> getDevices(String userId);
-  Future<ApiResult<dio.Response>> getDeviceLog(String mac,String startDate,String endDate, int limit , String sortOrder);
+  Future<ApiResult<dio.Response>> getSharedDevices(String phone);
+  Future<ApiResult<dio.Response>> getDeviceShares(String phone);
+  Future<ApiResult<dio.Response>> addDeviceShare(String phone,int deviceId , String owner);
+  Future<ApiResult<dio.Response>> deleteDeviceShare(String phone);
+  Future<ApiResult<dio.Response>> getDeviceLog(String mac,int startDate,int endDate, int limit , String sortOrder);
 
 
 

@@ -351,7 +351,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                     //         value: TimerType.temp,
                                     //         groupValue: viewModel.timerType.value,
                                     //         onChanged: (v) {
-                                    //           print(v);
+                                    //         if(kDebugMode)  print(v);
                                     //           viewModel.setType(v as TimerType);
                                     //         }),
                                     //   ],
@@ -597,7 +597,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                   //                   value: TempType.fan,
                                   //                   groupValue: viewModel.tempType.value,
                                   //                   onChanged: (v) {
-                                  //                     print(v);
+                                  //                   if(kDebugMode)  print(v);
                                   //                     viewModel.setTempType(v as TempType);
                                   //                   }),
                                   //             ],
@@ -612,7 +612,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                   //                   value: TempType.heater,
                                   //                   groupValue: viewModel.tempType.value,
                                   //                   onChanged: (v) {
-                                  //                     print(v);
+                                  //                   if(kDebugMode)  print(v);
                                   //                     viewModel.setTempType(v as TempType);
                                   //                   }),
                                   //             ],
@@ -635,7 +635,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                   //                   value: TempSensor.a,
                                   //                   groupValue: viewModel.tempSensor.value,
                                   //                   onChanged: (v) {
-                                  //                     print(v);
+                                  //                   if(kDebugMode)  print(v);
                                   //                     viewModel.setTempSensor(v as TempSensor);
                                   //                   }),
                                   //             ],
@@ -650,7 +650,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                   //                   value: TempSensor.b,
                                   //                   groupValue: viewModel.tempSensor.value,
                                   //                   onChanged: (v) {
-                                  //                     print(v);
+                                  //                   if(kDebugMode)  print(v);
                                   //                     viewModel.setTempSensor(v as TempSensor);
                                   //                   }),
                                   //             ],
@@ -665,7 +665,7 @@ TextStyle titleStyle = TextStyle(fontSize: 14, color: base, fontFamily: MyFont.b
                                   //                   value: TempSensor.c,
                                   //                   groupValue: viewModel.tempSensor.value,
                                   //                   onChanged: (v) {
-                                  //                     print(v);
+                                  //                   if(kDebugMode)  print(v);
                                   //                     viewModel.setTempSensor(v as TempSensor);
                                   //                   }),
                                   //             ],

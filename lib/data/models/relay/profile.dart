@@ -17,7 +17,9 @@ part 'profile.g.dart';
 class Profile {
   Profile(
       {this.label,
+      this.id,
       this.mac,
+      this.owner,
       this.operator,
       this.model,
         this.net,
@@ -46,10 +48,12 @@ class Profile {
 
   String? label;
   String? mac;
+  String? owner;
   String? operator;
   String? model;
   @JsonKey(name: 'signalQ')
   int? signal;
+  int? id;
   int? net;
   @JsonKey(name: 'ver')
   int? version;

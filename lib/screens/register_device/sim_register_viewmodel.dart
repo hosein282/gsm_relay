@@ -1,3 +1,4 @@
+import 'package:another_telephony/telephony.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -12,8 +13,6 @@ import 'package:gsm_relay/utils/widgets/api_result.dart';
 import 'package:gsm_relay/utils/widgets/snackbar.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-import 'package:telephony/telephony.dart';
-
 import '../../data/constants/constants.dart';
 import '../../data/models/relay/convertSmsToJson.dart';
 import '../../data/models/relay/profile.dart';
@@ -27,7 +26,7 @@ import '../../utils/widgets/splash_route.dart';
 import '../home/home.dart';
 import '../signin/singin_page.dart';
 
-class SimRegisterViewModel extends GetxController {
+class SimRegisterViewModel extends GetxController with GetSingleTickerProviderStateMixin {
   TextEditingController phoneController = TextEditingController();
   TextEditingController deviceNameController = TextEditingController();
   // final Telephony telephony = Telephony.instance;
@@ -35,7 +34,7 @@ class SimRegisterViewModel extends GetxController {
   RemoteRepositoryImpl remoteRepository = Get.find(tag: "remote");
 
   SmsHelperImpl smsHelper = Get.find(tag: "smsHelper");
-
+  TabController? tabController ;
   Profile device = Profile();
   Relay? stats;
   bool formIsCompleted = false;
@@ -47,6 +46,13 @@ class SimRegisterViewModel extends GetxController {
     localRepository.wipe();
   }
 
+
+  @override
+  void onInit() {
+
+    tabController = TabController(length: 2, vsync: this,initialIndex: 1);
+    super.onInit();
+  }
   @override
   void onReady() {
     // TODO: implement onReady
@@ -54,6 +60,8 @@ class SimRegisterViewModel extends GetxController {
     user = localRepository.getUser();
     update();
   }
+
+
 
   sendSms() async {
     isLoading.value = true;
@@ -168,14 +176,11 @@ class SimRegisterViewModel extends GetxController {
       case ApiStatus.success:
         if (result.data!.data != null && result.data!.data['success']) {
           localRepository.removeDeviceData(mac);
-
           CustomSnackBar(status: SnackStatus.success, text: result.data!.data['message']);
           Get.offAll(Splash());
           MyRouter().routeIntro();
         }
-
         break;
-
       case ApiStatus.failure:
         // TODO: Handle this case.
         break;

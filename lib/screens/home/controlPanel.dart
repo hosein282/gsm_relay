@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:gsm_relay/screens/scenario/security_scenario.dart';
@@ -150,7 +150,10 @@ class ControlPanel extends StatelessWidget {
 
           ),
         ),
-        SizedBox(
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(colors: [gradienr_7,gradienr_2],begin: Alignment.topCenter,end: Alignment.bottomCenter,stops: [0,1])
+          ),
           width: MediaQuery.of(context).size.width,
           height: MediaQuery.of(context).size.height * .665,
           child: Directionality(
@@ -167,12 +170,12 @@ class ControlPanel extends StatelessWidget {
                     return Directionality(
                       textDirection: TextDirection.rtl,
                       child: GridView.builder(
-                          padding: const EdgeInsets.only(left: 8, right: 8, top: 8, bottom: 86),
+                          padding: const EdgeInsets.only(left: 12, right: 12, top: 8, bottom: 86),
                           shrinkWrap: true,
                           itemCount: viewModel.device.value.relays?.length ?? 0,
                           scrollDirection: Axis.vertical,
                           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2, childAspectRatio: 1.2, crossAxisSpacing: 6, mainAxisSpacing: 6),
+                              crossAxisCount: 2, childAspectRatio: 1.1, crossAxisSpacing: 12, mainAxisSpacing: 12),
                           itemBuilder: (c, index) {
                             int count = 0;
                             // print(e.type);
@@ -183,19 +186,21 @@ class ControlPanel extends StatelessWidget {
                               clipBehavior: Clip.antiAlias,
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(borderRadius),
-                                  color: (e.state ?? false) ? black : white2,
+                                  // color: (e.state ?? false) ? black : white2,
                                   // border: Border
-                                  // gradient: RadialGradient(
-                                  //   colors: [ button_8 , button_7],
-                                  //   stops: const [0.4, 1.0],
-                                  //   radius: 0.9
-
+                                  gradient: (e.state ?? false) ?  LinearGradient(
+                                    colors: [ black , black],
+                                    stops: const [0.1, 0.9],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight
+                                  ): LinearGradient(colors:[white2,white] )
                                   // begin: const Alignment(-.9, 0.0),
                                   // end: const Alignment(1.0, 1.1),
 
                                   // ),
-                                  boxShadow: shadows),
-                              padding: const EdgeInsets.only(right: 10, left: 12, bottom: 12, top: 12),
+                                  // boxShadow: shadows
+                              ),
+                              padding: const EdgeInsets.only(right: 16, left: 16, bottom: 16, top: 16),
                               child: Column(
                                 textDirection: TextDirection.rtl,
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -215,48 +220,48 @@ class ControlPanel extends StatelessWidget {
                                             Icon(
                                               icon,
                                               color: (e.state ?? false) ? base : button_4,
-                                              size: 24,
+                                              size: 26,
                                             ),
                                             const SizedBox(
                                               height: 8,
                                             ),
 
-                                            /// button type
-                                            InkWell(
-                                              onTap: () {
-                                                viewModel.toggleActionTypeRelay(index);
-                                              },
-                                              child: Padding(
-                                                padding: const EdgeInsets.only(top: 8.0),
-                                                child: Container(
-                                                  width: 50,
-                                                  padding: EdgeInsets.all(4),
-                                                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: button_3.withAlpha(50)),
-                                                  child: Row(
-                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                                    children: [
-                                                      Icon(
-                                                        (e.action == "0")
-                                                            ? Icons.lock
-                                                            : (e.action == "1")
-                                                                ? Icons.timer
-                                                                : Icons.electric_bolt,
-                                                        color: (e.state ?? false) ? base : button_4,
-                                                        size: 12,
-                                                      ),
-                                                      Text(
-                                                        (e.action == "0")
-                                                            ? "قفل"
-                                                            : (e.action == "1")
-                                                                ? "${e.actionTime} ثانیه"
-                                                                : "لحظه ای",
-                                                        style: TextStyle(color: (e.state ?? false) ? base : button_4, fontSize: 8),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
+                                            // /// button type
+                                            // InkWell(
+                                            //   onTap: () {
+                                            //     viewModel.toggleActionTypeRelay(index);
+                                            //   },
+                                            //   child: Padding(
+                                            //     padding: const EdgeInsets.only(top: 8.0),
+                                            //     child: Container(
+                                            //       width: 50,
+                                            //       padding: EdgeInsets.all(4),
+                                            //       decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: button_3.withAlpha(50)),
+                                            //       child: Row(
+                                            //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            //         children: [
+                                            //           Icon(
+                                            //             (e.action == "0")
+                                            //                 ? Icons.lock
+                                            //                 : (e.action == "1")
+                                            //                     ? Icons.timer
+                                            //                     : Icons.electric_bolt,
+                                            //             color: (e.state ?? false) ? base : button_4,
+                                            //             size: 12,
+                                            //           ),
+                                            //           Text(
+                                            //             (e.action == "0")
+                                            //                 ? "قفل"
+                                            //                 : (e.action == "1")
+                                            //                     ? "${e.actionTime} ثانیه"
+                                            //                     : "لحظه ای",
+                                            //             style: TextStyle(color: (e.state ?? false) ? base : button_4, fontSize: 8),
+                                            //           ),
+                                            //         ],
+                                            //       ),
+                                            //     ),
+                                            //   ),
+                                            // ),
                                           ],
                                         ),
                                       ),
@@ -283,7 +288,7 @@ class ControlPanel extends StatelessWidget {
                                                           child: Text(
                                                             e.label == null || (e.label ?? "").isEmpty ? "رله ${index + 1}" : e.label ?? "",
                                                             style: TextStyle(
-                                                                fontSize: 14, color: (e.state ?? false) ? white_blue : button_4, fontFamily: MyFont.bold),
+                                                                fontSize: 15, color: (e.state ?? false) ? white_blue : button_4, fontFamily: MyFont.bold),
                                                           )),
                                                     ],
                                                   ),
@@ -507,9 +512,45 @@ class ControlPanel extends StatelessWidget {
                                             //   color: white,
                                             //   height: 18,
                                             // ),
-                                            Text(
-                                              "خروجی ${index + 1}",
-                                              style: TextStyle(color: (e.state ?? false) ? base : button_4, fontSize: 10),
+                                            InkWell(
+                                              onTap: () {
+                                                viewModel.toggleActionTypeRelay(index);
+                                              },
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(top: 8.0),
+                                                child: Container(
+                                                  // width: 50,
+                                                  padding: EdgeInsets.all(4),
+                                                  // decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: button_3.withAlpha(50)),
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Icon(
+                                                        (e.action == "0")
+                                                            ? Icons.lock
+                                                            : (e.action == "1")
+                                                            ? Icons.timer
+                                                            : Icons.electric_bolt,
+                                                        color: (e.state ?? false) ? base : button_4,
+                                                        size: 12,
+                                                      ),
+                                                      SizedBox(width: 6,),
+                                                      Text(
+                                                        "خروجی ${index + 1}",
+                                                        style: TextStyle(color: (e.state ?? false) ? base : button_4, fontSize: 10),
+                                                      ),
+                                                      // Text(
+                                                      //   (e.action == "0")
+                                                      //       ? "قفل"
+                                                      //       : (e.action == "1")
+                                                      //       ? "${e.actionTime} ثانیه"
+                                                      //       : "لحظه ای",
+                                                      //   style: TextStyle(color: (e.state ?? false) ? base : button_4, fontSize: 8),
+                                                      // ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -737,7 +778,7 @@ class ControlPanel extends StatelessWidget {
                                   ),
                                   itemCount: viewModel.device.value.analog?.length ?? 0,
                                   itemBuilder: (context, i) {
-                                    print(viewModel.device.value.analog?[i].voltage);
+                                  if(kDebugMode)  print(viewModel.device.value.analog?[i].voltage);
                                     return GestureDetector(
                                       onTap: () {
                                         showModalBottomSheet(
@@ -1318,7 +1359,7 @@ class ControlPanel extends StatelessWidget {
 //       ? InputType.pump
 //       : InputType.disable;
 //   viewModel.selectedGate = ((viewModel.device.value.inputs?[index].out ?? 0) + 1);
-//   print(viewModel.selectedGate);
+// if(kDebugMode)  print(viewModel.selectedGate);
 //   return Container(
 //     padding: const EdgeInsets.only(top: 8, right: 8, left: 8, bottom: 24),
 //     width: double.infinity,
@@ -1380,7 +1421,7 @@ class ControlPanel extends StatelessWidget {
 //                           filled: true,
 //                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
 //                       onSelected: (t) {
-//                         print(t);
+//                       if(kDebugMode)  print(t);
 //
 //                         viewModel.selectedGate = (t as int);
 //                       },

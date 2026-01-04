@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:gsm_relay/data/repo/remote/api_constants.dart';
 import '../../../utils/widgets/config.dart';
@@ -15,11 +16,13 @@ class NetworkModule {
     Dio dio = Dio(options);
     dio.interceptors.add(HeaderInterceptor());
     // allow self-signed certificate
-    (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
-      final client = HttpClient();
-      client.badCertificateCallback = (cert, host, port) => true;
-      return client;
-    };
+    if(!kIsWeb) {
+      (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
+        final client = HttpClient();
+        client.badCertificateCallback = (cert, host, port) => true;
+        return client;
+      };
+    }
     Get.put(dio,permanent: true);
 
   }
@@ -45,7 +48,7 @@ class NetworkModule {
           "app_version": Config.appVersion,
         },
         connectTimeout: const Duration(seconds: Config.CONNECTION_TIMEOUT),
-        sendTimeout: const Duration(seconds: Config.CONNECTION_TIMEOUT),
+        // sendTimeout: const Duration(seconds: Config.CONNECTION_TIMEOUT),
         receiveTimeout: const Duration(seconds: Config.CONNECTION_TIMEOUT)));
   }
 

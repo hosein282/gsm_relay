@@ -17,27 +17,10 @@ class Splash extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: white,
-      body: Stack(
-        clipBehavior: Clip.none,
-        children: [
-      // TweenAnimationBuilder(
-      // tween: Tween<double>(begin: -200, end: -100),
-      // duration: Duration(seconds: 2),
-      // builder: (BuildContext context, value, child) {
-      //   return  Positioned(
-      //     bottom: (value/10),
-      //     right: value,
-      //     child: ImageFiltered(
-      //       imageFilter: ImageFilter.blur(sigmaX: 150, sigmaY: 150),
-      //       child: Container(
-      //         height: 500,
-      //         width: 500,
-      //         decoration: BoxDecoration(shape: BoxShape.circle, color: black.withAlpha(150)),
-      //       ),
-      //     ),
-      //   );
-      // },
-      //   ),
+      // body: Stack(
+      //   clipBehavior: Clip.none,
+      //   children: [
+
       //     TweenAnimationBuilder(
       //       tween: Tween<double>(begin: -350, end: -300),
       //       duration: Duration(seconds: 2),
@@ -56,11 +39,22 @@ class Splash extends StatelessWidget {
       //         );
       //       },
       //     ),
-          Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            buidLogoWidget(height: 200),
-          ]),
-        ],
-      ),
+      //     Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      //       TweenAnimationBuilder(
+      //       tween: Tween<double>(begin: 0, end: 1),
+      //       duration: Duration(seconds: 1),
+      //       builder: (BuildContext context, value, child) {
+      //         return  Opacity(
+      //           opacity: value,
+      //           child:  buidLogoWidget(height: 200)
+      //         );
+      //       },
+      //         ),
+      //
+      //
+      //     ]),
+      //   ],
+      // ),
     );
   }
 }

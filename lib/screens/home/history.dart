@@ -111,7 +111,9 @@ class History extends StatelessWidget {
                 )
               : SizedBox(
                   height: 460,
-                  child: LineChart(viewModel.lineChartData),
+                  child: LineChart(viewModel.lineChartData,
+
+                  ),
                 ),
         ),
       ],

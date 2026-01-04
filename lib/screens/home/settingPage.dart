@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gsm_relay/screens/remoteManage/remote_manage.dart';
+import 'package:gsm_relay/utils/widgets/hint.dart';
 
 import '../../data/constants/constants.dart';
 import '../../data/models/relay/profile.dart';
@@ -8,6 +9,7 @@ import '../../utils/widgets/dialog.dart';
 import '../../utils/widgets/font_family.dart';
 import '../../utils/widgets/modal.dart';
 import '../../utils/widgets/settingRow.dart';
+import '../admins_manage/admins_manage.dart';
 import '../register_device/profile_select.dart';
 import 'home_viewmodel.dart';
 
@@ -18,6 +20,7 @@ class Settingpage extends StatelessWidget {
   HomeViewModel viewModel;
   @override
   Widget build(BuildContext context) {
+    GlobalKey adminsKey = GlobalKey();
     return ListView(
       shrinkWrap: true,
       children: [
@@ -86,102 +89,7 @@ class Settingpage extends StatelessWidget {
                       hint: "وضعیت فعلی خروجی ها ذخیره شده و در صورتیکه دستگاه به هر دلیلی خاموش شود در راه اندازی مجدد ، خروجی ها با شرایط ذخیره شده خواهند بود"
 
                   ),
-                  Divider(color: gradienr_2,height: 2,),
 
-                  Column(
-                    children: [
-                      InkWell(
-                        onTap: () {
-                          viewModel.getAdminsPhones();
-                        },
-                        child: Align(
-                            alignment: Alignment.centerRight,
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: 12.0),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 16.0),
-                                    child: Icon(viewModel.showPhones ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_left, size: 28),
-                                  ),
-                                  const Row(
-                                    children: [
-                                      Text(
-                                        "لیست مدیران این دستگاه",
-                                        style: TextStyle(fontSize: 14, color: dark_black),
-                                        textDirection: TextDirection.rtl,
-                                      ),
-                                      Padding(
-                                        padding: EdgeInsets.only(left: 8.0),
-                                        child: Icon(Icons.manage_accounts_rounded,color: dark_black,size: 20,),
-                                      )
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            )),
-                      ),
-                      Visibility(
-                        visible: viewModel.showPhones,
-                        child: ListView.builder(
-                          padding: EdgeInsets.symmetric(horizontal: 8),
-                          shrinkWrap: true,
-                          itemCount: viewModel.device.value.admins?.length ?? 0,
-                          itemBuilder: (BuildContext context, int index) {
-                            var item = viewModel.device.value.admins?[index];
-                            return Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    Text(
-                                      "${index + 1}",
-                                      style: const TextStyle(fontSize: 14),
-                                      textDirection: TextDirection.ltr,
-                                    ),
-                                    Text(
-                                      ": ${item != null && item.isNotEmpty ? item : "----------"}",
-                                      style: TextStyle(fontSize: 14),
-                                      textDirection: TextDirection.ltr,
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    IconButton(
-                                        onPressed: () {
-                                          showModalBottomSheet(
-                                              context: context,
-                                              elevation: 20,
-                                              isScrollControlled: true,
-                                              backgroundColor: white,
-                                              builder: (context) {
-                                                return buildAdminPhoneModal(context, index);
-                                              });
-                                        },
-                                        icon: const Icon(
-                                          Icons.add,
-                                          color: Colors.green,
-                                        )),
-                                    IconButton(
-                                        onPressed: () {
-                                          viewModel.getAdminsPhones(index: index);
-                                        },
-                                        icon: const Icon(
-                                          Icons.delete,
-                                          color: Colors.red,
-                                        )),
-                                  ],
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                      )
-                    ],
-                  ),
                   Divider(color: gradienr_2,height: 2,),
 
 
@@ -204,6 +112,37 @@ class Settingpage extends StatelessWidget {
                             Padding(
                               padding: EdgeInsets.only(left: 8.0),
                               child: Icon(Icons.settings_remote_rounded,color: dark_black,size: 20,),
+                            )
+                          ],
+                        ),
+                      )),
+                  const Divider(color: gradienr_2,height: 2,),
+
+                  InkWell(
+                      onTap: () async{
+                        viewModel.getAdminsPhones();
+
+                        Get.to(AdminsManage(viewModel: viewModel,));
+                      },
+                      child: Padding(
+                        key: adminsKey,
+
+                        padding: const EdgeInsets.symmetric(vertical: 12.0),
+                        child: Row(
+                          mainAxisAlignment : MainAxisAlignment.end,
+                          children: [
+                            Hint(
+                              hint: "مدیریت شمارهای مجاز برای کنترل این دستگاه",
+                              parentKey: adminsKey,
+                            ),
+                             Text(
+                              "دسترسی مدیران دستگاه",
+                              style: TextStyle(color: dark_black, fontSize: 14),
+                              textDirection: TextDirection.rtl,
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.only(left: 8.0),
+                              child: Icon(Icons.mobile_screen_share_rounded,color: dark_black,size: 20,),
                             )
                           ],
                         ),
@@ -265,103 +204,4 @@ class Settingpage extends StatelessWidget {
     );
   }
 
-  Widget buildAdminPhoneModal(BuildContext context, int index) {
-    return MyBottomSheet(
-      title: "ثبت شماره مدیر ",
-      body: Column(
-        children: [
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4.0),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Container(
-                      width: 300,
-                      height: 68,
-                      child: Directionality(
-                        textDirection: TextDirection.rtl,
-                        child: TextFormField(
-                          controller: viewModel.phoneController,
-                          keyboardType: TextInputType.phone,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: grey,
-                          ),
-                          onChanged: (value) {},
-                          maxLength: 11,
-                          decoration: InputDecoration(
-                            focusColor: grey,
-                            //add prefix icon
-                            // prefixIcon: const Icon(Icons.phone_android, color: blue),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10.0),
-                              borderSide: BorderSide(color: blue),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderSide: const BorderSide(color: blue, width: 1.0),
-                              borderRadius: BorderRadius.circular(10.0),
-                            ),
-                            fillColor: blue,
-                            hintText: "09123456789",
-                            //make hint text
-                            hintStyle: TextStyle(
-                              color: Colors.black26,
-                              fontSize: 16,
-                              fontFamily: MyFont.regular,
-                              fontWeight: FontWeight.w400,
-                            ),
-                            //create lable
-                            labelText: "شماره سیمکارت",
-
-                            //lable style
-                            labelStyle: TextStyle(
-                              color: grey,
-                              fontSize: 16,
-                              fontFamily: MyFont.regular,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                // Text(
-                //   viewModel.device.relays![selectedRelay].label ?? "",
-                //   style: const TextStyle(fontSize: 32, color: primary),
-              ),
-            ],
-          ),
-          SizedBox(
-            height: 24,
-          ),
-        ],
-      ),
-      onCloseTap: () {
-        viewModel.phoneController.clear();
-        Navigator.pop(context);
-      },
-      onSubmit: () {
-        print(viewModel.phoneController.text);
-        if (viewModel.isLoading.value) {
-          return;
-        }
-        if (viewModel.phoneController.text.length == 11 ) {
-          String phone = "+98${viewModel.phoneController.text.substring(1)}";
-          viewModel.getAdminsPhones(index: index, phone: phone);
-          viewModel.phoneController.clear();
-
-        }
-
-        Navigator.pop(context);
-
-        // viewModel.editLabel(selectedRelay);
-      },
-    );
-  }
 }

@@ -9,6 +9,7 @@ import 'package:wifi_iot/wifi_iot.dart';
 
 import '../../data/constants/constants.dart';
 import '../../data/repo/remote/remote_repository_impl.dart';
+import '../register_device/register_help.dart';
 import '../register_device/sim_register.dart';
 
 class AddDeviceViewmodel extends GetxController {
@@ -56,11 +57,13 @@ class AddDeviceViewmodel extends GetxController {
               
               onPressed: (){
             Get.back();
-            Get.to(WifiRegister(deviceModel: selectedDevice,));
+
+            Get.to(()=>RegisterHelp(),arguments: selectedDevice);
+            // Get.to(WifiRegister(deviceModel: selectedDevice,));
           }, child: Column(
             children: [
               const Text("WIFI اینترنت"),
-              const Text("اتصال به دستگاه از طریق وایفای",style: TextStyle(fontSize: 12,color: grey),),
+              const Text("راه اندازی دستگاه از طریق وایفای",style: TextStyle(fontSize: 12,color: grey),),
 
             ],
           )),
@@ -77,7 +80,7 @@ class AddDeviceViewmodel extends GetxController {
           }, child: Column(
             children: [
               Text("GSM پیامک"),
-              const Text("اتصال به دستگاه از طریق پیامک",style: TextStyle(fontSize: 12,color: grey),),
+              const Text("راه اندازی دستگاه از طریق پیامک",style: TextStyle(fontSize: 12,color: grey),),
 
             ],
           )),

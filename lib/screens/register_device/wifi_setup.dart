@@ -1,4 +1,3 @@
-import 'dart:ffi';
 import 'dart:math';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +23,6 @@ class WifiRegister extends StatelessWidget {
     viewModel.isUpdate= isUpdate??false;
     return PopScope(
       onPopInvokedWithResult: (_,a){
-        print(a);
         Get.delete<WifiRegisterViewmodel>();
       },
       child: Scaffold(

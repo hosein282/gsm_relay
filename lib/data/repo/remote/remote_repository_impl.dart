@@ -2,23 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart' as dio;
 import 'package:get/get.dart';
-import 'package:gsm_relay/data/repo/mqtt/mqtt.dart';
 import 'package:http/http.dart' as http;
 import 'package:crypto/crypto.dart';
-
-import 'package:get/get_connect/http/src/exceptions/exceptions.dart';
-import 'package:gsm_relay/data/constants/constants.dart';
 import 'package:gsm_relay/data/models/relay/profile.dart';
 import 'package:gsm_relay/data/models/relay/relay.dart';
 import 'package:gsm_relay/data/repo/remote/remote_repository.dart';
 import 'package:gsm_relay/utils/widgets/api_result.dart';
-import 'package:gsm_relay/utils/widgets/snack_bar.dart';
-import 'package:mqtt_client/mqtt_client.dart';
-import 'package:permission_handler/permission_handler.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:wifi_iot/wifi_iot.dart';
-import '../../../main.dart';
-import '../../../utils/widgets/encrypt.dart';
+import 'package:http/http.dart' as HttpMethod;
 import '../../../utils/widgets/network_exception.dart';
 import '../../models/relay/wifi.dart';
 import '../api/http.dart';
@@ -37,17 +27,6 @@ class RemoteRepositoryImpl implements RemoteRepository {
   //   }
   // }
 
-  @override
-  Future<ApiResult<int>> updateRelay(Relay relay, String mac, int out) async {
-    var data = {'mac': mac, "out": out, "state": relay.state};
-    try {
-      // final res = await MqttHelper().publishMqtt('action>$mac', data.toString());
-
-      return ApiResult<int>().success(0);
-    } catch (e) {
-      return ApiResult<int>().failure(NetworkExceptions.getDioException(e));
-    }
-  }
 
   @override
   Future<ApiResult<http.Response>> setupDeviceWifi(Wifi netDevice,String model) async {
@@ -92,6 +71,16 @@ class RemoteRepositoryImpl implements RemoteRepository {
     var q = {"user_id": userId};
     try {
       dio.Response response = await _dio.get(GET_DEVICES, queryParameters: q);
+      return ApiResult<dio.Response>().success(response);
+    } catch (e) {
+      return ApiResult<dio.Response>().failure(NetworkExceptions.getDioException(e));
+    }
+  }
+  @override
+  Future<ApiResult<dio.Response>> getSharedDevices(String phone) async {
+    var q = {"phone": phone};
+    try {
+      dio.Response response = await _dio.get(GET_SHARED_DEVICES, queryParameters: q);
       return ApiResult<dio.Response>().success(response);
     } catch (e) {
       return ApiResult<dio.Response>().failure(NetworkExceptions.getDioException(e));
@@ -193,7 +182,7 @@ class RemoteRepositoryImpl implements RemoteRepository {
   }
 
   @override
-  Future<ApiResult<dio.Response>> getDeviceLog(String mac,String startDate,String endDate, int limit, String sortOrder)async {
+  Future<ApiResult<dio.Response>> getDeviceLog(String mac,int startDate,int endDate, int limit, String sortOrder)async {
     var query = {
       "mac" : mac,
       "startDate" : startDate , "endDate" :  endDate,"limit" : limit,"sortOrder" : sortOrder
@@ -226,6 +215,39 @@ class RemoteRepositoryImpl implements RemoteRepository {
     final body = {"phone": phone,"newPassword" : pass};
     try {
       final response = await _dio.post(VERIFY_REG, data: body);
+      return ApiResult<dio.Response>().success(response);
+    } catch (e) {
+      return ApiResult<dio.Response>().failure(NetworkExceptions.getDioException(e));
+    }
+  }
+
+  @override
+  Future<ApiResult<dio.Response>> getDeviceShares(String phone)async {
+    var q = {"phone": phone};
+    try {
+      dio.Response response = await _dio.get(GET_DEVICE_SHARES, queryParameters: q);
+      return ApiResult<dio.Response>().success(response);
+    } catch (e) {
+      return ApiResult<dio.Response>().failure(NetworkExceptions.getDioException(e));
+    }
+  }
+
+  @override
+  Future<ApiResult<dio.Response>> addDeviceShare(String phone,int deviceId , String owner) async{
+    var body = {"phone": phone,"owner" : owner, "id" : deviceId};
+    try {
+      dio.Response response = await _dio.post(ADD_SHARE_DEVICES, data: body);
+      return ApiResult<dio.Response>().success(response);
+    } catch (e) {
+      return ApiResult<dio.Response>().failure(NetworkExceptions.getDioException(e));
+    }
+  }
+
+  @override
+  Future<ApiResult<dio.Response>> deleteDeviceShare(String phone) async{
+    var q = {"phone": phone};
+    try {
+      dio.Response response = await _dio.post(DELETE_DEVICE_SHARES, queryParameters: q);
       return ApiResult<dio.Response>().success(response);
     } catch (e) {
       return ApiResult<dio.Response>().failure(NetworkExceptions.getDioException(e));

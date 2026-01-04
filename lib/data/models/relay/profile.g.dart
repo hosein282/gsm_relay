@@ -7,8 +7,10 @@ part of 'profile.dart';
 // **************************************************************************
 
 Profile _$ProfileFromJson(Map<String, dynamic> json) => Profile(
+    id: json['id'] as int?,
     label: json['label'] as String?,
     mac: json['mac'] as String?,
+    owner: json['owner'] as String?,
     model: json['model'] as String?,
     outStates: json['outStates'] as String?,
     inStates: json['inStates'] as String?,
@@ -47,8 +49,10 @@ Map<String, dynamic> _$ProfileToJson(Profile instance) {
     }
   }
 
+  writeNotNull('id', instance.id);
   writeNotNull('label', instance.label);
   writeNotNull('mac', instance.mac);
+  writeNotNull('owner', instance.owner);
   writeNotNull('net', instance.net);
   writeNotNull('ver', instance.version);
   writeNotNull('model', instance.model);

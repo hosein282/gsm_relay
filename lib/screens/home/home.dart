@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -29,7 +30,6 @@ class Home extends StatelessWidget {
   }
   Profile device;
   List<Profile> profiles;
-  // List<Relay> stats = [];
   HomeViewModel viewModel = Get.put(HomeViewModel());
 
   @override
@@ -56,8 +56,8 @@ class Home extends StatelessWidget {
           bottomNavigationBar: navBar(viewModel: viewModel),
           extendBody: true,
           resizeToAvoidBottomInset: false,
-
           body:
+
               /// Home
               Container(
             color: white_blue,
@@ -67,10 +67,10 @@ class Home extends StatelessWidget {
               // shrinkWrap: true,
               // physics: const NeverScrollableScrollPhysics(),
               children: [
-
                 Obx(
                   () => viewModel.selectedPage.value == 0
                       ?
+
                       /// setting
                       Settingpage(
                           viewModel: viewModel,
@@ -93,7 +93,6 @@ class Home extends StatelessWidget {
 
                                   ProfilePage(
                                       viewModel: viewModel,
-
                                     ),
                 )
               ],
@@ -179,12 +178,12 @@ class navBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(
       () => Container(
-        height: kBottomNavigationBarHeight + 18,
+        height: kBottomNavigationBarHeight + 8,
         alignment: Alignment.center,
         decoration: const BoxDecoration(
             color: navbar,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-            boxShadow: [BoxShadow(color: gradienr_1, blurRadius: 10, spreadRadius: 3)]),
+            // borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+            boxShadow: [BoxShadow(color: gradienr_1, blurRadius: 10, spreadRadius: 1)]),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -202,18 +201,18 @@ class navBar extends StatelessWidget {
                     duration: Duration(milliseconds: 300),
                     curve: Curves.easeOut,
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         Icon(
                           Icons.settings_rounded,
                           color: viewModel.selectedPage.value == 0 ? button_1 : grey,
                           size: 26,
                         ),
-                        const Text(
-                          "تنظیمات",
-                          style: TextStyle(color: grey, fontSize: 10),
-                          textAlign: TextAlign.center,
-                        ),
+                        //  Text(
+                        //   "تنظیمات",
+                        //   style: TextStyle(color: viewModel.selectedPage.value == 0 ? button_1 :grey, fontSize: 10),
+                        //   textAlign: TextAlign.center,
+                        // ),
                       ],
                     ),
                   ),
@@ -232,52 +231,24 @@ class navBar extends StatelessWidget {
                     duration: Duration(milliseconds: 300),
                     curve: Curves.easeOut,
                     child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         Icon(
                           Icons.auto_awesome_mosaic_rounded,
                           color: viewModel.selectedPage.value == 1 ? button_1 : grey,
                           size: 26,
                         ),
-                        const Text(
-                          "سناریو",
-                          style: TextStyle(color: grey, fontSize: 10),
-                          textAlign: TextAlign.center,
-                        ),
+                        //  Text(
+                        //   "سناریو",
+                        //   style: TextStyle(color:viewModel.selectedPage.value == 1 ? button_1 : grey, fontSize: 10),
+                        //   textAlign: TextAlign.center,
+                        // ),
                       ],
                     ),
                   ),
                 )),
 
-            /// History
-            InkWell(
-                onTap: () {
-                  viewModel.selectedPage.value = 2;
-                },
-                child: SizedBox(
-                  width: 60,
-                  height: 40,
-                  child: AnimatedScale(
-                    scale: viewModel.selectedPage.value == 2 ? 1.3 : 1.0,
-                    duration: Duration(milliseconds: 300),
-                    curve: Curves.easeOut,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Icon(
-                          Icons.bar_chart,
-                          color: viewModel.selectedPage.value == 2 ? button_1 : grey,
-                          size: 26,
-                        ),
-                        const Text(
-                          "آمار",
-                          style: TextStyle(color: grey, fontSize: 10),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                )),
+
 
             /// Home
 
@@ -291,32 +262,73 @@ class navBar extends StatelessWidget {
                   // });
 
                   viewModel.selectedPage.value = 3;
-
                   viewModel.tabBarController?.animateTo(0, duration: Duration(milliseconds: 200), curve: Curves.easeIn);
                 },
                 child: SizedBox(
                     width: 60,
+                    height: 40,
+
                     child: AnimatedScale(
                       scale: viewModel.selectedPage.value == 3 ? 1.3 : 1.0,
                       duration: Duration(milliseconds: 300),
                       curve: Curves.easeOut,
                       child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.start,
                         children: [
                           Icon(
                             Icons.home_filled,
                             color: viewModel.selectedPage.value == 3 ? button_1 : grey,
                             size: 26,
                           ),
-                          const Text(
-                            "داشبورد",
-                            style: TextStyle(color: grey, fontSize: 10),
-                            textAlign: TextAlign.center,
-                          ),
+                          //  Text(
+                          //   "داشبورد",
+                          //   style: TextStyle(color: viewModel.selectedPage.value == 3 ? button_1 :grey, fontSize: 10),
+                          //   textAlign: TextAlign.center,
+                          // ),
                         ],
                       ),
                     ))),
+            /// History
+            InkWell(
+                onTap: () {
+                  if (viewModel.useInternet.value) {
+                    viewModel.selectedPage.value = 2;
+                    if(viewModel.selectedHistoryType.value.isEmpty) {
+                      viewModel.setHistoryType(viewModel.historyTypes.first.keys.first);
+                    }
 
+                  } else {
+                    CustomSnackBar(status: SnackStatus.warning, text: "نمایش آمار فقط در حالت استفاده از اینترنت امکان پذیر است");
+                  }
+                },
+                child: SizedBox(
+                  width: 60,
+                  height: 40,
+                  child: AnimatedScale(
+                    scale: viewModel.selectedPage.value == 2 ? 1.3 : 1.0,
+                    duration: Duration(milliseconds: 300),
+                    curve: Curves.easeOut,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Icon(
+                          Icons.bar_chart,
+                          color: viewModel.selectedPage.value == 2
+                              ? button_1
+                              : !viewModel.useInternet.value
+                              ? gradienr_1
+                              : grey,
+                          size: 26,
+                        ),
+                        //  Text(
+                        //   "آمار",
+                        //   style: TextStyle(color:viewModel.selectedPage.value == 2 ? button_1 : grey, fontSize: 10),
+                        //   textAlign: TextAlign.center,
+                        // ),
+                      ],
+                    ),
+                  ),
+                )),
             /// Profile
 
             InkWell(
@@ -325,23 +337,30 @@ class navBar extends StatelessWidget {
               },
               child: SizedBox(
                 width: 60,
+                height: 40,
+
                 child: AnimatedScale(
                   scale: viewModel.selectedPage.value == 4 ? 1.3 : 1.0,
                   duration: Duration(milliseconds: 300),
                   curve: Curves.easeOut,
                   child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       SvgPicture.asset(
                         "asset/img/person.svg",
-                        height: viewModel.selectedPage.value == 4 ? 28 : 24,
+                        height: viewModel.selectedPage.value == 4 ? 24 : 24,
                         width: 20,
+                        color: viewModel.selectedPage.value == 4
+                            ? button_1
+                            : !viewModel.useInternet.value
+                            ? gradienr_1
+                            : grey,
                       ),
-                      const Text(
-                        "حساب کاربری",
-                        style: TextStyle(color: grey, fontSize: 10),
-                        textAlign: TextAlign.center,
-                      ),
+                      //  Text(
+                      //   "حساب کاربری",
+                      //   style: TextStyle(color:viewModel.selectedPage.value == 4 ? button_1 : grey, fontSize: 10),
+                      //   textAlign: TextAlign.center,
+                      // ),
                     ],
                   ),
                 ),
@@ -358,35 +377,38 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
   MyAppBar({required this.viewModel, super.key});
 
   HomeViewModel viewModel;
-  GlobalKey statusKey =GlobalKey();
+  GlobalKey statusKey = GlobalKey();
 
   @override
   // TODO: implement preferredSize
-  Size get preferredSize => Size.fromHeight(132 -(MediaQuery.of(Get.context!).viewPadding.top - 36));
+  Size get preferredSize => Size.fromHeight(132 - (MediaQuery.of(Get.context!).viewPadding.top - (kIsWeb ? 16 :36)));
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 36),
+      padding: const EdgeInsets.only(left: 16, right: 16, top:kIsWeb?8: 36),
       child: Column(
         children: [
-          Obx(()=> Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4.0),
-            child: Image.asset('asset/img/logo_type.png',height: 15,color: viewModel.mqttState.value== MqttConnectionState.connected? null:Colors.black26),
-          )),
+          Obx(() => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4.0),
+                child: Image.asset('asset/img/logo_type.png',
+                    height: 15, color: viewModel.mqttState.value == MqttConnectionState.connected ? null : Colors.black26),
+              )),
+          if(kIsWeb )const SizedBox(height: 16,),
 
           ElevatedButton(
             style: ButtonStyle(
                 backgroundColor: WidgetStateProperty.resolveWith<Color>(
                   (Set<WidgetState> states) {
-                    if (states.contains(WidgetState.hovered)) return button_1;
+                    if (states.contains(WidgetState.hovered)) return white_blue;
                     return white; // Use the component's default.
                   },
                 ),
                 elevation: const WidgetStatePropertyAll(2),
                 alignment: Alignment.center,
                 side: const WidgetStatePropertyAll(BorderSide(color: base, width: 0.5)),
-                shadowColor: const WidgetStatePropertyAll(black)),
+                shadowColor: const WidgetStatePropertyAll(black),
+            ),
             onPressed: () {
               viewModel.turnsLoading.value += 3;
               viewModel.updateDevice();
@@ -444,10 +466,10 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
                             ),
                           ],
                         ),
-
-                        Obx(()=>
-                        Text((viewModel.device.value.connected ?? 0).localDateTime(),style: TextStyle(fontSize: 9.5,color: gradienr_1),)
-                        ),
+                        Obx(() => Text(
+                              (viewModel.device.value.connected ?? 0).localDateTime(),
+                              style: TextStyle(fontSize: 9.5, color: gradienr_1),
+                            )),
                       ],
                     ),
                   ),
@@ -494,14 +516,13 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
                               Icons.thermostat,
                               size: 16,
                             ),
-                            viewModel.device.value.temps?.first == null ||
-                                viewModel.device.value.temps!.first == -127?
-                                Text("-"):
-                            Text(
-                              "${viewModel.device.value.temps?.first ?? "0"}°",
-                              textDirection: TextDirection.ltr,
-                              style: const TextStyle(color: text, fontSize: 14),
-                            ),
+                            viewModel.device.value.temps?.first == null || viewModel.device.value.temps!.first == -127
+                                ? Text("-")
+                                : Text(
+                                    "${viewModel.device.value.temps?.first ?? "0"}°",
+                                    textDirection: TextDirection.ltr,
+                                    style: const TextStyle(color: text, fontSize: 14),
+                                  ),
                           ],
                         ),
                       ),
@@ -520,7 +541,7 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             ...List.generate(6, (i) {
-                              bool f = (viewModel.device.value.signal ?? 1) > (i * 5);
+                              bool f = (viewModel.device.value.signal ?? 1) > (i * 5) && viewModel.device.value.signal != 99;
                               return Container(
                                 alignment: Alignment.topCenter,
                                 margin: const EdgeInsets.only(right: 2),
@@ -542,17 +563,22 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               DropdownMenu(
-                  inputDecorationTheme: const InputDecorationTheme(border: InputBorder.none,isDense: true,constraints: BoxConstraints(maxHeight: 42)),
+                  inputDecorationTheme: const InputDecorationTheme(border: InputBorder.none, isDense: true, constraints: BoxConstraints(maxHeight: 42)),
                   enableSearch: false,
                   width: 110,
-                  trailingIcon: const Text(': ارتباط',style: TextStyle(fontSize: 12),),
-                  selectedTrailingIcon: const Text(': ارتباط',style: TextStyle(fontSize: 12)),
-                  textStyle: const TextStyle(color: button_1,fontSize: 12),
+                  controller: viewModel.connectionTypeController,
+                  trailingIcon: const Text(
+                    ': ارتباط',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  selectedTrailingIcon: const Text(': ارتباط', style: TextStyle(fontSize: 12)),
+                  textStyle: const TextStyle(color: button_1, fontSize: 12),
                   textAlign: TextAlign.left,
                   initialSelection: viewModel.connectionType[0]['key'],
                   onSelected: (v) {
                     if (v == 'sms') {
                       if (viewModel.device.value.phone == null) {
+                        viewModel.connectionTypeController.text = viewModel.connectionType[0]['label'];
                         CustomSnackBar(status: SnackStatus.error, text: "شماره سیم کارت دستگاه ثبت نشده است");
                         return;
                       }
@@ -565,7 +591,6 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
                       .map((e) => DropdownMenuEntry(
                           value: e['key'],
                           label: e['label'],
-
                           trailingIcon: Icon(
                             e['icon'],
                             color: button_1,
@@ -582,11 +607,20 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
                       children: [
                         Row(
                           children: [
-                            Hint(hint: "وضعیت اتصال دستگاه به اینترنت را نمایش میدهد",parentKey: statusKey,),
+                            Hint(
+                              hint: "وضعیت اتصال دستگاه به اینترنت را نمایش میدهد",
+                              parentKey: statusKey,
+                            ),
                             Padding(
-                              padding: const EdgeInsets.only(right: 4.0,top: 4),
-                              child: Text(v.device.value.net == 0 ? "بدون نت" :v.device.value.net == 1 ? "WIFI" :  "GSM",
-                                  style: const TextStyle(color: text, fontSize: 12), textDirection: TextDirection.rtl),
+                              padding: const EdgeInsets.only(right: 4.0, top: 4),
+                              child: Text(
+                                  v.device.value.net == 0
+                                      ? "بدون نت"
+                                      : v.device.value.net == 1
+                                          ? "WIFI"
+                                          : "GSM",
+                                  style: const TextStyle(color: text, fontSize: 12),
+                                  textDirection: TextDirection.rtl),
                             ),
                             // Padding(
                             //   padding: const EdgeInsets.only(right: 4.0),
@@ -598,9 +632,9 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
 
                         Icon(
                           // (DateTime.now().millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond - (v.device.value.connected ?? 0)) < 17000
-                          v.device.value.status == "ONLINE" ?
-                          Icons.wifi
-                          // Icons.router_outlined
+                          v.device.value.status == "ONLINE"
+                              ? Icons.wifi
+                              // Icons.router_outlined
                               : Icons.cloud_off_rounded,
                           size: 18,
                           color:
@@ -614,7 +648,6 @@ class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
                   }),
             ],
           ),
-
         ],
       ),
     );

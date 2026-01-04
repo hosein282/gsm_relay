@@ -29,8 +29,6 @@ class buidLogoWidget extends StatelessWidget {
               height:height??130,
               animate: true,
               repeat: false,
-
-
           ),
 
             // TweenAnimationBuilder(

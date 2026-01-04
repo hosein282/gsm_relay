@@ -48,7 +48,7 @@ class CustomDialog {
       },
       backgroundColor: Colors.transparent,
       content: Container(
-        padding:const EdgeInsets.symmetric(horizontal:8),
+        padding:const EdgeInsets.symmetric(horizontal:12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(24),
           color:base,
@@ -65,9 +65,7 @@ class CustomDialog {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
 
                 children: [
-                  const SizedBox(
-                    height: 14,
-                  ),
+
                   Text(
                     title,
                     style: const TextStyle(
@@ -77,17 +75,20 @@ class CustomDialog {
                     textDirection:TextDirection.rtl ,
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(
-                    height: 8,
-                  ),
+                  // const SizedBox(
+                  //   height: 8,
+                  // ),
+                  // const SizedBox(
+                  //   height: 8,
+                  // ),
                   if(subTitle.runtimeType == Column)
                     subTitle
                   else if(subTitle.runtimeType == String)
                   Text(
                     subTitle,
                     style: const TextStyle(
-                        color: dark_black,
-                        height: 1.8,
+                        color: grey,
+                        height: 1.5,
                         fontSize: 14.0),
                     textAlign: TextAlign.center,
                     textDirection:  TextDirection.rtl ,
@@ -113,9 +114,10 @@ class CustomDialog {
                             margin: EdgeInsets.symmetric(horizontal: 4),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
+                              color: white,
                               borderRadius: BorderRadius.circular(24),
-                              border:
-                              Border.all(width: 1, color: grey),
+                              // border:
+                              // Border.all(width: 1, color: grey),
 
                             ),
                             child: Text(
@@ -137,9 +139,10 @@ class CustomDialog {
                           margin: EdgeInsets.symmetric(horizontal: 4),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
+                            color: white,
                             borderRadius: BorderRadius.circular(24),
                               border:
-                                 Border.all(width: 1, color: pColor?? primary),
+                                 Border.all(width: 1, color: pColor?? primary.withAlpha(200)),
 
                       ),
                           child:

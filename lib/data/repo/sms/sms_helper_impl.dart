@@ -1,12 +1,12 @@
 import 'dart:convert';
 
+import 'package:another_telephony/telephony.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:gsm_relay/data/models/relay/relay.dart';
 import 'package:gsm_relay/data/repo/local/storage_constants.dart';
 import 'package:gsm_relay/data/repo/sms/sms_helper.dart';
 import 'package:gsm_relay/utils/widgets/dialog.dart';
-import 'package:telephony/telephony.dart';
 
 import '../../../main.dart';
 import '../../../utils/widgets/snack_bar.dart';

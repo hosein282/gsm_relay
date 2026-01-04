@@ -1,12 +1,10 @@
-import 'dart:convert';
-
-import 'package:flutter/cupertino.dart';
+import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:gsm_relay/screens/home/home_viewmodel.dart';
-import 'package:collection/collection.dart';
+
 import '../../data/constants/constants.dart';
 import '../../utils/widgets/bottom_button.dart';
 import '../../utils/widgets/title_text.dart';
@@ -263,11 +261,19 @@ class CreateScenario extends StatelessWidget {
                                             color: gradienr_4,
                                           ),
                                           borderRadius: BorderRadius.circular(8)),
-                                      child: Text(
-                                        e == InputType.high ? "روشن" : "خاموش",
-                                        style: TextStyle(
-                                          color: viewModel.inputVariable['threshold'] == (e == InputType.high ? 1 : 0) ? white : black,
-                                        ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            e == InputType.high ? "روشن" : "خاموش",
+                                            style: TextStyle(
+                                              color: viewModel.inputVariable['threshold'] == (e == InputType.high ? 1 : 0) ? white : black,
+                                            ),
+                                          ),
+                                          Icon(e == InputType.high ? Icons.power : Icons.power_off,
+                                              color: viewModel.inputVariable['threshold'] == (e == InputType.high ? 1 : 0) ? white : black),
+
+                                        ],
                                       ),
                                     ),
                                   );
@@ -376,7 +382,7 @@ class CreateScenario extends StatelessWidget {
                                         value: viewModel.inputVariable['threshold'] ?? 0.0,
                                         onChanged: (double value) {
                                           viewModel.inputVariable['threshold'] = double.parse(value.toStringAsFixed(2));
-                                          print(viewModel.inputVariable['threshold']);
+                                        if(kDebugMode)  print(viewModel.inputVariable['threshold']);
                                         },
                                       ),
                                       Icon(Icons.signal_cellular_alt),
@@ -436,7 +442,7 @@ class CreateScenario extends StatelessWidget {
                                       onTap: () {
                                         viewModel.outputVariable.value = output.firstWhere((i) => e['label'] == i['label']!);
 
-                                        print("output =>$e");
+                                      if(kDebugMode)  print("output =>$e");
                                       },
                                     );
                                   }).toList(),
@@ -453,7 +459,7 @@ class CreateScenario extends StatelessWidget {
                               //       onTap: () {
                               //         viewModel.outputVariable.value = output.firstWhere((i) => e['label'] == i['label']!);
                               //
-                              //         print("output =>$e");
+                              //       if(kDebugMode)  print("output =>$e");
                               //       },
                               //       child: Container(
                               //         padding: EdgeInsets.all(6),
@@ -496,7 +502,7 @@ class CreateScenario extends StatelessWidget {
                                       onTap: () {
                                         viewModel.outputVariable.value = output.firstWhere((i) => e['label'] == i['label']!);
 
-                                        print("output =>$e");
+                                      if(kDebugMode)  print("output =>$e");
                                       },
                                     );
                                   }).toList(),
@@ -513,7 +519,7 @@ class CreateScenario extends StatelessWidget {
                               //       onTap: () {
                               //         viewModel.outputVariable.value = output.firstWhere((i) => e['label'] == i['label']!);
                               //
-                              //         print("output =>$e");
+                              //       if(kDebugMode)  print("output =>$e");
                               //       },
                               //       child: Container(
                               //         padding: const EdgeInsets.only(left: 6),
@@ -585,13 +591,12 @@ class CreateScenario extends StatelessWidget {
                                         mainAxisSize: MainAxisSize.min,
                                         children: [
                                           Text(
-                                            e == InputType.high ? "روشن" : "خاموش",
+                                            e['label'],
                                             style: TextStyle(
-                                              color: viewModel.outputVariable['value'] == (e == InputType.high ? "1" : "0") ? white : black,
+                                              color: viewModel.outputVariable == e   ? white : black ,
                                             ),
                                           ),
-                                          Icon(e == InputType.high ? Icons.power : Icons.power_off,
-                                              color: viewModel.outputVariable['value'] == (e == InputType.high ? "1" : "0") ? white : black),
+
                                         ],
                                       ),
                                     ),
@@ -619,7 +624,7 @@ class CreateScenario extends StatelessWidget {
                                 children: InputType.values.map((e) {
                                   return InkWell(
                                     onTap: () {
-                                      print(e);
+                                    if(kDebugMode)  print(e);
                                       viewModel.outputVariable['value'] = e == InputType.high ? "1" : "0";
                                       // print("out :${viewModel.outputVariable['value']}");
                                     },
@@ -667,7 +672,7 @@ class CreateScenario extends StatelessWidget {
                                       label: viewModel.outputVariable['value'].toInt().toString(),
                                       value: viewModel.outputVariable['value'] ?? 0.0,
                                       onChanged: (double value) {
-                                        print(value);
+                                      if(kDebugMode)  print(value);
                                         viewModel.outputVariable['value'] = value;
                                       },
                                     ),
@@ -712,14 +717,14 @@ class CreateScenario extends StatelessWidget {
                               children: OutputType.values.map((e) {
                                 return InkWell(
                                   onTap: () {
-                                    print(e);
+                                  if(kDebugMode)  print(e);
                                     viewModel.outputType.value = e;
                                     viewModel.outputVariable['oType'] = e == OutputType.instant
                                         ? "0"
                                         : e == OutputType.delay
                                             ? "1"
                                             : "3";
-                                    print(viewModel.outputVariable['oType']);
+                                  if(kDebugMode)  print(viewModel.outputVariable['oType']);
                                   },
                                   child: Container(
                                     padding: EdgeInsets.all(6),

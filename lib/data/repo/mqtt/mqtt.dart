@@ -1,38 +1,42 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:mqtt_client/mqtt_client.dart';
 import 'package:mqtt_client/mqtt_server_client.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../../main.dart';
 import '../remote/api_constants.dart';
-import 'mqtt_listener.dart';
 
 class MqttHelper {
   String? deviceTopic;
   Function(List<MqttReceivedMessage<MqttMessage>> event)? onMessage;
   Rx<MqttConnectionState>? mqttState;
 
-  MqttHelper(this.deviceTopic, this.onMessage,this.mqttState) {
+  MqttHelper(this.deviceTopic, this.onMessage, this.mqttState) {
     connect(deviceTopic ?? "");
   }
 
-  MqttServerClient client = MqttServerClient.withPort(mqttUrl, clientId, 1883);
+
+  MqttClient client=
+  // kIsWeb?
+
+  // WebMqttClient("wss://${mqttUrl}/mqtt", clientId).createMqttClient("wss://${mqttUrl}/mqtt",clientId,443):
+      MqttServerClient.withPort(mqttUrl, clientId, 1883);
+  // MqttServerClient.withPort(mqttUrl, clientId, 1883);
 
   var pongCount = 0; // Pong counter
   var pingCount = 0;
 
   connect(String topic) async {
-    print("mqtt server : $mqttUrl");
-    print("client Id : $clientId");
+  if(kDebugMode)  print("mqtt server : $mqttUrl");
+  if(kDebugMode)  print("client Id : $clientId");
 
     /// Set logging on if needed, defaults to off
     client.logging(on: false);
 
     /// Set the correct MQTT protocol for mosquito
-    client.secure = false;
+    // client.secure = false;
 
     client.autoReconnect = false;
 
@@ -43,7 +47,6 @@ class MqttHelper {
 
     /// The connection timeout period can be set if needed, the default is 5 seconds.
     client.connectTimeoutPeriod = 2000; // milliseconds
-
 
     /// Add the unsolicited disconnection callback
     client.onDisconnected = onDisconnected;
@@ -65,40 +68,40 @@ class MqttHelper {
     /// in some circumstances the broker will just disconnect us, see the spec about this, we however will
     /// never send malformed messages.
     try {
-      await client.connect('application' , 'JZ34cLM92`#D');
+      await client.connect('application', 'JZ34cLM92`#D');
     } on NoConnectionException catch (e) {
       // Raised by the client when connection fails.
-      print('EXAMPLE::client exception - $e');
+    if(kDebugMode)  print('EXAMPLE::client exception - $e');
       client.disconnect();
     } on SocketException catch (e) {
       // Raised by the socket layer
-      print('EXAMPLE::socket exception - $e');
+    if(kDebugMode)  print('EXAMPLE::socket exception - $e');
       client.disconnect();
     }
 
     /// Check we are connected
     if (client.connectionStatus!.state == MqttConnectionState.connected) {
       /// Ok, lets try a subscription
-      print('EXAMPLE::Subscribing to the  $topic');
+    if(kDebugMode)  print('EXAMPLE::Subscribing to the  $topic');
       // const topic = 'sub>D8:13:2A:7F:A2:29'; // Not a wildcard topic
       client.subscribe(topic ?? "", MqttQos.atLeastOnce);
       // To receive messages:
       mqttState?.value = client.connectionStatus!.state;
       client.updates!.listen(onMessage);
 
-      print('EXAMPLE::Mosquitto client connected');
+    if(kDebugMode)  print('EXAMPLE::Mosquitto client connected');
     } else {
       /// Use status here rather than state if you also want the broker return code.
-      print('EXAMPLE::ERROR Mosquitto client connection failed - disconnecting, status is ${client.connectionStatus}');
+    if(kDebugMode)  print('EXAMPLE::ERROR Mosquitto client connection failed - disconnecting, status is ${client.connectionStatus}');
       mqttState?.value = client.connectionStatus!.state;
 
-      client.disconnect();
+      // client.disconnect();
       // exit(-1);
     }
 
     //
     // client.published!.listen((MqttPublishMessage message) {
-    //   print(
+    // if(kDebugMode)  print(
     //       'EXAMPLE::Published notification:: topic is ${message.variableHeader!.topicName}, with Qos ${message.header!.qos}');
     // });
   }
@@ -121,10 +124,10 @@ class MqttHelper {
           builder.addString(payload);
 
           /// Publish it
-          print('EXAMPLE::Publishing our $topic');
+        if(kDebugMode)  print('EXAMPLE::Publishing our $topic');
           return client.publishMessage(topic, MqttQos.exactlyOnce, builder.payload!);
         } catch (e) {
-          print(e);
+        if(kDebugMode)  print(e);
         }
       case MqttConnectionState.faulted:
         await client.connect();
@@ -135,62 +138,69 @@ class MqttHelper {
 
   /// The subscribed callback
   void onSubscribed(String topic) {
-    print('EXAMPLE::Subscription confirmed for topic $topic');
+  if(kDebugMode)  print('EXAMPLE::Subscription confirmed for topic $topic');
   }
 
   void onAutoReconnect() {
-    print('EXAMPLE::onAutoReconnect');
-    print('EXAMPLE::Subscribing to the  $deviceTopic');
+  if(kDebugMode)  print('EXAMPLE::onAutoReconnect');
+  if(kDebugMode)  print('EXAMPLE::Subscribing to the  $deviceTopic');
     MqttSubscriptionStatus status = client.getSubscriptionsStatus(deviceTopic!);
-    print(status);
-    if (client.connectionStatus!.state == MqttConnectionState.connected
-&& status != MqttSubscriptionStatus.active
-    ) {
+  if(kDebugMode)  print(status);
+    if (client.connectionStatus!.state == MqttConnectionState.connected && status != MqttSubscriptionStatus.active) {
       /// Ok, lets try a subscription
-      print('EXAMPLE::Subscribing to the  $deviceTopic');
+    if(kDebugMode)  print('EXAMPLE::Subscribing to the  $deviceTopic');
       // const topic = 'sub>D8:13:2A:7F:A2:29'; // Not a wildcard topic
       client.subscribe(deviceTopic ?? "", MqttQos.atLeastOnce);
       // To receive messages:
       mqttState?.value = client.connectionStatus!.state;
       client.updates!.listen(onMessage);
 
-      print('EXAMPLE::Mosquitto client connected');
+    if(kDebugMode)  print('EXAMPLE::Mosquitto client connected');
     }
   }
 
   /// The unsolicited disconnect callback
-  void onDisconnected()async {
-
-    print('EXAMPLE::OnDisconnected client callback - Client disconnection');
+  void onDisconnected() async {
+  if(kDebugMode)  print('EXAMPLE::OnDisconnected client callback - Client disconnection');
     if (client.connectionStatus!.disconnectionOrigin == MqttDisconnectionOrigin.solicited) {
-      print('EXAMPLE::OnDisconnected callback is solicited, this is correct');
+    if(kDebugMode)  print('EXAMPLE::OnDisconnected callback is solicited, this is correct');
     } else {
       await client.connect();
 
-      print('EXAMPLE::OnDisconnected callback is unsolicited or none, this is incorrect - exiting');
+    if(kDebugMode)  print('EXAMPLE::OnDisconnected callback is unsolicited or none, this is incorrect - exiting');
     }
     mqttState?.value = client.connectionStatus!.state;
-
   }
 
   /// The successful connect callback
   void onConnected() {
-    print('EXAMPLE::Subscribing to the  $deviceTopic');
+  if(kDebugMode)  print('EXAMPLE::Subscribing to the  $deviceTopic');
     mqttState?.value = client.connectionStatus!.state;
     // client.subscribe(deviceTopic ?? "", MqttQos.atLeastOnce);
-    print('EXAMPLE::OnConnected client callback - Client connection was successful');
+  if(kDebugMode)  print('EXAMPLE::OnConnected client callback - Client connection was successful');
   }
 
   /// Pong callback
   void pong() {
-    print('EXAMPLE::Ping response client callback invoked');
+  if(kDebugMode)  print('EXAMPLE::Ping response client callback invoked');
     pongCount++;
-    print('EXAMPLE::Latency of this ping/pong cycle is ${client.lastCycleLatency} milliseconds');
+  if(kDebugMode)  print('EXAMPLE::Latency of this ping/pong cycle is ${client.lastCycleLatency} milliseconds');
   }
 
   /// Ping callback
   void ping() {
-    print('EXAMPLE::Ping sent client callback invoked');
+  if(kDebugMode)  print('EXAMPLE::Ping sent client callback invoked');
     pingCount++;
   }
+
+
+}
+@protected
+MqttClient createMqttClient(String signedUrl, String clientId, int port) {
+  final mqttServerClient = MqttServerClient.withPort(
+      signedUrl, clientId, port,
+      maxConnectionAttempts: 2);
+  mqttServerClient.useWebSocket = true;
+  mqttServerClient.secure = false;
+  return mqttServerClient;
 }

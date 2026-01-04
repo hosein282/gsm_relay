@@ -1,16 +1,11 @@
-import 'dart:convert';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:gsm_relay/screens/home/home_viewmodel.dart';
 import 'package:gsm_relay/utils/widgets/font_family.dart';
-import 'package:crypto/crypto.dart';
 
 import '../../data/constants/constants.dart';
-import '../../data/models/relay/scenario.dart';
 import '../../utils/widgets/bottom_button.dart';
 import '../../utils/widgets/text_styles.dart';
 import '../../utils/widgets/title_text.dart';
@@ -32,13 +27,50 @@ class ScenarioPage extends StatelessWidget {
             () =>
                 (viewModel.device.value.scenario == null
                     || viewModel.device.value.scenario!.isEmpty)?
+
                 Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Icon(Icons.auto_awesome_mosaic_rounded,size: 80,color: gradienr_5,),
-                    Text("سناریویی ثبت نشده",style: TextStyle(color: gradienr_1),),
+                    DropdownButton(
+                      padding: EdgeInsets.symmetric(horizontal: 48,vertical: 24),
+                        borderRadius: BorderRadius.circular(48),
+                        style: TextStyle(color: black,fontFamily: MyFont.bold,fontSize: 24),
+                        alignment: Alignment.center,
+                        elevation: 2,
+                        icon: Padding(
+                          padding: const EdgeInsets.only(left:8.0),
+                          child: Icon(Icons.auto_awesome_mosaic_rounded,size: 24,color: black,),
+                        ),
+                        // hint: Text("اننتخاب عملکرد ",style: TextStyle(color: sharp),),
+                        isDense: false,
+
+                        value: viewModel.selectedScenarioTemp.value,
+
+                        items:
+                        viewModel.scenariosTemps.map((e){
+                          return    DropdownMenuItem(
+                              value: e,
+                              child:Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(e,style: TextStyle(color: black,fontSize: 14),),
+                                ],
+                              ) );
+                        }).toList()
+                        , onChanged:(v){
+                      viewModel.selectedScenarioTemp.value = v as String;
+                    })
                   ],
-                ):
+                )
+
+                // const Column(
+                //   mainAxisAlignment: MainAxisAlignment.center,
+                //   children: [
+                //     Icon(Icons.auto_awesome_mosaic_rounded,size: 80,color: gradienr_5,),
+                //     Text("سناریویی ثبت نشده",style: TextStyle(color: gradienr_1),),
+                //   ],
+                // )
+                    :
                 ListView.builder(
               padding: const EdgeInsets.only(bottom: 190),
               itemCount: viewModel.device.value.scenario?.length ?? 0,
@@ -67,7 +99,7 @@ class ScenarioPage extends StatelessWidget {
                       viewModel.device.value.inputs![item?.input ?? 0].label!.isNotEmpty) {
                     input = viewModel.device.value.inputs?[item?.input ?? 0].label ?? "";
                   } else {
-                    input = "دیجیتال ${item?.input}";
+                    input = "دیجیتال ${(item?.input??0)+1}";
                   }
                 }
                 /////
@@ -405,13 +437,13 @@ class ScenarioPage extends StatelessWidget {
     temps.forEach((e) => input.add({'label': e, 'icon': Icons.thermostat_auto, 'type': double}));
 
     if (kDebugMode) {
-      print([
+    if(kDebugMode)  print([
       ...(viewModel.device.value.inputs ?? []).map((v) => v.label ?? "${viewModel.device.value.inputs?.indexOf(v)}"),
       ...(viewModel.device.value.analog ?? []).map((q) => q.label ?? "آنالوگ ${viewModel.device.value.analog?.indexOf(q)}"),
       ...(viewModel.device.value.temps ?? []).map((e) => "دماسنج ${viewModel.device.value.temps?.indexOf(e)}"),
     ]);
     }
-    print(input);
+  if(kDebugMode)  print(input);
     return SingleChildScrollView(
       padding: MediaQuery.of(context).viewInsets,
       child: Container(
@@ -481,7 +513,7 @@ class ScenarioPage extends StatelessWidget {
                         filled: true,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
                     onSelected: (t) {
-                      print(t);
+                    if(kDebugMode)  print(t);
                       viewModel.inputVariable.value = input.firstWhere((e) => e['label'] == t!);
                     },
                     dropdownMenuEntries: input
@@ -640,7 +672,7 @@ class ScenarioPage extends StatelessWidget {
                             filled: true,
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
                         onSelected: (t) {
-                          print(t);
+                        if(kDebugMode)  print(t);
 
                           viewModel.selectedGate = (t as String);
                         },

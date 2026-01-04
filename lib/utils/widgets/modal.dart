@@ -64,6 +64,7 @@ class MyBottomSheet extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12.0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  textDirection: TextDirection.rtl,
                   children: [
                     Expanded(
                       child: BottomButton(

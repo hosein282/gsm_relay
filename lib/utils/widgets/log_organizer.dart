@@ -31,8 +31,14 @@ class LogOrganizer {
     final grouped = <String, Map<String, List<LogModel>>>{};
 
     for (var log in logs) {
-      final dayKey = log.created_at?.day.toString() ?? "";
-      final hourKey = (log.created_at?.hour ?? "").toString();
+      if (log.timestamp == null) continue;
+
+      final epoch = log.timestamp!;
+      // اگر epoch برحسب میلی‌ثانیه است (13 رقم)، تبدیل به تاریخ:
+      final date =  DateTime.fromMillisecondsSinceEpoch(epoch * 1000);
+
+      final dayKey = date.day.toString() ;
+      final hourKey =date.hour.toString();
 
       grouped.putIfAbsent(dayKey, () => {});
       grouped[dayKey]!.putIfAbsent(hourKey, () => []).add(log);
@@ -45,8 +51,15 @@ class LogOrganizer {
     final grouped = <String, Map<String, List<LogModel>>>{};
 
     for (var log in logs) {
-      final dayKey = log.created_at?.day.toString() ?? "";
-      final monthKey = (log.created_at?.month ?? "").toString();
+      // فرض: log.created_at عدد epoch است (ثانیه یا میلی‌ثانیه)
+      if (log.timestamp == null) continue;
+
+      final epoch = log.timestamp!;
+      // اگر epoch برحسب میلی‌ثانیه است (13 رقم)، تبدیل به تاریخ:
+      final date =  DateTime.fromMillisecondsSinceEpoch(epoch * 1000);
+
+      final monthKey = date.month.toString();
+      final dayKey = date.day.toString();
 
       grouped.putIfAbsent(monthKey, () => {});
       grouped[monthKey]!.putIfAbsent(dayKey, () => []).add(log);
@@ -54,6 +67,7 @@ class LogOrganizer {
 
     return grouped;
   }
+
 
   // محاسبه میانگین دما برای هر گروه
   static Map<String, double> calculateAvgTempByGroup(List<LogModel> logs) {
