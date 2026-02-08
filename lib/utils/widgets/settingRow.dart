@@ -1,9 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:gsm_relay/utils/widgets/snack_bar.dart';
-
 import '../../data/constants/constants.dart';
 import 'hint.dart';
 

@@ -1,11 +1,11 @@
 {
-    "name": "gsm_relay",
-    "short_name": "gsm_relay",
+    "name": "اقامه غدیر",
+    "short_name": "اقامه غدیر",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "برای اقامه غدیر",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

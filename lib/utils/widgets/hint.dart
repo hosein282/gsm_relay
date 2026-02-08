@@ -1,13 +1,10 @@
 import 'dart:async';
 
-import 'package:fl_chart/fl_chart.dart';
+import 'package:eghame/utils/widgets/extensions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:gsm_relay/utils/widgets/extensions.dart';
-import 'package:gsm_relay/utils/widgets/font_family.dart';
-import 'package:gsm_relay/utils/widgets/snack_bar.dart';
-
 import '../../data/constants/constants.dart';
+import 'font_family.dart';
 
 class Hint extends StatelessWidget {
    Hint({required this.hint,this.onTap,this.parentKey, super.key});

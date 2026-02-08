@@ -1,12 +1,12 @@
+import 'package:eghame/screens/signin/signin_page_viewModel.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:gsm_relay/screens/signin/signin_page_viewModel.dart';
-import 'package:gsm_relay/utils/widgets/bottom_button.dart';
-import 'package:gsm_relay/utils/widgets/snack_bar.dart';
 import 'package:pinput/pinput.dart';
 
 import '../../data/constants/constants.dart';
+import '../../utils/widgets/bottom_button.dart';
 import '../../utils/widgets/font_family.dart';
+import '../../utils/widgets/snack_bar.dart';
 
 class VerifyCode extends StatelessWidget {
   VerifyCode({super.key});

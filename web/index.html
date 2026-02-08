@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="fa" dir="rtl">
+
 <head>
-  <!--
+    <!--
     If you are serving your web app in a path other than the root, change the
     href value below to reflect the base path you are serving from.
 
@@ -14,46 +15,153 @@
     This is a placeholder for base href that will be replaced by the value of
     the `--base-href` argument provided to `flutter build`.
   -->
-  <base href="$FLUTTER_BASE_HREF">
+    <base href="/">
+    <!--  <meta name="flutter-web-renderer" content="html">-->
 
-  <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+    <meta charset="UTF-8">
+    <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+    <meta property="og:type" content="business.business">
+    <meta property="og:title" content="وب اپلیکیشن اقامه غدیر">
+<!--    <meta property="og:url" content="https://app.bvasett.ir">-->
+<!--    <meta property="og:image" content="https://bvasett.ir/images/logo-fa.png">-->
+<!--    <meta property="og:description" content="حذف کمیسیون, ارتباط مستقیم بین خریدار,مستاجر و مالک,قیمت واقعی">-->
 
-  <!-- iOS meta tags & icons -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="gsm_relay">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+    <meta property="business:contact_data:locality" content="تهران">
+    <meta property="business:contact_data:country_name" content="Iran">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>gsm_relay</title>
-  <link rel="manifest" href="manifest.json">
+    <!-- iOS meta tags & icons -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-title" content="ثلاشئث">
+    <link rel="apple-touch-icon" href="icons/Icon-192.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png">
 
-  <script>
-    // The value below is injected by flutter build, do not touch.
-    const serviceWorkerVersion = null;
-  </script>
-  <!-- This script adds the flutter initialization JS code -->
-  <script src="flutter.js" defer></script>
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="favicon.png" />
+
+    <title>اقامه غدیر</title>
+    <link rel="manifest" href="manifest.json">
 </head>
+<style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background-color: #070a12;
+    }
+    body {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+    }
+    #flt-glass-pane, canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+</style>
+
 <body>
-  <script>
-    window.addEventListener('load', function(ev) {
-      // Download main.dart.js
-      _flutter.loader.loadEntrypoint({
-        serviceWorker: {
-          serviceWorkerVersion: serviceWorkerVersion,
-        },
-        onEntrypointLoaded: function(engineInitializer) {
-          engineInitializer.initializeEngine().then(function(appRunner) {
-            appRunner.runApp();
-          });
-        }
-      });
+<script src="flutter_bootstrap.js" async></script>
+<script>
+    let deferredPrompt;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      deferredPrompt = e;
     });
-  </script>
+
+    function promptInstall(){
+       deferredPrompt.prompt();
+    }
+
+    // Listen for app install event
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      appInstalled();
+    });
+
+    // Track how PWA was launched (either from browser or as PWA)
+    function getLaunchMode() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+      if(deferredPrompt) hasPrompt();
+      if (document.referrer.startsWith('android-app://')) {
+        appLaunchedAsTWA();
+      } else if (navigator.standalone || isStandalone) {
+        appLaunchedAsPWA();
+      } else {
+        window.appLaunchedInBrowser();
+      }
+    }
+</script>
+<script>
+    function launchFlutter() {
+        // Download main.dart.js
+
+   _flutter.loader.load({
+      entrypoint: "main.dart.js",
+      serviceWorker: {
+        serviceWorkerVersion: null,
+      },
+      onEntrypointLoaded: async function (engineInitializer) {
+        const appRunner = await engineInitializer.initializeEngine(undefined);
+        await appRunner.runApp();
+      },
+    });
+    }
+
+    window.addEventListener('load', function (ev) {
+        if ('serviceWorker' in navigator) {
+
+            // getting rid of undesired to fetch remote version.json file updated
+            var seconds = new Date().getTime();
+            var xmlhttp = new XMLHttpRequest();
+
+            xmlhttp.open("GET", '/version.json?v=' + seconds, true);
+            xmlhttp.addEventListener('load', function () {
+                 if (xmlhttp.status == 200) {
+              var buildNumber = JSON.parse(xmlhttp.responseText).version;
+              console.log("App version:", buildNumber.version);
+            console.log('remote version is ' + buildNumber);
+            var currentBuildNumber = window.localStorage.getItem('buildNumber');
+
+            console.log('local version is ' + currentBuildNumber);
+            // clear worker cache if remote and local version are different
+            if (currentBuildNumber != buildNumber) {
+                console.log('App update is necessary. Clearing service workers cache');
+                caches.delete('flutter-app-manifest');
+                caches.delete('flutter-temp-cache');
+                caches.delete('flutter-app-cache');
+
+                // store new version number
+                window.localStorage.setItem('buildNumber', buildNumber);
+                window.location.reload();
+            } else {
+                console.log('App is up to date');
+                launchFlutter();
+            }
+        }
+            });
+
+            xmlhttp.addEventListener('error', function () {
+                launchFlutter();
+            });
+
+            xmlhttp.addEventListener('abort', function () {
+                launchFlutter();
+            });
+
+            xmlhttp.addEventListener('timeout', function () {
+                launchFlutter();
+            });
+
+            xmlhttp.send();
+        } else {
+            console.log('Service worker not found. Continue app loading.');
+            launchFlutter();
+        }
+    });
+</script>
 </body>
+
 </html>

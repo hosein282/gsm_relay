@@ -1,6 +1,6 @@
+import 'package:eghame/utils/widgets/title_text.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:gsm_relay/utils/widgets/title_text.dart';
 
 import '../../data/constants/constants.dart';
 

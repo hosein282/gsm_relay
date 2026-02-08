@@ -1,5 +1,5 @@
+import 'package:eghame/utils/widgets/title_text.dart';
 import 'package:flutter/material.dart';
-import 'package:gsm_relay/utils/widgets/title_text.dart';
 
 import '../../data/constants/constants.dart';
 import '../../screens/home/home.dart';
@@ -8,6 +8,7 @@ import 'bottom_button.dart';
 
 class MyBottomSheet extends StatelessWidget {
   final String title;
+  final String? subTitle;
   final String? submit;
   final String? cancel;
   final Widget body;
@@ -15,7 +16,7 @@ class MyBottomSheet extends StatelessWidget {
   final  Function onSubmit;
   bool? isDark = false;
 
-  MyBottomSheet({super.key, required this.title, required this.body, this.isDark,this.onCloseTap,required this.onSubmit,this.submit,this.cancel});
+  MyBottomSheet({super.key, required this.title,this.subTitle, required this.body, this.isDark,this.onCloseTap,required this.onSubmit,this.submit,this.cancel});
 
   @override
   Widget build(BuildContext context) {
@@ -35,11 +36,22 @@ class MyBottomSheet extends StatelessWidget {
                   const Expanded(child: SizedBox()),
                   Expanded(
                     flex: 2,
-                    child: TitleText(
-                      title: title,
-                      color: sharp,
-                      size: 20,
-                      weight: FontWeight.w800,
+                    child: Column(
+                      children: [
+                        TitleText(
+                          title: title,
+                          color: grey,
+                          size: 18,
+                          weight: FontWeight.w500,
+                        ),
+                        subTitle!=null && subTitle!.isNotEmpty?
+                        TitleText(
+                          title: subTitle!,
+                          color: black,
+                          size: 20,
+                          weight: FontWeight.w800,
+                        ) : SizedBox(),
+                      ],
                     ),
                   ),
                   Expanded(
@@ -69,7 +81,7 @@ class MyBottomSheet extends StatelessWidget {
                       child: BottomButton(
                         padding: 4,
                         minWidth: 140,
-                        title: submit??"ذخیره",
+                        title: submit??"تایید",
                         onPressed: onSubmit??(){},
                       ),
                     ),

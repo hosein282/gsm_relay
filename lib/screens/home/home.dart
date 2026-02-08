@@ -1,34 +1,32 @@
 import 'dart:io';
+import 'package:eghame/screens/home/chart.dart';
+import 'package:eghame/screens/home/profilePage.dart';
+import 'package:eghame/screens/home/scenarioPage.dart';
+import 'package:eghame/screens/home/settingPage.dart';
+import 'package:eghame/utils/widgets/extensions.dart';
+import 'package:eghame/utils/widgets/text_styles.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:gsm_relay/data/constants/constants.dart';
-import 'package:gsm_relay/screens/home/home_viewmodel.dart';
-import 'package:gsm_relay/screens/home/profilePage.dart';
-import 'package:gsm_relay/screens/home/scenarioPage.dart';
-import 'package:gsm_relay/screens/home/settingPage.dart';
-import 'package:gsm_relay/utils/widgets/extensions.dart';
-import 'package:gsm_relay/utils/widgets/font_family.dart';
-import 'package:gsm_relay/utils/widgets/snack_bar.dart';
-import 'package:mqtt_client/mqtt_client.dart';
-import '../../data/models/relay/profile.dart';
+import '../../data/constants/constants.dart';
 import '../../utils/widgets/dialog.dart';
 
+import '../../utils/widgets/font_family.dart';
 import '../../utils/widgets/hint.dart';
-import 'controlPanel.dart';
+import '../../utils/widgets/pwa_install_dialog.dart';
+import '../../utils/widgets/snack_bar.dart';
+import 'base.dart';
 import 'history.dart';
+import 'home_viewmodel.dart';
+import 'package:web/web.dart' as web;
+
 
 class Home extends StatelessWidget {
-  Home({required this.device, required this.profiles, super.key}) {
-    // stats = device.relays!;
-    viewModel.device.value = device;
-    viewModel.profiles = profiles;
-  }
-  Profile device;
-  List<Profile> profiles;
+  Home({super.key});
+
   // List<Relay> stats = [];
   HomeViewModel viewModel = Get.put(HomeViewModel());
 
@@ -50,59 +48,147 @@ class Home extends StatelessWidget {
       child: GestureDetector(
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: Scaffold(
-          appBar: MyAppBar(
-            viewModel: viewModel,
-          ),
           bottomNavigationBar: navBar(viewModel: viewModel),
-          extendBody: true,
+          extendBodyBehindAppBar: false,
           resizeToAvoidBottomInset: false,
+          bottomSheet: showInstallBottomSheet(),
 
+          drawer: drawer(),
           body:
               /// Home
               Container(
-            color: white_blue,
+            color: white,
             height: MediaQuery.of(context).size.height,
             width: MediaQuery.of(context).size.width,
-            child: Column(
-              // shrinkWrap: true,
-              // physics: const NeverScrollableScrollPhysics(),
-              children: [
+            child: Obx(()=> IndexedStack(
 
-                Obx(
-                  () => viewModel.selectedPage.value == 0
-                      ?
-                      /// setting
-                      Settingpage(
-                          viewModel: viewModel,
-                          profiles: profiles,
-                        )
-                      : viewModel.selectedPage.value == 1
-                          ? ScenarioPage(viewModel: viewModel)
-                          :
+                index: viewModel.selectedPage.value,
+                // shrinkWrap: true,
+                // physics: const NeverScrollableScrollPhysics(),
+                children: [
+                  ProfilePage(viewModel: viewModel),
 
-                          /// home
-                          viewModel.selectedPage.value == 2
-                              ? History(
-                                  viewModel: viewModel,
-                                )
-                              : viewModel.selectedPage.value == 3
-                                  ? ControlPanel(viewModel: viewModel)
-                                  :
+                  /// setting
 
-                                  /// profiles 0
+                  BasePage(
+                    viewModel: viewModel,
+                  ),
 
-                                  ProfilePage(
-                                      viewModel: viewModel,
+                  /// home
 
-                                    ),
-                )
-              ],
+                  Chart(
+                    viewModel: viewModel,
+                  )
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
+  Container drawer() {
+    return Container(
+      color: base,
+      width: 310,
+      height: 800,
+      child: ListView(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 24, right: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                /// name and refresh
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Row(
+                      children: [
+                        Obx(
+                              () => Text(
+                            "دستگاه هوشمند"
+                            ,
+                            style: TextStyle(color: button_1, fontSize: 18, fontFamily: MyFont.bold),
+                            textAlign: TextAlign.right,
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(
+                      width: 240,
+                      height: 16,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          GetBuilder<HomeViewModel>(
+                              init: HomeViewModel(),
+                              builder: (v) {
+                                return Text("-",
+                                    style: TextStyle(color: text, fontSize: 10), textDirection: TextDirection.rtl);
+                              }),
+                          InkWell(
+                            onTap: () async {
+
+                            },
+                            child: Row(
+                              children: [
+                                Text("بروزرسانی", style: TextStyle(color: text, fontSize: 10), textDirection: TextDirection.rtl),
+                                Icon(
+                                  Icons.refresh,
+                                  color: text,
+                                  size: 20,
+                                )
+                              ],
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                /// profile
+                InkWell(
+                  onTap: () {
+
+                  },
+                  child: Container(
+                      margin: EdgeInsets.only(left: 8),
+                      decoration: BoxDecoration(shape: BoxShape.circle, color: black),
+                      width: 52,
+                      padding: EdgeInsets.all(8),
+                      child: SvgPicture.asset(
+                        'asset/img/person.svg',
+                        width: 30,
+                        height: 30,
+                        color: white,
+                      )),
+                ),
+              ],
+            ),
+          ),
+          menu_item("تنظیمات"),
+          menu_item(" + ثبت دستگاه جدید"),
+        ],
+      ),
+    );
+  }
+
+  Widget menu_item(String title) => InkWell(
+    onTap: () {
+    },
+    child: Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Text(
+        title,
+        style: TextStyle(fontSize: 20, color: dark_black),
+        textDirection: TextDirection.rtl,
+      ),
+    ),
+  );
 
   Padding buildRowDetail({required String title, required String desc}) {
     return Padding(
@@ -114,6 +200,112 @@ class Home extends StatelessWidget {
           Text(title, style: TextStyle(color: dark_black, fontFamily: MyFont.bold), textDirection: TextDirection.rtl),
         ],
       ),
+    );
+  }
+
+  Widget showInstallBottomSheet() {
+    final ua = web.window.navigator.userAgent.toLowerCase();
+    final bool isiOS = ua.contains("iphone") || ua.contains("ipad");
+
+    return Obx(
+          () => viewModel.firstEnter.value
+          ? BottomSheet(
+        elevation: 8,
+        showDragHandle: false,
+        enableDrag: false,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(6.0)),
+        ),
+        onClosing: () {},
+        builder: (BuildContext context) {
+          return Container(
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+              height: 54,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    IconButton(
+                        color: Colors.black,
+                        style: ButtonStyle(
+                          backgroundColor: WidgetStatePropertyAll(Colors.black),
+                          shape: WidgetStatePropertyAll<OutlinedBorder>(RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.circular(8))),
+                        ),
+                        onPressed: () async{
+                          viewModel.firstEnter.value = false;
+                          PwaInstallSheet.show(context);
+                        },
+                        icon: Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(right: 6.0),
+                              child: Text(
+                                "نصب کنید",
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                            Icon(
+                              isiOS? Icons.apple : Icons.android,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                          ],
+                        )),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(
+                              "وب اپلیکیشن",
+                              style: TextStyle(color: Colors.black, fontSize: 14, fontFamily: MyFont.bold),
+                            ),
+                            Text(
+                              "گروه مردمی اقامه غدیر",
+                              style: TextStyle(color: Colors.black87, fontSize: 13),
+                            ),
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Container(
+                            clipBehavior: Clip.antiAlias,
+                            decoration: BoxDecoration(
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.white12,
+                                  spreadRadius: 2,
+                                  blurRadius: 5,
+                                )
+                              ],
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Image.asset(
+                              "asset/img/logo.png",
+                              height: 42,
+                              width: 42,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                            onPressed: () async{
+                              viewModel.firstEnter.value = false;
+                            },
+                            icon: Icon(
+                              Icons.cancel,
+                              color: Colors.black38,
+                            ))
+                      ],
+                    )
+                  ],
+                ),
+              ));
+        },
+      )
+          : SizedBox(),
     );
   }
 }
@@ -144,7 +336,6 @@ class buildInfo extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(right: 8.0),
             child: Container(
-              width: MediaQuery.of(context).size.width * .8,
               child: Text(
                 text,
                 maxLines: 4,
@@ -174,7 +365,7 @@ class navBar extends StatelessWidget {
   final HomeViewModel viewModel;
 
   TextStyle selected = const TextStyle(color: white, fontSize: 16);
-  TextStyle unSelected = const TextStyle(color: base, fontSize: 14);
+  TextStyle unSelected = const TextStyle(color: base, fontSize: 16);
   @override
   Widget build(BuildContext context) {
     return Obx(
@@ -189,66 +380,6 @@ class navBar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            /// Setting
-            InkWell(
-                onTap: () {
-                  viewModel.selectedPage.value = 0;
-                },
-                child: SizedBox(
-                  width: 60,
-                  height: 40,
-                  child: AnimatedScale(
-                    scale: viewModel.selectedPage.value == 0 ? 1.4 : 1.0,
-                    duration: Duration(milliseconds: 300),
-                    curve: Curves.easeOut,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Icon(
-                          Icons.settings_rounded,
-                          color: viewModel.selectedPage.value == 0 ? button_1 : grey,
-                          size: 26,
-                        ),
-                        const Text(
-                          "تنظیمات",
-                          style: TextStyle(color: grey, fontSize: 10),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                )),
-
-            /// Scenarios
-            InkWell(
-                onTap: () {
-                  viewModel.selectedPage.value = 1;
-                },
-                child: SizedBox(
-                  width: 60,
-                  height: 40,
-                  child: AnimatedScale(
-                    scale: viewModel.selectedPage.value == 1 ? 1.3 : 1.0,
-                    duration: Duration(milliseconds: 300),
-                    curve: Curves.easeOut,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Icon(
-                          Icons.auto_awesome_mosaic_rounded,
-                          color: viewModel.selectedPage.value == 1 ? button_1 : grey,
-                          size: 26,
-                        ),
-                        const Text(
-                          "سناریو",
-                          style: TextStyle(color: grey, fontSize: 10),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                )),
-
             /// History
             InkWell(
                 onTap: () {
@@ -258,7 +389,7 @@ class navBar extends StatelessWidget {
                   width: 60,
                   height: 40,
                   child: AnimatedScale(
-                    scale: viewModel.selectedPage.value == 2 ? 1.3 : 1.0,
+                    scale: viewModel.selectedPage.value == 2 ? 1.1 : 1.0,
                     duration: Duration(milliseconds: 300),
                     curve: Curves.easeOut,
                     child: Column(
@@ -290,26 +421,24 @@ class navBar extends StatelessWidget {
                   //   viewModel.widgetStatesController.update(WidgetState.disabled, true);
                   // });
 
-                  viewModel.selectedPage.value = 3;
-
-                  viewModel.tabBarController?.animateTo(0, duration: Duration(milliseconds: 200), curve: Curves.easeIn);
+                  viewModel.selectedPage.value = 1;
                 },
                 child: SizedBox(
                     width: 60,
                     child: AnimatedScale(
-                      scale: viewModel.selectedPage.value == 3 ? 1.3 : 1.0,
+                      scale: viewModel.selectedPage.value == 1 ? 1.1 : 1.0,
                       duration: Duration(milliseconds: 300),
                       curve: Curves.easeOut,
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(
-                            Icons.home_filled,
-                            color: viewModel.selectedPage.value == 3 ? button_1 : grey,
+                            Icons.campaign,
+                            color: viewModel.selectedPage.value == 1 ? button_1 : grey,
                             size: 26,
                           ),
                           const Text(
-                            "داشبورد",
+                            "پویش ها",
                             style: TextStyle(color: grey, fontSize: 10),
                             textAlign: TextAlign.center,
                           ),
@@ -321,12 +450,12 @@ class navBar extends StatelessWidget {
 
             InkWell(
               onTap: () {
-                viewModel.selectedPage.value = 4;
+                viewModel.selectedPage.value = 0;
               },
               child: SizedBox(
                 width: 60,
                 child: AnimatedScale(
-                  scale: viewModel.selectedPage.value == 4 ? 1.3 : 1.0,
+                  scale: viewModel.selectedPage.value == 0 ? 1.1 : 1.0,
                   duration: Duration(milliseconds: 300),
                   curve: Curves.easeOut,
                   child: Column(
@@ -334,7 +463,7 @@ class navBar extends StatelessWidget {
                     children: [
                       SvgPicture.asset(
                         "asset/img/person.svg",
-                        height: viewModel.selectedPage.value == 4 ? 28 : 24,
+                        height: viewModel.selectedPage.value == 0 ? 28 : 24,
                         width: 20,
                       ),
                       const Text(
@@ -352,271 +481,9 @@ class navBar extends StatelessWidget {
       ),
     );
   }
+
+
+
 }
 
-class MyAppBar extends StatelessWidget implements PreferredSizeWidget {
-  MyAppBar({required this.viewModel, super.key});
 
-  HomeViewModel viewModel;
-  GlobalKey statusKey =GlobalKey();
-
-  @override
-  // TODO: implement preferredSize
-  Size get preferredSize => Size.fromHeight(132 -(MediaQuery.of(Get.context!).viewPadding.top - 36));
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 36),
-      child: Column(
-        children: [
-          Obx(()=> Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4.0),
-            child: Image.asset('asset/img/logo_type.png',height: 15,color: viewModel.mqttState.value== MqttConnectionState.connected? null:Colors.black26),
-          )),
-
-          ElevatedButton(
-            style: ButtonStyle(
-                backgroundColor: WidgetStateProperty.resolveWith<Color>(
-                  (Set<WidgetState> states) {
-                    if (states.contains(WidgetState.hovered)) return button_1;
-                    return white; // Use the component's default.
-                  },
-                ),
-                elevation: const WidgetStatePropertyAll(2),
-                alignment: Alignment.center,
-                side: const WidgetStatePropertyAll(BorderSide(color: base, width: 0.5)),
-                shadowColor: const WidgetStatePropertyAll(black)),
-            onPressed: () {
-              viewModel.turnsLoading.value += 3;
-              viewModel.updateDevice();
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            Obx(
-                              () => Text(
-                                (viewModel.device.value.connected ?? 0).passedTime(),
-                                style: const TextStyle(fontSize: 12, color: black),
-                                textAlign: TextAlign.center,
-                                textDirection: TextDirection.rtl,
-                              ),
-                            ),
-                            const SizedBox(
-                              width: 16,
-                            ),
-                            Row(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 4.0),
-                                  child: Obx(
-                                    () => AnimatedRotation(
-                                      onEnd: () {
-                                        // viewModel.turnsLoading.value = 0;
-                                      },
-                                      turns: viewModel.turnsLoading.value.toDouble(),
-                                      duration: const Duration(seconds: 2),
-                                      child: const Icon(
-                                        Icons.refresh_rounded,
-                                        size: 16,
-                                        color: grey,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const Text(
-                                  "بروزرسانی",
-                                  style: TextStyle(fontSize: 12, color: grey, fontWeight: FontWeight.w600),
-                                  textAlign: TextAlign.center,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-
-                        Obx(()=>
-                        Text((viewModel.device.value.connected ?? 0).localDateTime(),style: TextStyle(fontSize: 9.5,color: gradienr_1),)
-                        ),
-                      ],
-                    ),
-                  ),
-                  Flexible(
-                    flex: 2,
-                    child: Padding(
-                      padding: EdgeInsets.only(
-                        right: 0,
-                      ),
-                      child: Obx(
-                        () => Text(
-                          style: TextStyle(color: button_1, fontSize: 16, fontFamily: MyFont.bold),
-                          viewModel.device.value.label == null
-                              ? "دستگاه هوشمند"
-                              : viewModel.device.value.label!.isEmpty
-                                  ? "دستگاه هوشمند"
-                                  : viewModel.device.value.label!,
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          /// status
-          Container(
-            height: 14,
-            margin: const EdgeInsets.only(top: 4),
-            child: GetBuilder(
-                init: HomeViewModel(),
-                builder: (v) {
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // temp
-                      Flexible(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          children: [
-                            const Icon(
-                              Icons.thermostat,
-                              size: 16,
-                            ),
-                            viewModel.device.value.temps?.first == null ||
-                                viewModel.device.value.temps!.first == -127?
-                                Text("-"):
-                            Text(
-                              "${viewModel.device.value.temps?.first ?? "0"}°",
-                              textDirection: TextDirection.ltr,
-                              style: const TextStyle(color: text, fontSize: 14),
-                            ),
-                          ],
-                        ),
-                      ),
-                      // operator
-                      Flexible(
-                          child: Text(
-                        viewModel.getOperatorName(),
-                        textDirection: TextDirection.ltr,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontFamily: MyFont.regular, fontSize: 14),
-                      )),
-                      // antenna
-                      Flexible(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            ...List.generate(6, (i) {
-                              bool f = (viewModel.device.value.signal ?? 1) > (i * 5);
-                              return Container(
-                                alignment: Alignment.topCenter,
-                                margin: const EdgeInsets.only(right: 2),
-                                width: 2,
-                                height: (i + 1.5) * 2,
-                                decoration: BoxDecoration(
-                                    color: f ? Colors.black : Colors.transparent, border: Border.all(color: f ? Colors.transparent : Colors.black, width: 0.1)),
-                              );
-                            }),
-                          ],
-                        ),
-                      ),
-                    ],
-                  );
-                }),
-          ),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              DropdownMenu(
-                  inputDecorationTheme: const InputDecorationTheme(border: InputBorder.none,isDense: true,constraints: BoxConstraints(maxHeight: 42)),
-                  enableSearch: false,
-                  width: 110,
-                  trailingIcon: const Text(': ارتباط',style: TextStyle(fontSize: 12),),
-                  selectedTrailingIcon: const Text(': ارتباط',style: TextStyle(fontSize: 12)),
-                  textStyle: const TextStyle(color: button_1,fontSize: 12),
-                  textAlign: TextAlign.left,
-                  initialSelection: viewModel.connectionType[0]['key'],
-                  onSelected: (v) {
-                    if (v == 'sms') {
-                      if (viewModel.device.value.phone == null) {
-                        CustomSnackBar(status: SnackStatus.error, text: "شماره سیم کارت دستگاه ثبت نشده است");
-                        return;
-                      }
-                      viewModel.useInternet.value = false;
-                    } else {
-                      viewModel.useInternet.value = true;
-                    }
-                  },
-                  dropdownMenuEntries: viewModel.connectionType
-                      .map((e) => DropdownMenuEntry(
-                          value: e['key'],
-                          label: e['label'],
-
-                          trailingIcon: Icon(
-                            e['icon'],
-                            color: button_1,
-                            size: 20,
-                          )))
-                      .toList()),
-              GetBuilder<HomeViewModel>(
-                  init: HomeViewModel(),
-                  builder: (v) {
-                    return Row(
-                      key: statusKey,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Row(
-                          children: [
-                            Hint(hint: "وضعیت اتصال دستگاه به اینترنت را نمایش میدهد",parentKey: statusKey,),
-                            Padding(
-                              padding: const EdgeInsets.only(right: 4.0,top: 4),
-                              child: Text(v.device.value.net == 0 ? "بدون نت" :v.device.value.net == 1 ? "WIFI" :  "GSM",
-                                  style: const TextStyle(color: text, fontSize: 12), textDirection: TextDirection.rtl),
-                            ),
-                            // Padding(
-                            //   padding: const EdgeInsets.only(right: 4.0),
-                            //   child: Text(v.device.value.status == "ONLINE" ? "آنلاین" : "آفلاین",
-                            //       style: const TextStyle(color: text, fontSize: 14), textDirection: TextDirection.rtl),
-                            // ),
-                          ],
-                        ),
-
-                        Icon(
-                          // (DateTime.now().millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond - (v.device.value.connected ?? 0)) < 17000
-                          v.device.value.status == "ONLINE" ?
-                          Icons.wifi
-                          // Icons.router_outlined
-                              : Icons.cloud_off_rounded,
-                          size: 18,
-                          color:
-                              // (DateTime.now().millisecondsSinceEpoch ~/ Duration.millisecondsPerSecond - (v.device.value.connected ?? 0)) < 17000
-                              v.device.value.status == "ONLINE" ? Colors.cyan : Colors.grey,
-                        ),
-                        // const SizedBox(width: 16),
-                        // const Text("دستگاه", style: TextStyle(color: text, fontSize: 14), textDirection: TextDirection.rtl),
-                      ],
-                    );
-                  }),
-            ],
-          ),
-
-        ],
-      ),
-    );
-  }
-}

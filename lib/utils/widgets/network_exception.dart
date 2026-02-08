@@ -1,10 +1,9 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:eghame/utils/widgets/snack_bar.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
-import 'package:gsm_relay/utils/widgets/snack_bar.dart';
-
 import '../../screens/splash/splash.dart';
 import 'dialog.dart';
 

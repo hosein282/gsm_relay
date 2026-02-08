@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import 'package:shamsi_date/shamsi_date.dart';
 
@@ -15,6 +16,12 @@ extension LocalPhone on String {
     return "0${substring(3)}";
   }
 
+  String localDateTime() {
+    var date = DateTime.parse(this);
+    Jalali s = DateTimeExtensions(date).toJalali();
+    return "${s.formatter.yyyy}/${s.formatter.mm}/${s.formatter.dd}";
+  }
+
   String convertHexUnicodeToString() {
     String result = "";
     for (int i = 0; i < this.length; i += 4) {
@@ -23,6 +30,156 @@ extension LocalPhone on String {
       result += String.fromCharCode(codeUnit);
     }
     return result;
+  }
+
+  String numToWord({bool? isMoney = true}) {
+    String inputNumber = replaceAll(",", "");
+
+    if (length < 3) {
+      return "";
+    }
+
+    try {
+      int number = int.tryParse(inputNumber) ?? 0;
+      if (number == 0) {
+        return "صفر";
+      }
+      String fullNumber = inputNumber + "0";
+      for (var i = 0; i < 16 - (fullNumber.length); i++) {
+        inputNumber = "0" + inputNumber;
+      }
+      fullNumber = inputNumber;
+
+      int trillion = int.parse(fullNumber.substring(0, 3));
+      int billions = int.parse(fullNumber.substring(3, 6));
+      int millions = int.parse(fullNumber.substring(6, 9));
+      int hundredThousands = int.parse(fullNumber.substring(9, 12));
+      int thousands = int.parse(fullNumber.substring(12, 15));
+
+      String checkTrillion;
+
+      switch (trillion) {
+        case 0:
+          checkTrillion = "";
+          break;
+        case 1:
+          checkTrillion = _convertNum(trillion) + " تریلیون ";
+          break;
+        default:
+          checkTrillion = _convertNum(trillion) + " تریلیون و";
+      }
+      String result = checkTrillion;
+
+      String checkBillions;
+
+      switch (billions) {
+        case 0:
+          checkBillions = "";
+          break;
+        default:
+          checkBillions = _convertNum(billions) + " میلیارد و";
+      }
+      result += checkBillions;
+
+      String checkMillions;
+
+      switch (millions) {
+        case 0:
+          checkMillions = "";
+          break;
+        default:
+          checkMillions = _convertNum(millions) + " میلیون و";
+      }
+      result = result + checkMillions;
+
+      String checkHundredThousands;
+      switch (hundredThousands) {
+        case 0:
+          checkHundredThousands = "";
+          break;
+        case 1:
+          checkHundredThousands = "هزار و";
+          break;
+        default:
+          checkHundredThousands = _convertNum(hundredThousands) + " هزار و";
+      }
+      result = result + checkHundredThousands;
+
+      String checkThousand;
+      checkThousand = _convertNum(thousands);
+      result = result + checkThousand;
+
+      if (result.endsWith(" و")) {
+        result = result.substring(0, result.length - 2);
+      }
+
+      return (isMoney??true) ? result + " تومان" : result;
+    } on FormatException catch (e) {
+      return "فرمت ورودی اشتباه است.";
+    }
+  }
+
+  static String _convertNum(int number) {
+    List<String> tensNames = ["", " ده و", " بیست و", " سی و", " چهل و", " پنجاه و", " شصت و", " هفتاد و", " هشتاد و", " نود و"];
+
+    List<String> numNames = [
+      "",
+      " یک",
+      " دو",
+      " سه",
+      " چهار",
+      " پنج",
+      " شش",
+      " هفت",
+      " هشت",
+      " نه",
+      " ده",
+      " یازده",
+      " دوازده",
+      " سیزده",
+      " چهارده",
+      " پانزده",
+      " شانزده",
+      " هفده",
+      " هجده",
+      " نوزده"
+    ];
+
+    List<String> thousandsNames = ["", " صد و", " دویست و", " سیصد و", " چهارصد و", " پانصد و", " ششصد و", " هفتصد و", " هشتصد و", " نهصد و"];
+    String soFar;
+    if (number % 100 < 20) {
+      soFar = numNames[number % 100];
+      number = number ~/ 100;
+    } else {
+      soFar = numNames[number % 10];
+      number = number ~/ 10;
+      soFar = tensNames[number % 10] + soFar;
+      number = number ~/ 10;
+    }
+    if (number == 0) {
+      if (soFar.endsWith(" و")) {
+        soFar = soFar.substring(0, soFar.length - 2);
+      }
+      return soFar;
+    }
+    var str = "";
+    str = (thousandsNames[number] + soFar);
+    if (str.endsWith(" و") || str.endsWith("و ")) {
+      str = str.substring(0, str.length - 2);
+    }
+    return str;
+  }
+
+}
+
+
+
+extension CurrencyFormat on double{
+  String priceFormatter(){
+    var formatter = NumberFormat('#,###,000');
+    String val =  this.toString().split(".").first;
+    if(val == "0" || val.isEmpty) return "0";
+    return formatter.format(int.tryParse(val)??0);
   }
 }
 
@@ -84,12 +241,12 @@ extension GlobalKeyExtension on GlobalKey {
     }
   }
 }
-// extension LocalTimeonDate on String{
-//   String localDateTime(){
-//     var date = DateTime.fromMillisecondsSinceEpoch(this * 1000 );
-//     Jalali s = date.toJalali();
-//
-//     return  "${s.formatter.wN} ${s.formatter.yyyy}/${s.formatter.mm}/${s.formatter.dd} ساعت ${s.hour}:${s.minute}";
-//
-//   }
-// }
+extension LocalTimeonDate on DateTime{
+  String localDateTime(){
+
+    Jalali s = toJalali();
+
+    return  "${s.formatter.wN} ${s.formatter.yyyy}/${s.formatter.mm}/${s.formatter.dd}";
+
+  }
+}

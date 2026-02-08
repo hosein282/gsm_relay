@@ -1,14 +1,12 @@
-import 'dart:ffi';
 import 'dart:io';
+import 'package:dio/browser.dart';
+import 'package:http/browser_client.dart';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:dio/io.dart';
 import 'package:get/get.dart' hide Response;
-import 'package:gsm_relay/screens/signin/singin_page.dart';
-import 'package:gsm_relay/utils/widgets/snack_bar.dart';
-import 'package:wifi_iot/wifi_iot.dart';
-
+import '../../../screens/signin/singin_page.dart';
+import '../../../utils/widgets/snack_bar.dart';
 import '../../models/token/token.dart';
 import '../local/local_source_application_impl.dart';
 
@@ -24,7 +22,7 @@ class HeaderInterceptor extends QueuedInterceptorsWrapper {
     if (accessToken != null && accessToken!.isNotEmpty && (options.headers["token"] == null || (options.headers["token"] as String).isEmpty)) {
       // String? token = await localRepository.getAccessToken();
       options.headers["Authorization"] = "Bearer $accessToken";
-      print(accessToken);
+
       // print(options.headers["Authorization"]);
     } else {
       options.headers.remove("token");
@@ -43,44 +41,45 @@ class HeaderInterceptor extends QueuedInterceptorsWrapper {
 
   @override
   Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
-    int statusCode = err.response?.statusCode ??  0;
-    if( (err.type == DioExceptionType.connectionError) ){
+    int statusCode = err.response?.statusCode ?? 0;
+    print(statusCode);
+    if ((err.type == DioExceptionType.connectionError)) {
       statusCode = 4033;
     }
     String message = err.response?.statusMessage ?? "";
     var data = err.requestOptions.data ?? "";
 
     // String accessToken = Get.find(tag: "TOKEN");
-    print("Error => ${err.response?.data}");
+    print("Error => ${err.response}");
 
     /// 401 on Web
     if (statusCode == 409) {
       Get.off(SignInPage());
-      CustomSnackBar(status: SnackStatus.error,text: 'این شماره قبلا ثبت نام شده، لطفا وارد شوید یا فراموشی رمز عبور را بزنید');
-    }
-   else if (statusCode == 401) {
+      CustomSnackBar(status: SnackStatus.error, text: 'این شماره قبلا ثبت نام شده، لطفا وارد شوید یا فراموشی رمز عبور را بزنید');
+    } else if (statusCode == 401) {
       if (await refreshToken()) {
         RequestOptions options = err.response!.requestOptions;
         final Dio _dio = Get.find();
+        _dio.httpClientAdapter = BrowserHttpClientAdapter(withCredentials: true);
         print("+++++++++++++++++ AFTER REFRESH TOKEN SUCCESS +++++++++++++++++++");
-        // _dio.interceptors.requestLock.unlock();
-        // _dio.interceptors.errorLock.unlock();
+        // _interceptors.requestLock.unlock();
+        // _interceptors.errorLock.unlock();
         // _dio.interceptors.responseLock.unlock();
         refreshTokenInProgress = false;
         // String? token = await localRepository.getAccessToken();
-        if (options.path == "/auth/token") {
+        if (options.path == "api/auth/refresh-token") {
+          print("+++++++++++++++++ return");
+
           return;
         }
         String? accessToken = localRepository.getToken();
         err.requestOptions.headers["Authorization"] = "Bearer $accessToken";
         final opts = Options(method: err.response!.requestOptions.method, headers: err.requestOptions.headers);
         if (data != null) {
-          final retryRequest = await _dio.request(options.path,
-              options: opts, data: data, queryParameters: err.requestOptions.queryParameters);
+          final retryRequest = await _dio.request(options.path, options: opts, data: data, queryParameters: err.requestOptions.queryParameters);
           return handler.resolve(retryRequest);
         } else {
-          final retryRequest =
-          await _dio.request(options.path, options: opts, queryParameters: err.requestOptions.queryParameters);
+          final retryRequest = await _dio.request(options.path, options: opts, queryParameters: err.requestOptions.queryParameters);
           return handler.resolve(retryRequest);
         }
       }
@@ -106,65 +105,49 @@ class HeaderInterceptor extends QueuedInterceptorsWrapper {
       });
       // super.onError(err, handler);
       return;
-    }else if(statusCode == 4033){
-      final List<ConnectivityResult> connectivityResult = await (Connectivity().checkConnectivity());
-      connectivityResult.forEach((e)=>print(e));
-      if(connectivityResult.contains( ConnectivityResult.mobile)){
-       await WiFiForIoTPlugin.forceWifiUsage(false);
-       RequestOptions options = err.response!.requestOptions;
-
-       final opts = Options(method: err.response!.requestOptions.method, headers: err.requestOptions.headers);
-       if (data != null) {
-         final Dio _dio = Get.find();
-
-         final retryRequest = await _dio.request(options.path,
-             options: opts, data: data, queryParameters: err.requestOptions.queryParameters);
-         return handler.resolve(retryRequest);
-       }
-      }
-
-    }
-   else {
+    } else {
       refreshTokenInProgress = false;
       super.onError(err, handler);
     }
   }
 
   Future<bool> refreshToken() async {
-    BaseOptions options = Get.find();
-    // options.headers["Authorization"] = "Bearer ${GetStorage().read("ACCESS_TOKEN")}";
-    // options.headers["host"] = BuildConfig.CLIENT_ADDRESS;
-    // options.headers["x-naming-convention"] = "camel-case";
-    // options.headers["content-type"] = "application/json";
+    print("+++++++++++++++++  REFRESH TOKEN  +++++++++++++++++++");
 
-    Dio dio = Dio(options);
+    BaseOptions options = Get.find();
+    refreshTokenInProgress = true;
+    Dio _dio = Dio(options);
 
     /// Get Token
     try {
       // String token = Get.find(tag: "TOKEN");
-      String? token = localRepository.getRefreshToken();
-
+      String? token = localRepository.getToken();
+      print("token : ${token}");
       var body = {"token": token};
-      (dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
-        final client = HttpClient();
-        client.badCertificateCallback = (cert, host, port) => true;
-        return client;
-      };
-      Response response = await dio.post(
-        'api/refresh-token',
-        data: body,
-      );
+
+      // (_dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
+      //   final client = HttpClient();
+      //   client.badCertificateCallback = (cert, host, port) => true;
+      //   return client;
+      // };
+
+      Response response = await _dio.post('api/auth/refresh-token', data: body, options: Options(extra: {'withCredentials': true}));
+      print("response => ${response.statusCode}");
+      print("response => ${response.headers}");
+      print("response => ${response.data}");
       var accessToken = (response.data as Map<String, dynamic>)["accessToken"] ?? "";
-      var refreshToken = (response.data as Map<String, dynamic>)["refreshToken"] ?? "";
+      // var refreshToken = (response.data as Map<String, dynamic>)["refreshToken"] ?? "";
       await localRepository.saveToken(accessToken);
-      await localRepository.saveRefreshToken(refreshToken);
+      // await localRepository.saveRefreshToken(refreshToken);
       return true;
     } on DioException catch (error, e) {
       // await GetStorage().erase();
       if (error.response?.statusCode == 401) {
+        print("+++++++++++++++++ error.response?.statusCode == 401");
+
         localRepository.wipe();
         Get.offAll(SignInPage());
-        CustomSnackBar(status: SnackStatus.error,text: 'لطفا دوباره وارد شوید');
+        CustomSnackBar(status: SnackStatus.error, text: 'لطفا دوباره وارد شوید');
         return false;
       } else if (error.response?.statusCode == 403) {
         return false;

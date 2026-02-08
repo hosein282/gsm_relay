@@ -1,11 +1,14 @@
 import 'dart:typed_data';
 
-import 'package:fl_chart/fl_chart.dart';
+import 'package:eghame/screens/home/home.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:gsm_relay/screens/home/home_viewmodel.dart';
 
 import '../../data/constants/constants.dart';
+import '../../utils/widgets/appbar.dart';
+import '../../utils/widgets/row_detail.dart';
+import '../../utils/widgets/text_styles.dart';
+import 'home_viewmodel.dart';
 
 class History extends StatelessWidget {
   History({required this.viewModel, super.key});
@@ -13,108 +16,93 @@ class History extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        const SizedBox(height: 4),
-        Obx(() => Container(
-            decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(24)),
-            alignment: Alignment.center,
-            height: 32,
-            width: MediaQuery.of(context).size.width * .8,
-            child: Row(
-              textDirection: TextDirection.rtl,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: viewModel.historyTypes
-                  .map((e) => InkWell(
-                        onTap: () {
-                          viewModel.setHistoryType(e.keys.first);
-                        },
-                        child: Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 2),
-                            width: 90,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                                color: viewModel.selectedHistoryType.value == e.keys.first ? button_1 :white,
-                                boxShadow: viewModel.selectedHistoryType.value == e.keys.first
-                                    ? const [BoxShadow(color: gradienr_1, blurRadius: 4, spreadRadius: 0.5)]
-                                    : [],
+    return SizedBox(
+      height: MediaQuery.of(context).size.height ,
 
-                                // border:
-                                // viewModel.selectedHistoryType.value == e.keys.first ?
-                                // Border(bottom: BorderSide(color: sharp,width: 2)) : null,
-                                borderRadius: BorderRadius.circular(24)),
-                            child: Text(
-                              e.values.first,
-                              style: TextStyle(color: viewModel.selectedHistoryType.value == e.keys.first ? base : grey),
-                            )),
-                      ))
-                  .toList(),
-            ))),
-        // const Divider(height: 0.5,color: button_3),
-        const SizedBox(
-          height: 8,
-        ),
-        Obx(
-          () => Container(
-            decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(24)),
-            alignment: Alignment.center,
-            height: 32,
-            width: MediaQuery.of(context).size.width * .95,
-            child: Row(
-              textDirection: TextDirection.rtl,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: viewModel.historyPeriods
-                  .map((e) => InkWell(
-                onTap: () {
-                  viewModel.prepareDate(e.keys.first);
-                },
-                child: Container(
-                    width: 90,
-                    margin: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 2),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            height: 110,
+            decoration: BoxDecoration(color: org1),
+            child: Stack(alignment: Alignment(0.0, -0.3),
+              children: [
+                Opacity(
+                  opacity : 0.15,
+                  child: Image.asset("asset/img/bg3.webp",width: 800,fit: BoxFit.cover,
+                    alignment: Alignment(0, .14),
 
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                        boxShadow: viewModel.selectedHistory.value == e.keys.first
-                            ? const [BoxShadow(color: gradienr_1, blurRadius: 4, spreadRadius: 0.5)]
-                            : [],
-                        color: viewModel.selectedHistory.value == e.keys.first ? button_1 : white2,
-                        // border: viewModel.selectedHistory.value == e.keys.first ? Border(bottom: BorderSide(color: sharp, width: 2)) : null,
-                        borderRadius: BorderRadius.circular(24)),
-                    child: Text(
-                      e.values.first,
-                      style: TextStyle(color: viewModel.selectedHistory.value == e.keys.first ? base : grey),
-                    )),
-              ))
-                  .toList(),
-            ),
-          ),
-        ),
-        // Divider(height: 0.5, color: button_3),
-  const SizedBox(height: 16,),
-        GetBuilder(
-          init: HomeViewModel(),
-          builder: (v) => viewModel.lineBarData.isEmpty
-              ? const Center(
-                  child: SizedBox(
-                      height: 440,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.bar_chart,
-                            size: 128,
-                            color: button_3,
-                          ),
-                          Text("اطلاعاتی وجود ندارد"),
-                        ],
-                      )),
-                )
-              : SizedBox(
-                  height: 460,
-                  child: LineChart(viewModel.lineChartData),
+                  ),
                 ),
-        ),
-      ],
+
+                Text(
+                  "تراکنش ها",
+                  style: titleStyle.copyWith(fontSize: 24, color: Colors.white),
+                ),
+
+              ],
+            ),
+
+          ),
+
+          Positioned(
+            top: 80,
+            left: 0,
+            right: 0,
+            child: Stack(
+              clipBehavior: Clip.none,
+
+              children: [
+                Obx(
+                      () => Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: white,
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    margin: EdgeInsets.symmetric(horizontal: 8),
+                    padding: EdgeInsets.symmetric(horizontal: 8),
+                    child: viewModel.campaigns.isNotEmpty
+                        ? Container(
+                        alignment: Alignment.center,
+                        height: MediaQuery.of(context).size.height * .4,
+                        margin: EdgeInsets.symmetric(horizontal: 8),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.max,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              "هیچ تراکنشی وجود ندارد",
+                              style: descStyle.copyWith(color: grey),textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ))
+                        : SizedBox(
+                      height: MediaQuery.of(context).size.height -110,
+
+                          child: ListView(
+                            padding: const EdgeInsets.only(bottom: 64),
+                                                shrinkWrap: true,
+                                                children: [],
+                                              ),
+                        ),
+                  ),
+                ),
+                Positioned(
+                  top: -4,
+                  right: 36,
+                  child: Container(
+                    height: 8,
+                    width: 68,
+                    alignment: Alignment.topCenter,
+                    decoration: BoxDecoration(color: org2, borderRadius: BorderRadius.circular(8)),
+                  ),
+                )
+              ],
+            ),
+          )
+        ],
+      ),
     );
   }
 }

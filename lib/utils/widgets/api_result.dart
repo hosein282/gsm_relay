@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:get/get_connect/http/src/exceptions/exceptions.dart';
-import 'package:gsm_relay/utils/widgets/network_exception.dart';
-import 'package:gsm_relay/utils/widgets/snack_bar.dart';
+
+import 'network_exception.dart';
+
+
 
 
 class ApiResult<T> {

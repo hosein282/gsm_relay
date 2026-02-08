@@ -1,14 +1,14 @@
 import 'package:get/get.dart';
-import 'package:gsm_relay/data/repo/remote/remote_repository_impl.dart';
-import 'package:gsm_relay/data/repo/sms/sms_helper_impl.dart';
+
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:telephony/telephony.dart';
 import '../data/constants/constants.dart';
 import '../data/models/token/token.dart';
+import '../data/repo/api/api_service.dart';
 import '../data/repo/api/network_modules.dart';
 import '../data/repo/local/local_source_application_impl.dart';
 import '../data/repo/remote/api_constants.dart';
-import '../data/repo/sms/income_sms_helper_impl.dart';
+import '../data/repo/remote/remote_repository_impl.dart';
+import '../data/repo/source/remote/remote_source_impl.dart';
 
 class LocalApplicationDI {
 
@@ -28,10 +28,9 @@ class LocalApplicationDI {
     // }
 
     NetworkModule().provideDio();
-
-    Get.put(RemoteRepositoryImpl(),tag: 'remote');
-
-     Get.put(SmsHelperImpl(),tag: "smsHelper");
+    Get.put( ApiService(),permanent: true,);
+    Get.put( RemoteSourceImpl(),permanent: true);
+    Get.put(RemoteRepositoryImpl(),tag: 'remote',permanent: true);
 
 
      // Get.put(smsState,tag: "smsState");

@@ -1,12 +1,11 @@
 import 'package:encrypt/encrypt.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-const String baseUrl = "https://app.viio.info/"; // "https://relex.ip-ddns.com/";"https://5.239.20.170:443"
-String otaUrl = "http://mandopart.ir/updatev2.bin";
-// const String baseUrl= "http://10.0.2.2:3000/";
-// const String mqttUrl= "mqtt://192.168.1.35:1883";
-// const String mqttUrl = "broker.emqx.io";
-const String mqttUrl = "app.viio.info"; //"relex.ip-ddns.com";
+
+// const dev = false;
+// const String baseUrl = dev?  "http://localhost:3000/" : "https://app.viio.info/";
+
+
 //
 // const String baseUrl = 'https://fvmywkpdsyvpxouoxbym.supabase.co';
 // const supabaseKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ2bXl3a3Bkc3l2cHhvdW94YnltIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzE3NTEwMjIsImV4cCI6MjA0NzMyNzAyMn0.0dDd60xMkAau65WzjKwoOzfr2Fmw73fiyBW5LR-AK94";
@@ -16,15 +15,17 @@ final iv = IV.fromUtf8('012345678912'); // 16 بایت IV
 
 enum MqttEvent { io, report, label, timer, scn,scnState, pwm, rfReg, rfDel, admins ,setting,rfList,regSensor,inType}
 
-const SIGN_UP = "api/signup";
-const VERIFY = "api/verify";
-const VERIFY_REG = "api/set-pass";
-const FORGET = "api/forgot-password";
-const VERIFY_FORGET = "api/verify-forget";
-const RESET = "api/reset-password";
-const SIGN_IN = "api/signin";
-const GET_DEVICES = "api/device";
+
+const SIGN_UP = "api/auth/register";
+const VERIFY = "api/auth/verify";
+const VERIFY_REG = "api/auth/set-pass";
+const FORGET = "api/auth/forgot-password";
+const VERIFY_FORGET = "api/auth/verify-forget";
+const RESET = "api/auth/reset-password";
+const SIGN_IN = "api/auth/login";
 const ADD_DEVICE = "api/device";
+const CREATE_PAYMENT = "api/payment/create";
+const CAMPAIGNS = "api/campaigns/";
 const DEVICE_CONFIG = "api/device/config";
 const UPDATE_DEVICE = "api/device";
 const DEVICE_LOG = "api/device/logDate";

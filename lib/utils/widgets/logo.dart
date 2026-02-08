@@ -22,42 +22,51 @@ class buidLogoWidget extends StatelessWidget {
       clipBehavior: Clip.none,
       alignment: Alignment.topCenter,
       children: [
-        Align(
-          alignment: Alignment.topCenter,
-          child:
-          Lottie.asset('asset/img/Logo.json',
-              height:height??130,
-              animate: true,
-              repeat: false,
+        // Align(
+        //   alignment: Alignment.topCenter,
+        //   child:
+        //   Lottie.asset('asset/img/Logo.json',
+        //       height:height??130,
+        //       animate: true,
+        //       repeat: false,
+        //
+        //
+        //   ),
+
+        Center(child: TweenAnimationBuilder(
+          duration: Duration(seconds: 2),
+          tween: Tween<double>(begin: 0.0,end: 1.0),
+          curve: Curves.easeOut,
+          builder: (context,v,c) {
+            return Stack(
+              children: [
+                // Image.asset('asset/img/bg3.webp',color: color,width: 1800,
+                // colorBlendMode: BlendMode.color,
+                //
+                // fit: BoxFit.cover,
+                //
+                //   alignment: Alignment(v,0.0),
+                // ),
+                Transform.translate(
+                  
+                  offset: Offset(0.0,-v*10),
+                  child: Opacity(
+                    opacity: v  ,
+                    child: Image.asset(
+                      "asset/img/logo.png",
+                  
+                      // color: white,
+                      height:height?? 130,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        )),
 
 
-          ),
 
-            // TweenAnimationBuilder(
-            //   duration: Duration(microseconds: 1500),
-            //   tween: Tween(begin: 0.0,end: 1.0),
-            //
-            //   builder: (context , val , _) {
-            //     // print(val);
-            //     return Opacity(
-            //
-            //       opacity: val ,
-            //       child: Transform.translate(
-            //         offset: Offset(1.0,(val)*-15),
-            //         child:
-            //
-            //         // Image.asset('asset/img/logo.png',height: height??130,color: color),
-            //       ),
-            //     );
-            //   }
-            // )
-          // SvgPicture.asset(
-          //   "asset/img/logo.svg",
-          //  
-          //   // color: white,
-          //   height:height?? 130,
-          // ),
-        ),
         //  Positioned(
         //   top: (height??130) +6,
         //   child: Text(

@@ -1,6 +1,5 @@
 import 'dart:ui';
 
-import 'package:gsm_relay/data/models/relay/timer.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'token.g.dart';

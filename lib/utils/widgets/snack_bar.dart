@@ -1,6 +1,3 @@
-import 'dart:async';
-import 'dart:ffi';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -9,7 +6,7 @@ import '../../data/constants/constants.dart';
 import '../../main.dart';
 import 'font_family.dart';
 
-enum SnackStatus { success, warning, error, message, hint }
+enum SnackStatus { success, warning, error,  hint }
 
 enum WifiSearchState { searching, connecting, connected, found }
 
@@ -72,7 +69,8 @@ class CustomSnackBar {
             messageText: SizedBox(),
             animationDuration: Duration(seconds: 1),
             duration: Duration(seconds: mDTime),
-            margin: EdgeInsets.only(bottom: 16, left: 16, right: 16),
+
+            margin: EdgeInsets.only(bottom: 16, left: 16, right: 16,top: 16),
             padding: EdgeInsets.symmetric(vertical: 10, horizontal: 16),
           );
         }
@@ -88,7 +86,7 @@ class CustomSnackBar {
             messageText: SizedBox(),
             animationDuration: Duration(seconds: 1),
             duration: mDTime == 0 ? null : Duration(seconds: mDTime),
-            // margin: EdgeInsets.only(bottom: 16, left: 16, right: 16),
+            margin: EdgeInsets.only(bottom: 16, left: 16, right: 16,top: 16),
             // padding: EdgeInsets.symmetric(vertical: 10, horizontal: 16),
             snackPosition: SnackPosition.TOP,
             isDismissible: true,
@@ -215,122 +213,11 @@ class CustomSnackBar {
               messageText: SizedBox(),
               animationDuration: Duration(milliseconds: 500),
               duration: Duration(seconds: mDTime),
-              margin: EdgeInsets.only(bottom: 16, left: 16, right: 16),
+              margin: EdgeInsets.only(bottom: 16, left: 16, right: 16,top: 16),
               padding: EdgeInsets.symmetric(vertical: 10, horizontal: 16));
         }
         break;
-      case SnackStatus.message:
-        {
-          RxDouble width = (smsState.value == SmsState.delivered) ? 120.0.obs : 0.0.obs;
-          double min = 0;
-          Timer.periodic(Duration(seconds: 1), (s) {
-            width.value = ((s.tick * 340) / 100) + min;
-            // print(width.value);
 
-            if (s.tick == mDTime) {
-              s.cancel();
-            }
-            if (width.value < 84 && ((smsState.value == SmsState.delivered))) {
-              mText = "پیام توسط دستگاه دریافت شد";
-              min = 85 - width.value;
-              width.value = 85;
-            }
-            if (width.value > 95 && (smsState.value == SmsState.delivered)) {
-              mText = "منتظر پاسخ دستگاه";
-            }
-            if ((smsState.value == SmsState.complete)) {
-              width.value = 295;
-              s.cancel();
-              Get.back();
-            }
-            if (width.value > 295) {
-              s.cancel();
-              Get.back();
-            }
-
-            // print("after :${width.value}");
-          });
-          Get.snackbar(
-            '',
-            '',
-            // icon: Icon(Icons.person, color: Colors.white),
-            snackPosition: SnackPosition.TOP,
-            isDismissible: true,
-            backgroundColor: Colors.green,
-            titleText: Container(
-              width: 354,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Obx(
-                    () => Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        Text(
-                          mText,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.end,
-                          style: const TextStyle(
-                            color: white,
-                            fontSize: 14,
-                          ),
-                        ),
-                        Stack(
-                          alignment: Alignment.centerRight,
-                          children: [
-                            AnimatedContainer(
-                              margin: const EdgeInsets.symmetric(horizontal: 24),
-                              duration: const Duration(milliseconds: 200),
-                              alignment: Alignment.centerRight,
-                              width: width.value,
-                              height: 2,
-                              color: white,
-                            ),
-                            SizedBox(
-                              width: 340,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Icon(
-                                    Icons.done_all,
-                                    textDirection: TextDirection.rtl,
-                                    color: white,
-                                  ),
-                                  SizedBox(
-                                    width: 80,
-                                  ),
-                                  Icon(
-                                    Icons.mark_email_read,
-                                    textDirection: TextDirection.rtl,
-                                    color: (smsState.value == SmsState.delivered || smsState.value == SmsState.complete) ? white : base,
-                                  ),
-                                  Icon(
-                                    Icons.send_rounded,
-                                    textDirection: TextDirection.rtl,
-                                    color: base,
-                                  )
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            messageText: SizedBox(),
-            animationDuration: Duration(seconds: 1),
-            duration: Duration(seconds: mDTime),
-            margin: EdgeInsets.only(bottom: 8, left: 8, right: 8),
-          );
-        }
-        break;
       case SnackStatus.hint:
         {
           showCupertinoDialog(

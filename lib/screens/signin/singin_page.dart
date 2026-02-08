@@ -1,12 +1,13 @@
+import 'package:eghame/screens/signin/signin_page_viewModel.dart';
+import 'package:eghame/utils/routing/navigation.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:gsm_relay/screens/signin/forget_password.dart';
-import 'package:gsm_relay/screens/signin/signin_page_viewModel.dart';
-import 'package:gsm_relay/utils/widgets/bottom_button.dart';
-
 import '../../data/constants/constants.dart';
+import '../../utils/widgets/bottom_button.dart';
 import '../../utils/widgets/font_family.dart';
+import 'forget_password.dart';
 
 class SignInPage extends StatelessWidget {
   SignInPage({super.key});
@@ -14,6 +15,7 @@ class SignInPage extends StatelessWidget {
   SignInPageViewmodel viewModel = Get.put(SignInPageViewmodel());
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       backgroundColor: white,
       resizeToAvoidBottomInset: true,
@@ -27,6 +29,9 @@ class SignInPage extends StatelessWidget {
                     child: Image.asset(
                       "asset/img/sign.jpg",
                       width: MediaQuery.of(context).size.width,
+                      frameBuilder: (context,child,__,___){
+                        return SizedBox(height: 300,width: 300,child: child,);
+                      },
                     ),
                   )
                 : const SizedBox(),
@@ -53,11 +58,12 @@ class SignInPage extends StatelessWidget {
               child: Directionality(
                 textDirection: TextDirection.rtl,
                 child: TextFormField(
+                  maxLength: 11,
                   textAlign: TextAlign.center,
                   textDirection: TextDirection.ltr,
                   textInputAction: TextInputAction.next,
                   controller: viewModel.phoneController,
-                  keyboardType: TextInputType.emailAddress,
+                  keyboardType: TextInputType.phone,
                   style: const TextStyle(
                     fontSize: 16,
                     color: grey,
@@ -84,15 +90,19 @@ class SignInPage extends StatelessWidget {
                       fontFamily: MyFont.regular,
                       fontWeight: FontWeight.w400,
                     ),
+                    alignLabelWithHint: true,
+                    floatingLabelAlignment: FloatingLabelAlignment.start,
+                    counter: SizedBox(),
                     //create lable
-                    labelText: "شماره همراه",
 
+                    labelText: "شماره همراه",
                     //lable style
                     labelStyle: TextStyle(
                       color: grey,
                       fontSize: 16,
                       fontFamily: MyFont.regular,
                       fontWeight: FontWeight.w400,
+
                     ),
                   ),
                 ),
@@ -107,49 +117,53 @@ class SignInPage extends StatelessWidget {
               height: 58,
               child: Directionality(
                 textDirection: TextDirection.rtl,
-                child: TextFormField(
-                  obscureText: true,
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.center,
-                  controller: viewModel.passwordController,
-                  keyboardType: TextInputType.visiblePassword,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: grey,
-                  ),
-                  onChanged: (value) {},
-                  decoration: InputDecoration(
-                      focusColor: grey,
-                      //add prefix icon
-                      // prefixIcon: const Icon(Icons.phone_android, color: blue),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(10.0),
-                        borderSide: BorderSide(color: blue),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderSide: const BorderSide(color: blue, width: 1.0),
-                        borderRadius: BorderRadius.circular(10.0),
-                      ),
-                      fillColor: blue,
-                      hintText: "حداقل 8 کاراکتر",
-                      //make hint text
-                      hintStyle: TextStyle(
-                        color: Colors.black26,
-                        fontSize: 16,
-                        fontFamily: MyFont.regular,
-                        fontWeight: FontWeight.w400,
-                      ),
-                      //create lable
-                      labelText: "رمز عبور",
+                child: AutofillGroup(
 
-                      //lable style
-                      labelStyle: TextStyle(
-                        color: grey,
-                        fontSize: 16,
-                        fontFamily: MyFont.regular,
-                        fontWeight: FontWeight.w400,
-                      ),
-                      alignLabelWithHint: true),
+                  child: TextFormField(
+                    obscureText: true,
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.center,
+                    controller: viewModel.passwordController,
+                    keyboardType: TextInputType.visiblePassword,
+
+                    style: const TextStyle(
+                      fontSize: 16,
+                      color: grey,
+                    ),
+                    onChanged: (value) {},
+                    decoration: InputDecoration(
+                        focusColor: grey,
+                        //add prefix icon
+                        // prefixIcon: const Icon(Icons.phone_android, color: blue),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10.0),
+                          borderSide: BorderSide(color: blue),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderSide: const BorderSide(color: blue, width: 1.0),
+                          borderRadius: BorderRadius.circular(10.0),
+                        ),
+                        fillColor: blue,
+                        hintText: "حداقل 8 کاراکتر",
+                        //make hint text
+                        hintStyle: TextStyle(
+                          color: Colors.black26,
+                          fontSize: 16,
+                          fontFamily: MyFont.regular,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        //create lable
+                        labelText: "رمز عبور",
+
+                        //lable style
+                        labelStyle: TextStyle(
+                          color: grey,
+                          fontSize: 16,
+                          fontFamily: MyFont.regular,
+                          fontWeight: FontWeight.w400,
+                        ),
+                        alignLabelWithHint: true),
+                  ),
                 ),
               ),
             ),
@@ -161,7 +175,7 @@ class SignInPage extends StatelessWidget {
                 title: "ورود",
                 isLoading: viewModel.isLoading.value,
                 onPressed: () {
-                  viewModel.signIn();
+                  viewModel.validatePhone();
                 })),
             const SizedBox(
               height: 24,
@@ -182,7 +196,7 @@ class SignInPage extends StatelessWidget {
                 ),
                 onPressed: () {
                   viewModel.isRegister = true;
-                  Get.to(ForgetPassword());
+                    AppNavigation().goToForgotPasswordPage();
                 },
                 child: Text(
                   "ثبت نام",
@@ -199,7 +213,7 @@ class SignInPage extends StatelessWidget {
                 onPressed: () {
                   viewModel.isRegister = false;
 
-                  Get.to(ForgetPassword());
+                 AppNavigation().goToForgotPasswordPage();
                 },
                 child: Text(
                   "رمز عبور را فراموش کرده ام",

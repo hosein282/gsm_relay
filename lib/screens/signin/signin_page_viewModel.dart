@@ -1,24 +1,21 @@
 import 'dart:convert';
 
+import 'package:eghame/screens/signin/singin_page.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'package:gsm_relay/data/models/token/token.dart';
 import 'package:dio/dio.dart' as dio;
-
-import 'package:gsm_relay/data/repo/remote/remote_repository_impl.dart';
-import 'package:gsm_relay/screens/signin/singin_page.dart';
-import 'package:gsm_relay/screens/signin/verify_code.dart';
-import 'package:gsm_relay/utils/widgets/api_result.dart';
 import 'package:http/http.dart';
-import 'package:wifi_iot/wifi_iot.dart';
 
 import '../../data/models/user/user.dart';
 import '../../data/repo/local/local_source_application_impl.dart';
+import '../../data/repo/remote/remote_repository_impl.dart';
 import '../../main.dart';
+import '../../utils/routing/navigation.dart';
+import '../../utils/widgets/api_result.dart';
 import '../../utils/widgets/snack_bar.dart';
 import '../../utils/widgets/splash_route.dart';
-import '../register_device/profile_select.dart';
+import '../../utils/widgets/util.dart';
 
 class SignInPageViewmodel extends GetxController {
   LocalRepositoryApplicationImpl localRepository = Get.find(tag: "application");
@@ -55,19 +52,19 @@ class SignInPageViewmodel extends GetxController {
 
   signIn() async {
     isLoading.value = true;
-    ApiResult<dio.Response> result = await remoteRepository.userSingIn(phone: phoneController.text.trim(), password: passwordController.text.trim());
+    ApiResult<User> result = await remoteRepository.userSingIn(phone: phoneController.text.trim(), password: passwordController.text.trim());
     switch (result.status) {
       case ApiStatus.success:
-        if (result.data != null) {
-          var data = jsonDecode(result.data.toString());
+        if (result.data?.id != null && result.data!.id!.isNotEmpty) {
+
           // print(data);
-          localRepository.saveUser(User.fromJson(data['user']));
-          String accessToken = data['accessToken'];
-          String refreshToken = data['refreshToken'];
+
+          localRepository.saveUser(result.data!);
+          String accessToken = result.data!.token??"";
           localRepository.saveToken(accessToken);
-          localRepository.saveRefreshToken(refreshToken);
+          Get.put(result.data!,tag: "user");
           isLoading.value = false;
-          MyRouter().routeIntro();
+          AppNavigation().goToHome();
 
           // getMyDevices(result.data!.user!.id);
         }
@@ -89,12 +86,12 @@ class SignInPageViewmodel extends GetxController {
     isLoading.value = true;
 
     String phone = phoneController.text.trim();
-    ApiResult<dio.Response> result = await remoteRepository.userSingUp(phone: phoneController.text);
+    ApiResult<User> result = await remoteRepository.userSingUp(phone: phoneController.text);
     switch (result.status) {
       case ApiStatus.success:
-        if (result.data?.data != null && result.data!.data['success']) {
-          var data = result.data!.data;
-          User user = User(id: data['id'], phone: phone);
+        if (result.data != null ) {
+
+          User user = result.data!;
           userId = user.id!;
           localRepository.saveUser(user);
 
@@ -131,23 +128,19 @@ class SignInPageViewmodel extends GetxController {
     isLoading.value = true;
     buttonTitle.value = "تایید";
 
-    ApiResult<dio.Response> result = await remoteRepository.verifySingUp(id: userId, code: code);
+    ApiResult<User> result = await remoteRepository.verifySingUp(id: userId, code: code);
     switch (result.status) {
       case ApiStatus.success:
-        if (result.data?.data != null && result.data!.data['success']) {
-          var data = result.data!.data;
-          String accessToken = data['accessToken'];
-          // String refreshToken = data['refreshToken'];
+        if (result.data != null ) {
+
+          String accessToken = result.data!.token!;
           localRepository.saveToken(accessToken);
-          // localRepository.saveRefreshToken(refreshToken);
           pageController.jumpToPage(2);
 
-          // Get.off(DeviceSelect(
-          //   profiles: [],
-          // ));
-          isLoading.value = false;
-          // CustomSnackBar(status: SnackStatus.success, text: 'ثبت نام با موفقیت انجام شد');
+
         }
+        isLoading.value = false;
+
         break;
       case ApiStatus.failure:
         var err = jsonDecode(result.error?.message.toString() ?? "");
@@ -157,28 +150,30 @@ class SignInPageViewmodel extends GetxController {
         break;
       case null:
         isLoading.value = false;
-
+break;
       // TODO: Handle this case.
     }
-    // print(json.decode(res.toString()));
   }
 
   forgetPassword(String phone) async {
-    pageController.jumpToPage(1);
     codeSent.value = true;
     buttonTitle.value = "تایید";
+    isLoading.value = true;
 
     Future.delayed(const Duration(seconds: 120), () {
       codeSent.value = false;
     });
 
-    ApiResult<dio.Response> result = await remoteRepository.forgetPassword(phone: phone);
+    ApiResult<User> result = await remoteRepository.forgetPassword(phone: phone);
     switch (result.status) {
       case ApiStatus.success:
-        if (result.data?.data != null && result.data!.data['success']) {
-          var data = result.data!.data;
-          CustomSnackBar(status: SnackStatus.success, text: data['message'] ?? 'یک کد 4 رقمی برای شما ارسال شد');
+        if (result.data != null ) {
+          pageController.jumpToPage(1);
+          userId =  result.data!.id!;
+          CustomSnackBar(status: SnackStatus.success, text:'یک کد 4 رقمی برای شما ارسال شد');
         }
+        isLoading.value = false;
+
         break;
       case ApiStatus.failure:
         phoneController.clear();
@@ -188,26 +183,25 @@ class SignInPageViewmodel extends GetxController {
         Get.off(() => SignInPage());
 
         codeSent.value = false;
+        isLoading.value = false;
 
         break;
       case null:
         codeSent.value = false;
+        isLoading.value = false;
 
-      // TODO: Handle this case.
+        break;
     }
     // print(json.decode(res.toString()));
   }
 
   verifyRegister(String code) async {
-    ApiResult<dio.Response> result = await remoteRepository.verifyRegister(phone: phoneController.text, password: passwordController.text);
+    ApiResult<User> result = await remoteRepository.verifyRegister(phone: phoneController.text, password: passwordController.text);
     switch (result.status) {
       case ApiStatus.success:
-        if (result.data?.data != null && result.data!.data['success']) {
-          var data = result.data!.data;
-          String accessToken = data['accessToken'];
-          String refreshToken = data['refreshToken'];
+        if (result.data != null ) {
+          String accessToken =result.data!.token!;
           localRepository.saveToken(accessToken);
-          localRepository.saveRefreshToken(refreshToken);
           // Get.put(user, tag: "user");
 
           buttonTitle.value = "تایید";
@@ -228,43 +222,48 @@ class SignInPageViewmodel extends GetxController {
     }
   }
 
+
+  String resetToken = "";
   verifyForget(String code) async {
-    ApiResult<dio.Response> result = await remoteRepository.verifyForget(phone: phoneController.text, code: code);
+    isLoading.value = true;
+
+    ApiResult<User> result = await remoteRepository.verifyForget(code: code, userId: userId);
     switch (result.status) {
       case ApiStatus.success:
-        if (result.data?.data != null && result.data!.data['success']) {
-          var data = result.data!.data;
-          String accessToken = data['accessToken'];
-          localRepository.saveToken(accessToken);
+        if (result.data != null) {
+          resetToken = result.data!.token!;
           buttonTitle.value = "تایید";
           pageController.jumpToPage(2);
         }
+        isLoading.value = false;
+
         break;
       case ApiStatus.failure:
         var err = jsonDecode(result.error?.message.toString() ?? "");
         CustomSnackBar(status: SnackStatus.error, text: err['error']);
         codeSent.value = false;
+        isLoading.value = false;
 
         break;
       case null:
         codeSent.value = false;
+        isLoading.value = false;
+
 
       // TODO: Handle this case.
     }
   }
 
   resetPassword() async {
-    ApiResult<dio.Response> result = await remoteRepository.resetPassword(phone: phoneController.text, newPassword: repeatPasswordController.text);
+
+    ApiResult<User> result = await remoteRepository.resetPassword(phone: phoneController.text, newPassword: repeatPasswordController.text, token: resetToken);
     switch (result.status) {
       case ApiStatus.success:
-        if (result.data?.data != null && result.data!.data['success']) {
-          var data = result.data!.data;
-          String accessToken = data['accessToken'];
-          String refreshToken = data['refreshToken'];
-          localRepository.saveToken(accessToken);
-          localRepository.saveRefreshToken(refreshToken);
-          localRepository.saveUser(User.fromJson(data['user']));
+        if (result.data?.id != null && result.data!.id!.isNotEmpty) {
           CustomSnackBar(status: SnackStatus.success, text: 'رمز شما با موفقیت تغییر کرد');
+
+          await signIn();
+          clearFields();
 
           MyRouter().routeIntro();
         }
@@ -300,5 +299,21 @@ class SignInPageViewmodel extends GetxController {
       return false;
     }
     return true;
+  }
+
+  validatePhone() {
+    String? err = Util.validateMobile(phoneController.text);
+
+    if (err != null) {
+      CustomSnackBar(status: SnackStatus.error, text: err);
+      return;
+    } else {
+      if (passwordController.text.isEmpty) {
+        CustomSnackBar(status: SnackStatus.error, text: "رمز عبور را وارد نمایید");
+        return;
+      }
+      signIn();
+
+    }
   }
 }

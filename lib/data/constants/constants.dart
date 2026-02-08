@@ -160,5 +160,53 @@ const List<Map<String,dynamic>> type = [
   },
 ];
 
+enum CampaignStatus {
+  ACTIVE,
+  INACTIVE,
+  COMPLETED,
+  SUSPENDED,
+  DRAFT
+}
+
+enum CampaignCategory {
+  GHADIR,
+  LOAN,
+  CHARITY,
+  SACRIFACE,
+  OTHER
+}
+
+var campaignCategory = {
+  CampaignCategory.GHADIR : "اطعام غدیر",
+  CampaignCategory.LOAN : "قرض الحسنه",
+  CampaignCategory.CHARITY : "صدقه",
+  CampaignCategory.SACRIFACE : "قربانی",
+  CampaignCategory.OTHER : "سایر",
+
+} ;
+enum PaymentStatus {
+  PENDING,
+  PAID,
+  FAILED,
+  CANCELLED,
+  REFUNDED,
+  VERIFIED
+}
+
+enum PaymentMethod {
+  CARD,
+  WALLET,
+  BANK_TRANSFER,
+  ONLINE,
+  CASH,
+  OTHER
+}
+
+enum DonationType {
+  PUBLIC,
+  ANONYMOUS,
+  PRIVATE
+}
+
 const colorBox = ["ef233c", "8d99ae","8d99ae","8d99ae"];
 // const colorBox = ["6DB7D2", "FFCE5D","9CD8BC","FF816B"];

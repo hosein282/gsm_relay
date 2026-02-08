@@ -1,14 +1,14 @@
+import 'package:eghame/screens/signin/signin_page_viewModel.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:gsm_relay/screens/home/home.dart';
-import 'package:gsm_relay/screens/signin/signin_page_viewModel.dart';
 import 'package:pinput/pinput.dart';
 
 import '../../data/constants/constants.dart';
 import '../../utils/widgets/bottom_button.dart';
 import '../../utils/widgets/font_family.dart';
 import '../../utils/widgets/snack_bar.dart';
+import '../home/home.dart';
 
 class ForgetPassword extends StatelessWidget {
   ForgetPassword({super.key});
@@ -63,40 +63,42 @@ class ForgetPassword extends StatelessWidget {
                       )
                     ],
                   )),
-                  BottomButton(
-                    height: 50,
-                    minWidth: 320,
-                    onPressed: () {
-                      if (viewModel.page == 0) {
-                        if (viewModel.isRegister) {
-                          viewModel.signUp();
-                        } else {
-                          viewModel.forgetPassword(viewModel.phoneController.text);
-                        }
-                      } else if (viewModel.page == 1) {
-                        if (viewModel.codeController.text.length != 4) {
-                          CustomSnackBar(status: SnackStatus.error, text: 'کد دریافتی را وارد نمایید');
-                          return;
-                        }
-                        if (viewModel.isRegister) {
-                          viewModel.verifyCode(viewModel.codeController.text);
-                        }else{
-                          viewModel.verifyForget(viewModel.codeController.text);
-
-                        }
-
-
-                      } else if (viewModel.page == 2) {
-                        if (viewModel.validatePassword()) {
+                  Obx(()=> BottomButton(
+                      height: 50,
+                      minWidth: 320,
+                      isLoading: viewModel.isLoading.value,
+                      onPressed: () {
+                        if (viewModel.page == 0) {
                           if (viewModel.isRegister) {
-                            viewModel.verifyRegister(viewModel.codeController.text);
+                            viewModel.signUp();
                           } else {
-                            viewModel.resetPassword();
+                            viewModel.forgetPassword(viewModel.phoneController.text);
+                          }
+                        } else if (viewModel.page == 1) {
+                          if (viewModel.codeController.text.length != 4) {
+                            CustomSnackBar(status: SnackStatus.error, text: 'کد دریافتی را وارد نمایید');
+                            return;
+                          }
+                          if (viewModel.isRegister) {
+                            viewModel.verifyCode(viewModel.codeController.text);
+                          }else{
+                            viewModel.verifyForget(viewModel.codeController.text);
+
+                          }
+
+
+                        } else if (viewModel.page == 2) {
+                          if (viewModel.validatePassword()) {
+                            if (viewModel.isRegister) {
+                              viewModel.verifyRegister(viewModel.codeController.text);
+                            } else {
+                              viewModel.resetPassword();
+                            }
                           }
                         }
-                      }
-                    },
-                    title: viewModel.buttonTitle.value,
+                      },
+                      title: viewModel.buttonTitle.value,
+                    ),
                   )
                 ],
               ),
