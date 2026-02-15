@@ -1,5 +1,5 @@
 
-import 'package:url_launcher/url_launcher.dart';
+import "package:web/web.dart";
 
 import '../../data/constants/build_config.dart';
 
@@ -39,14 +39,14 @@ abstract class Util {
   }
 
 
- static Future<void> launchMyUrl(String url) async {
-   final Uri _url = Uri.parse('url');
-
-   if(!await launchUrl(_url,    mode: LaunchMode.externalApplication)){
-     throw Exception('Could not launch $_url');
-
-   }
-  }
+ // static Future<void> launchMyUrl(String url) async {
+ //   final Uri _url = Uri.parse('url');
+ //
+ //   if(!await launchUrl(_url,    mode: LaunchMode.externalApplication)){
+ //     throw Exception('Could not launch $_url');
+ //
+ //   }
+ //  }
   static String? validateMobile(String value) {
     String pattern = r'(^\+?09[0-9]{9}$)';
     RegExp regExp = RegExp(pattern);
@@ -56,6 +56,10 @@ abstract class Util {
       return "لطفا یک شماره صحیح وارد نمایید";
     }
     return null;
+  }
+
+  static initLinkStream(String url) {
+    window.location.href = url; // کاربر مستقیماً میره به درگاه
   }
 
 

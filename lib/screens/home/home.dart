@@ -3,6 +3,7 @@ import 'package:eghame/screens/home/chart.dart';
 import 'package:eghame/screens/home/profilePage.dart';
 import 'package:eghame/screens/home/scenarioPage.dart';
 import 'package:eghame/screens/home/settingPage.dart';
+import 'package:eghame/utils/routing/navigation.dart';
 import 'package:eghame/utils/widgets/extensions.dart';
 import 'package:eghame/utils/widgets/text_styles.dart';
 import 'package:flutter/cupertino.dart';
@@ -19,31 +20,40 @@ import '../../utils/widgets/hint.dart';
 import '../../utils/widgets/pwa_install_dialog.dart';
 import '../../utils/widgets/snack_bar.dart';
 import 'base.dart';
+import 'campaign_manager.dart';
 import 'history.dart';
 import 'home_viewmodel.dart';
 import 'package:web/web.dart' as web;
-
 
 class Home extends StatelessWidget {
   Home({super.key});
 
   // List<Relay> stats = [];
   HomeViewModel viewModel = Get.put(HomeViewModel());
+  bool quit = false;
 
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (r, c) {
-        CustomDialog(
-                title: 'خروج',
-                subTitle: 'آیا از برنامه خارج می شوید',
-                proceedCallBack: () {
-                  exit(0);
-                },
-                cancelCallBack: () => Get.back(),
-                cText: 'انصراف')
-            .onWillPop();
+        // if(!quit){
+        //   quit = true;
+        //   showDialog(context: context, builder: (context){
+        //     return Container(
+        //       alignment: Alignment(0.0,0.1),
+        //       color: Colors.black38,
+        //       child: Text("برای خروج دکمه بازگشت را بزنید",style: descStyle,),
+        //     );
+        //   });
+        // }else{
+        //   exit(0);
+        // }
+        //
+        // Future.delayed(const Duration(seconds: 2),(){
+        //   quit = false;
+        //   Navigator.pop(context);
+        // });
       },
       child: GestureDetector(
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
@@ -52,20 +62,21 @@ class Home extends StatelessWidget {
           extendBodyBehindAppBar: false,
           resizeToAvoidBottomInset: false,
           bottomSheet: showInstallBottomSheet(),
-
           drawer: drawer(),
           body:
+
               /// Home
               Container(
             color: white,
             height: MediaQuery.of(context).size.height,
             width: MediaQuery.of(context).size.width,
-            child: Obx(()=> IndexedStack(
-
+            child: Obx(
+              () => IndexedStack(
                 index: viewModel.selectedPage.value,
                 // shrinkWrap: true,
                 // physics: const NeverScrollableScrollPhysics(),
                 children: [
+
                   ProfilePage(viewModel: viewModel),
 
                   /// setting
@@ -74,11 +85,16 @@ class Home extends StatelessWidget {
                     viewModel: viewModel,
                   ),
 
+
                   /// home
 
                   Chart(
                     viewModel: viewModel,
-                  )
+                  ),
+
+                  if(viewModel.user.value.role == "CAMPAIGN_MANAGER")
+                  CampaignManager(),
+
                 ],
               ),
             ),
@@ -87,6 +103,8 @@ class Home extends StatelessWidget {
       ),
     );
   }
+
+
 
   Container drawer() {
     return Container(
@@ -108,9 +126,8 @@ class Home extends StatelessWidget {
                     Row(
                       children: [
                         Obx(
-                              () => Text(
-                            "دستگاه هوشمند"
-                            ,
+                          () => Text(
+                            "دستگاه هوشمند",
                             style: TextStyle(color: button_1, fontSize: 18, fontFamily: MyFont.bold),
                             textAlign: TextAlign.right,
                           ),
@@ -126,13 +143,10 @@ class Home extends StatelessWidget {
                           GetBuilder<HomeViewModel>(
                               init: HomeViewModel(),
                               builder: (v) {
-                                return Text("-",
-                                    style: TextStyle(color: text, fontSize: 10), textDirection: TextDirection.rtl);
+                                return Text("-", style: TextStyle(color: text, fontSize: 10), textDirection: TextDirection.rtl);
                               }),
                           InkWell(
-                            onTap: () async {
-
-                            },
+                            onTap: () async {},
                             child: Row(
                               children: [
                                 Text("بروزرسانی", style: TextStyle(color: text, fontSize: 10), textDirection: TextDirection.rtl),
@@ -152,9 +166,7 @@ class Home extends StatelessWidget {
 
                 /// profile
                 InkWell(
-                  onTap: () {
-
-                  },
+                  onTap: () {},
                   child: Container(
                       margin: EdgeInsets.only(left: 8),
                       decoration: BoxDecoration(shape: BoxShape.circle, color: black),
@@ -178,17 +190,16 @@ class Home extends StatelessWidget {
   }
 
   Widget menu_item(String title) => InkWell(
-    onTap: () {
-    },
-    child: Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Text(
-        title,
-        style: TextStyle(fontSize: 20, color: dark_black),
-        textDirection: TextDirection.rtl,
-      ),
-    ),
-  );
+        onTap: () {},
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Text(
+            title,
+            style: TextStyle(fontSize: 20, color: dark_black),
+            textDirection: TextDirection.rtl,
+          ),
+        ),
+      );
 
   Padding buildRowDetail({required String title, required String desc}) {
     return Padding(
@@ -208,103 +219,103 @@ class Home extends StatelessWidget {
     final bool isiOS = ua.contains("iphone") || ua.contains("ipad");
 
     return Obx(
-          () => viewModel.firstEnter.value
+      () => viewModel.firstEnter.value
           ? BottomSheet(
-        elevation: 8,
-        showDragHandle: false,
-        enableDrag: false,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(6.0)),
-        ),
-        onClosing: () {},
-        builder: (BuildContext context) {
-          return Container(
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-              height: 54,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    IconButton(
-                        color: Colors.black,
-                        style: ButtonStyle(
-                          backgroundColor: WidgetStatePropertyAll(Colors.black),
-                          shape: WidgetStatePropertyAll<OutlinedBorder>(RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.circular(8))),
-                        ),
-                        onPressed: () async{
-                          viewModel.firstEnter.value = false;
-                          PwaInstallSheet.show(context);
-                        },
-                        icon: Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(right: 6.0),
-                              child: Text(
-                                "نصب کنید",
-                                style: TextStyle(color: Colors.white),
+              elevation: 8,
+              showDragHandle: false,
+              enableDrag: false,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(6.0)),
+              ),
+              onClosing: () {},
+              builder: (BuildContext context) {
+                return Container(
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
+                    height: 54,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          IconButton(
+                              color: Colors.black,
+                              style: ButtonStyle(
+                                backgroundColor: WidgetStatePropertyAll(Colors.black),
+                                shape: WidgetStatePropertyAll<OutlinedBorder>(RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.circular(8))),
                               ),
-                            ),
-                            Icon(
-                              isiOS? Icons.apple : Icons.android,
-                              color: Colors.white,
-                              size: 16,
-                            ),
-                          ],
-                        )),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              "وب اپلیکیشن",
-                              style: TextStyle(color: Colors.black, fontSize: 14, fontFamily: MyFont.bold),
-                            ),
-                            Text(
-                              "گروه مردمی اقامه غدیر",
-                              style: TextStyle(color: Colors.black87, fontSize: 13),
-                            ),
-                          ],
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Container(
-                            clipBehavior: Clip.antiAlias,
-                            decoration: BoxDecoration(
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.white12,
-                                  spreadRadius: 2,
-                                  blurRadius: 5,
-                                )
-                              ],
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Image.asset(
-                              "asset/img/logo.png",
-                              height: 42,
-                              width: 42,
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                            onPressed: () async{
-                              viewModel.firstEnter.value = false;
-                            },
-                            icon: Icon(
-                              Icons.cancel,
-                              color: Colors.black38,
-                            ))
-                      ],
-                    )
-                  ],
-                ),
-              ));
-        },
-      )
+                              onPressed: () async {
+                                viewModel.firstEnter.value = false;
+                                PwaInstallSheet.show(context);
+                              },
+                              icon: Row(
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.only(right: 6.0),
+                                    child: Text(
+                                      "نصب کنید",
+                                      style: TextStyle(color: Colors.white),
+                                    ),
+                                  ),
+                                  Icon(
+                                    isiOS ? Icons.apple : Icons.android,
+                                    color: Colors.white,
+                                    size: 16,
+                                  ),
+                                ],
+                              )),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    "وب اپلیکیشن",
+                                    style: TextStyle(color: Colors.black, fontSize: 14, fontFamily: MyFont.bold),
+                                  ),
+                                  Text(
+                                    "گروه مردمی اقامه غدیر",
+                                    style: TextStyle(color: Colors.black87, fontSize: 13),
+                                  ),
+                                ],
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4),
+                                child: Container(
+                                  clipBehavior: Clip.antiAlias,
+                                  decoration: BoxDecoration(
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.white12,
+                                        spreadRadius: 2,
+                                        blurRadius: 5,
+                                      )
+                                    ],
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Image.asset(
+                                    "asset/img/logo.png",
+                                    height: 42,
+                                    width: 42,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                  onPressed: () async {
+                                    viewModel.firstEnter.value = false;
+                                  },
+                                  icon: Icon(
+                                    Icons.cancel,
+                                    color: Colors.black38,
+                                  ))
+                            ],
+                          )
+                        ],
+                      ),
+                    ));
+              },
+            )
           : SizedBox(),
     );
   }
@@ -380,6 +391,38 @@ class navBar extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            /// Manager
+
+            if(viewModel.user.value.role == "CAMPAIGN_MANAGER")
+              InkWell(
+                onTap: () {
+                  viewModel.selectedPage.value =3;
+                },
+                child: SizedBox(
+                  width: 60,
+                  height: 40,
+                  child: AnimatedScale(
+                    scale: viewModel.selectedPage.value == 3 ? 1.1 : 1.0,
+                    duration: Duration(milliseconds: 300),
+                    curve: Curves.easeOut,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Icon(
+                          Icons.manage_accounts,
+                          color: viewModel.selectedPage.value == 3 ? button_1 : grey,
+                          size: 26,
+                        ),
+                        const Text(
+                          "مدیریت",
+                          style: TextStyle(color: grey, fontSize: 10),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                  ),
+                )),
+
             /// History
             InkWell(
                 onTap: () {
@@ -481,9 +524,4 @@ class navBar extends StatelessWidget {
       ),
     );
   }
-
-
-
 }
-
-

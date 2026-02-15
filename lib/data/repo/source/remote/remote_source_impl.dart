@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:eghame/data/models/campaign/campaign.dart';
 import 'package:eghame/data/models/campaign/campaigns.dart';
 import 'package:eghame/data/models/payment/payment.dart';
 import 'package:eghame/data/repo/source/remote/remote_source.dart';
@@ -49,13 +50,33 @@ class RemoteSourceImpl implements RemoteSource {
   }
 
   @override
-  Future<ApiResult<User>> verifySingUp({required String id, required String
+  Future<ApiResult<User>> verifySingUp({required String phone, required String
   code}) {
-    return service.verifySingUp(id: id, code: code);
+    return service.verifySingUp(phone: phone, code: code);
   }
 
   @override
   Future<ApiResult<User>> forgetPassword({required String phone}) {
    return service.forgetPassword(phone: phone);
+  }
+
+  @override
+  Future<ApiResult<User>> updateProfile({required String id, required User user}) {
+   return service.updateProfile(id: id, user: user);
+  }
+
+  @override
+  Future<ApiResult<Campaign>> createCampaign({required String id, required Campaign campaign}) {
+    return service.createCampaign(id: id, campaign: campaign);
+  }
+
+  @override
+  Future<ApiResult<Campaigns>> getMyCampaigns() {
+    return service.getMyCampaigns();
+  }
+
+  @override
+  Future<ApiResult<Campaigns>> deleteCampaign({required String id}) {
+    return service.deleteCampaign(id: id);
   }
 }

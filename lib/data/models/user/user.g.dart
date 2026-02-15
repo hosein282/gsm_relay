@@ -21,6 +21,10 @@ User _$UserFromJson(Map<String, dynamic> json) => User(
       role: json['role'] as String?,
       createdAt: json['createdAt'] as String?,
       updatedAt: json['updatedAt'] as String?,
+      state: json['state'] as int?,
+      province: json['province'] as String?,
+      groupName: json['groupName'] as String?,
+      nationalCode: json['nationalCode'] as String?,
       totalDonated: (json['totalDonated'] as num?)?.toDouble(),
       donationCount: (json['donationCount'] as num?)?.toInt(),
     );
@@ -50,5 +54,9 @@ Map<String, dynamic> _$UserToJson(User instance) {
   writeNotNull('isActive', instance.isActive);
   writeNotNull('totalDonated', instance.totalDonated);
   writeNotNull('donationCount', instance.donationCount);
+  writeNotNull('state', instance.state);
+  writeNotNull('province', instance.province);
+  writeNotNull('groupName', instance.groupName);
+  writeNotNull('nationalCode', instance.nationalCode);
   return val;
 }

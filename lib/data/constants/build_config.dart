@@ -2,9 +2,9 @@ import 'dart:ui';
 
 class BuildConfig {
   ///////////// APP SETTING ////////////
-  static const int APP_VERSION = 6;
-  static const String VERSION_NAME = "0.0.6";
-  static const SHOW_LOG = true;
+  static const int APP_VERSION = 11;
+  static const String VERSION_NAME = "0.0.11";
+  static const SHOW_LOG = false;
   static const STAGING = false;
   static const DEBUG = true;
   static const STORE = Store.direct;

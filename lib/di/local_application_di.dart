@@ -1,6 +1,4 @@
 import 'package:get/get.dart';
-
-import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/constants/constants.dart';
 import '../data/models/token/token.dart';
 import '../data/repo/api/api_service.dart';

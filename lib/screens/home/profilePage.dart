@@ -58,15 +58,15 @@ class ProfilePage extends StatelessWidget {
               children: [
                 Container(
                   alignment: Alignment.center,
-                  height: 400,
+                  height: MediaQuery.of(context).size.height*.8,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     color: white,
 
                   ),
                   clipBehavior: Clip.antiAlias,
-                  margin: EdgeInsets.symmetric(horizontal: 8),
-                  padding: EdgeInsets.symmetric(horizontal: 8),
+                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                  padding:const  EdgeInsets.symmetric(horizontal: 8),
                   child:
                   viewModel.user.value.id == null?
                   ElevatedButton(
@@ -76,13 +76,13 @@ class ProfilePage extends StatelessWidget {
                       },
                       child: Text(
                         "ورود به حساب کاربری",
-                        style: titleStyle.copyWith(color: gr3),
+                        style: titleStyle.copyWith(color: gr1),
                       )):
                   ListView(
                     shrinkWrap: true,
                     children: [
 
-                      const SizedBox(height: 48,),
+                      const SizedBox(height: 28,),
                       Container(
                         clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
@@ -96,7 +96,12 @@ class ProfilePage extends StatelessWidget {
                               child: Icon(Icons.person_rounded,size: 80,color: black,)),
                         ),
                       ),
-                      buildRowDetail(desc: viewModel.user.value.phone ?? "", title: "شماره همراه"),
+                      buildRowDetail(desc: viewModel.user.value.phone ?? "-", title: "شماره همراه"),
+                      buildRowDetail(desc: viewModel.user.value.fullName ?? "-", title: "نام و نام خانوادگی"),
+                      buildRowDetail(desc: viewModel.user.value.nationalCode ?? "-", title: "کد ملی"),
+                      buildRowDetail(desc: viewModel.user.value.groupName ?? "-", title: "نام گروه"),
+                      buildRowDetail(desc: (state.firstWhere((e )=> (e)["id"] == (viewModel.user.value.state ??6))["name"] as String ?? "-"), title: "استان"),
+                      buildRowDetail(desc: viewModel.user.value.province ?? "-", title: "شهر"),
                       buildRowDetail(
                           desc: (viewModel.user.value.role ?? "") == "USER"
                               ? "کاربر عادی"
@@ -106,10 +111,27 @@ class ProfilePage extends StatelessWidget {
                           title: "نوع عضویت"),
                       buildRowDetail(desc: viewModel.user.value.createdAt?.localDateTime() ?? "", title: "تاریخ عضویت"),
                       SizedBox(
-                        height: 64,
+                        height: 8,
                       ),
                       Padding(
                         padding: const EdgeInsets.all(12.0),
+                        child: ElevatedButton(
+                            style: ButtonStyle(backgroundColor: WidgetStatePropertyAll<Color>(white_blue2)),
+
+                            onPressed: () {
+                              AppNavigation().goToProfileScreen();
+                            },
+                            child: Text(
+                              "ویرایش حساب کاربری",
+                              style: titleStyle.copyWith(color: button_5),
+                            )),
+                      ),
+                      SizedBox(
+                        height: 8,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(12.0),
+
                         child: ElevatedButton(
 
                             style: ButtonStyle(backgroundColor: WidgetStatePropertyAll<Color>(white_blue2)),

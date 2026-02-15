@@ -29,6 +29,8 @@ Campaign _$CampaignFromJson(Map<String, dynamic> json) => Campaign(
           : DateTime.parse(json['endDate'] as String),
       isUrgent: json['isUrgent'] as bool? ?? false,
       metaTitle: json['metaTitle'] as String?,
+  state: json['state'] as int?,
+  province: json['province'] as String?,
       metaDescription: json['metaDescription'] as String?,
       tags: json['tags'] as String?,
       viewCount: (json['viewCount'] as num?)?.toInt() ?? 0,
@@ -78,6 +80,8 @@ Map<String, dynamic> _$CampaignToJson(Campaign instance) {
   writeNotNull('donationCount', instance.donationCount);
   writeNotNull('donorCount', instance.donorCount);
   writeNotNull('userId', instance.userId);
+  writeNotNull('province', instance.province);
+  writeNotNull('state', instance.state);
   writeNotNull('createdAt', instance.createdAt?.toIso8601String());
   writeNotNull('updatedAt', instance.updatedAt?.toIso8601String());
   writeNotNull('publishedAt', instance.publishedAt?.toIso8601String());
@@ -85,11 +89,12 @@ Map<String, dynamic> _$CampaignToJson(Campaign instance) {
 }
 
 const _$CampaignStatusEnumMap = {
-  CampaignStatus.ACTIVE: 'ACTIVE',
-  CampaignStatus.INACTIVE: 'INACTIVE',
-  CampaignStatus.COMPLETED: 'COMPLETED',
-  CampaignStatus.SUSPENDED: 'SUSPENDED',
   CampaignStatus.DRAFT: 'DRAFT',
+  CampaignStatus.ACTIVE: 'ACTIVE',
+  CampaignStatus.PAUSED: 'PAUSED',
+  CampaignStatus.COMPLETED: 'COMPLETED',
+  CampaignStatus.CANCELLED: 'CANCELLED',
+  CampaignStatus.ARCHIVED: 'ARCHIVED',
 };
 
 const _$CampaignCategoryEnumMap = {

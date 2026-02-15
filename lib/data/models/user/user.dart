@@ -23,6 +23,10 @@ class User {
     this.updatedAt,
     this.totalDonated,
     this.donationCount,
+    this.state,
+    this.province,
+    this.groupName,
+    this.nationalCode,
 
   });
 
@@ -33,6 +37,11 @@ class User {
   String? password;
   String? fullName;
   int? code;
+  int? state;
+  String? province;
+  String? groupName;
+  String? nationalCode;
+
   String? status;
   String? role;
   String? createdAt;

@@ -12,7 +12,6 @@ import 'package:get/get.dart' hide Response;
 import 'package:get/get_navigation/src/root/get_material_app.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:pwa_install/pwa_install.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import 'data/constants/constants.dart';
@@ -109,7 +108,6 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         systemStatusBarContrastEnforced: true,
@@ -135,9 +133,11 @@ class MyApp extends StatelessWidget {
         ),
 
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(fontFamily: MyFont.regular,primaryColor: white,scaffoldBackgroundColor: white),
-        home:
-        Splash() ,
+        theme: ThemeData(fontFamily: MyFont.regular,primaryColor: white,scaffoldBackgroundColor: white,
+        textTheme: ThemeData().textTheme.apply(fontFamily:  MyFont.regular),
+          primaryTextTheme: ThemeData().primaryTextTheme.apply(fontFamily: MyFont.regular)
+        ),
+
       ),
     );
   }

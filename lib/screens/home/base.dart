@@ -22,38 +22,36 @@ class BasePage extends StatelessWidget {
   HomeViewModel viewModel;
   double borderRadius = 32;
   List<BoxShadow>? shadows = const [BoxShadow(color: gradienr_1, blurRadius: 3, spreadRadius: 0.5)];
-  String updateNumToWord(String value) {
-    return value.numToWord();
-  }
+
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: MediaQuery.of(context).size.height ,
+      height: MediaQuery.of(context).size.height,
       child: Stack(
         fit: StackFit.loose,
         children: [
           Container(
             height: 110,
             decoration: BoxDecoration(color: gr1),
-            child: Stack(alignment: Alignment(0.0, -0.3),
+            child: Stack(
+              alignment: Alignment(0.0, -0.3),
               children: [
                 Opacity(
-                  opacity : 0.15,
-                  child: Image.asset("asset/img/bg3.webp",width: 800,fit: BoxFit.cover,
+                  opacity: 0.15,
+                  child: Image.asset(
+                    "asset/img/bg3.webp",
+                    width: 800,
+                    fit: BoxFit.cover,
                     alignment: Alignment(0, .14),
-
                   ),
                 ),
-
                 Text(
                   "پویش ها",
                   style: titleStyle.copyWith(fontSize: 24, color: Colors.white),
                 ),
-
               ],
             ),
-
           ),
           Obx(
             () => Positioned(
@@ -61,109 +59,115 @@ class BasePage extends StatelessWidget {
               left: 0,
               right: 0,
               child: Stack(
-                  clipBehavior: Clip.none,
+                clipBehavior: Clip.none,
                 children: [
                   Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       color: white,
-
                     ),
                     clipBehavior: Clip.antiAlias,
                     margin: const EdgeInsets.symmetric(horizontal: 8),
                     height: MediaQuery.of(context).size.height - 110,
-                    child:
-                    viewModel.isLoading.value?
-                    const   Center(child:  CircularProgressIndicator()):
-                    ListView.builder(
-                        padding: const EdgeInsets.only(bottom: 64),
-
-                        primary: true,
-                        itemCount: viewModel.campaigns.length,
-                        itemBuilder: (context, index) {
-                          Campaign item = viewModel.campaigns[index];
-                          return InkWell(
-                            onTap: () {
-                              showModalBottomSheet(
-                                  context: context,
-                                  elevation: 20,
-                                  backgroundColor: white,
-                                  useSafeArea: true,
-                                  isScrollControlled: true,
-                                  builder: (context) {
-                                    return buildPayModal(context, item);
-                                  });
-                            },
-                            child: Container(
-                              margin: EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-                              height: 200,
-                              clipBehavior: Clip.antiAlias,
-                              decoration: BoxDecoration(
-                                  boxShadow: const [
+                    child: viewModel.isLoading.value
+                        ? const Center(child: CircularProgressIndicator())
+                        : ListView.builder(
+                            padding: const EdgeInsets.only(bottom: 64),
+                            primary: true,
+                            itemCount: viewModel.campaigns.length,
+                            itemBuilder: (context, index) {
+                              Campaign item = viewModel.campaigns[index];
+                              return InkWell(
+                                onTap: () {
+                                  AppNavigation().goToPayPage(args: item);
+                                  // showModalBottomSheet(
+                                  //     context: context,
+                                  //     elevation: 20,
+                                  //     backgroundColor: white,
+                                  //     useSafeArea: true,
+                                  //     isScrollControlled: true,
+                                  //     builder: (context) {
+                                  //       return buildPayModal(context, item);
+                                  //     });
+                                },
+                                child: Container(
+                                  margin: EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                  height: 200,
+                                  clipBehavior: Clip.antiAlias,
+                                  decoration: BoxDecoration(boxShadow: const [
                                     BoxShadow(
                                       color: grey,
                                       spreadRadius: 0.1,
                                       blurRadius: 1,
                                     )
-                                  ],
-                                 borderRadius: BorderRadius.circular(12), color: myWhite),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(
-                                    flex: 3,
-                                    child: CachedNetworkImage(
-                                      height: 200,
-                                      width: 200,
-                                      fit: BoxFit.cover,
-                                      imageUrl: item.coverImage!,
-                                    ),
-                                  ),
-                                  Expanded(
-                                    flex: 4,
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                                      child: Column(
-                                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                        crossAxisAlignment: CrossAxisAlignment.end,
-                                        children: [
-                                          Text(
-                                            item.title ?? "",
-                                            style: titleStyle,
-                                          ),
-                                          Text(
-                                            item.description ?? "",
-                                            style: descStyle,
-                                            textDirection: TextDirection.rtl,
-                                          ),
-                                          Text(
-                                            "مبلغ هدف : ${item.targetAmount?.priceFormatter()} تومان" ?? "",
-                                            style: descStyle,
-                                            textDirection: TextDirection.rtl,
-                                          ),
-                                          Text(
-                                            "پایان پویش : ${item.endDate?.localDateTime()}",
-                                            style: descStyle,
-                                            textDirection: TextDirection.rtl,
-                                          ),
-                                        ],
+                                  ], borderRadius: BorderRadius.circular(12), color: myWhite),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        flex: 3,
+                                        child: CachedNetworkImage(
+                                          height: 200,
+                                          width: 200,
+                                          fit: BoxFit.cover,
+                                          imageUrl: item.coverImage!,
+                                        ),
                                       ),
-                                    ),
-                                  )
-                                ],
-                              ),
-                            ),
-                          );
-                        }),
+                                      Expanded(
+                                        flex: 4,
+                                        child: Padding(
+                                          padding: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                                          child: Column(
+                                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                            crossAxisAlignment: CrossAxisAlignment.end,
+                                            children: [
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 4),
+                                                decoration: BoxDecoration(color: gr2, borderRadius: BorderRadius.circular(4)),
+                                                child: Text(
+                                                  campaignCategory[item.category ?? ""] ?? "",
+                                                  style: titleStyle.copyWith(color: white),textAlign: TextAlign.right,
+                                                ),
+                                              ),
+                                              Text(
+                                                item.title ?? "",
+                                                style: titleStyle,textAlign: TextAlign.right
+                                              ),
+                                              Text(
+                                                item.description ?? "",
+                                                style: descStyle,
+                                                textDirection: TextDirection.rtl,
+                                              ),
+                                              Text(
+                                                "مبلغ هدف : ${item.targetAmount?.priceFormatter()} تومان" ?? "",
+                                                style: descStyle,
+                                                textDirection: TextDirection.rtl,
+                                              ),
+                                              Text(
+                                                "پایان پویش : ${item.endDate?.localDateTime()}",
+                                                style: descStyle,
+                                                textDirection: TextDirection.rtl,
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }),
                   ),
                   Positioned(
                     top: -4,
                     right: 36,
-                    child: Container(height: 8,width: 68,
+                    child: Container(
+                      height: 8,
+                      width: 68,
                       alignment: Alignment.topCenter,
-                      decoration: BoxDecoration(color: green_gr1,borderRadius: BorderRadius.circular(8)),),
+                      decoration: BoxDecoration(color: green_gr1, borderRadius: BorderRadius.circular(8)),
+                    ),
                   )
-
                 ],
               ),
             ),
@@ -175,11 +179,11 @@ class BasePage extends StatelessWidget {
 
   Widget buildPayModal(BuildContext context, Campaign item) {
     RxString numInWords = "".obs;
-GlobalKey<FormState> _key = GlobalKey<FormState>();
-    viewModel.amountController.addListener(() => numInWords.value = updateNumToWord(viewModel.amountController.text));
+    GlobalKey<FormState> _key = GlobalKey<FormState>();
+    // viewModel.amountController.addListener(() => numInWords.value = updateNumToWord(viewModel.amountController.text));
     return MyBottomSheet(
       title: "پویش",
-subTitle: item.title ?? "",
+      subTitle: item.title ?? "",
       body: Column(
         children: [
           const SizedBox(
@@ -216,19 +220,20 @@ subTitle: item.title ?? "",
                   key: _key,
                   child: TextFormField(
                     textAlign: TextAlign.center,
-                    controller: viewModel.amountController,
+                    // controller: viewModel.amountController,
                     textAlignVertical: TextAlignVertical.top,
                     keyboardType: TextInputType.number,
-
-                    errorBuilder: (context,text){
-                      return Text(text,style: titleStyle.copyWith(color: Colors.red,fontSize: 10),);
+                    errorBuilder: (context, text) {
+                      return Text(
+                        text,
+                        style: titleStyle.copyWith(color: Colors.red, fontSize: 10),
+                      );
                     },
                     validator: (v) {
-
-                      viewModel.amountController.text = (v ?? "").replaceAll(",", "");
-                      if(viewModel.amountController.text.isEmpty ||viewModel.amountController.text == "0"){
-                        return "مبلغ را وارد نمایید";
-                      }
+                      // viewModel.amountController.text = (v ?? "").replaceAll(",", "");
+                      // if (viewModel.amountController.text.isEmpty || viewModel.amountController.text == "0") {
+                      //   return "مبلغ را وارد نمایید";
+                      // }
                       return null;
                     },
                     inputFormatters: [DecimalFormatter()],
@@ -267,9 +272,7 @@ subTitle: item.title ?? "",
                         ),
                         alignLabelWithHint: false),
                     style: const TextStyle(fontSize: 24, color: sharp),
-                    onChanged: (value) {
-                      
-                    },
+                    onChanged: (value) {},
                   ),
                 ),
               ),
@@ -279,37 +282,37 @@ subTitle: item.title ?? "",
             height: 8,
           ),
           Obx(() => Align(
-            alignment: Alignment.centerRight,
-            child: Padding(
-              padding: const EdgeInsets.only(right: 8.0),
-              child: Text(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 8.0),
+                  child: Text(
                     numInWords.value.isEmpty ? "مبلغ به حروف" : numInWords.value,
                     textAlign: TextAlign.right,
                     style: TextStyle(color: Colors.black, fontSize: 10),
                   ),
-            ),
-          )),
+                ),
+              )),
           SizedBox(
             height: 16,
           ),
         ],
       ),
       onCloseTap: () {
-        viewModel.amountController.removeListener(() {});
-        viewModel.amountController.clear();
+        // viewModel.amountController.removeListener(() {});
+        // viewModel.amountController.clear();
         Navigator.pop(context);
       },
       onSubmit: () {
         if (viewModel.isLoading.value) {
           return;
         }
-    if(viewModel.user.value.id ==null){
-      CustomSnackBar(status: SnackStatus.success,text: "ابتدا وارد حساب کاربری شوید");
-      AppNavigation().goToLoginScreen();
-      return;
-    }
+        if (viewModel.user.value.id == null) {
+          CustomSnackBar(status: SnackStatus.success, text: "ابتدا وارد حساب کاربری شوید");
+          AppNavigation().goToLoginScreen();
+          return;
+        }
         _key.currentState?.validate();
-        viewModel.requestPayment();
+        // viewModel.requestPayment();
       },
     );
   }

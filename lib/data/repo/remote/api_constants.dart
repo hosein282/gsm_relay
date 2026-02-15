@@ -1,5 +1,4 @@
 import 'package:encrypt/encrypt.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 
 // const dev = false;
@@ -18,7 +17,8 @@ enum MqttEvent { io, report, label, timer, scn,scnState, pwm, rfReg, rfDel, admi
 
 const SIGN_UP = "api/auth/register";
 const VERIFY = "api/auth/verify";
-const VERIFY_REG = "api/auth/set-pass";
+const SET_PASS = "api/auth/set-pass";
+const PATCH_PROFILE = "api/auth/update";
 const FORGET = "api/auth/forgot-password";
 const VERIFY_FORGET = "api/auth/verify-forget";
 const RESET = "api/auth/reset-password";
@@ -26,6 +26,8 @@ const SIGN_IN = "api/auth/login";
 const ADD_DEVICE = "api/device";
 const CREATE_PAYMENT = "api/payment/create";
 const CAMPAIGNS = "api/campaigns/";
+const DEL_CAMPAIGNS = "api/campaigns/delete/";
+const MY_CAMPAIGNS = "api/campaigns/my/campaigns";
 const DEVICE_CONFIG = "api/device/config";
 const UPDATE_DEVICE = "api/device";
 const DEVICE_LOG = "api/device/logDate";

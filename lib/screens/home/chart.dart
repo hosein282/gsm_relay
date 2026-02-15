@@ -75,88 +75,140 @@ class Chart extends StatelessWidget {
                     child: viewModel.isLoading.value
                         ? const CircularProgressIndicator()
                         : SizedBox(
-                            height: MediaQuery.of(context).size.height - 110,
+                            height: MediaQuery.of(context).size.height - 100,
                             child: Column(
+                              // shrinkWrap: true,
+                              // primary: false,
+                              // physics: NeverScrollableScrollPhysics(),
                               mainAxisAlignment: MainAxisAlignment.start,
                               children: [
-                                SizedBox(height: 8,),
-                                ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: Image.asset("asset/img/bg1.jpg")),
+                                const SizedBox(
+                                  height: 8,
+                                ),
+
+                                /// banner
+                                ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.asset("asset/img/bg1.jpg")),
 
                                 buildInfo(text: " رتبه بندی پویش های فعال بر اساس مبلغ جمع آوری شده"),
-                                Directionality(
-                                  textDirection: TextDirection.rtl,
-                                  child: ListTile(
-                                    leading: Text("رتبه",style: titleStyle.copyWith(fontSize: 14,color: Colors.black),),
-                                    title: SizedBox(
-                                      width: 40,
 
+                                /// table titles
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  textDirection: TextDirection.rtl,
+                                  children: [
+                                    Expanded(
+                                      flex: 1,
                                       child: Text(
-                                         "نام پویش",
-                                        style: titleStyle.copyWith(fontSize: 14,color: Colors.black),
+                                        "رتبه",
+                                        style: titleStyle.copyWith(fontSize: 14, color: Colors.black),
+                                        textAlign: TextAlign.right,
                                       ),
                                     ),
-
-                                    trailing: Text(
-                                      "مجموع مبلغ",
-                                      style: titleStyle.copyWith(fontSize: 14,color: Colors.black),
+                                    Expanded(
+                                      flex: 3,
+                                      child: Text(
+                                        "نام پویش",
+                                        style: titleStyle.copyWith(fontSize: 14, color: Colors.black),
+                                        textAlign: TextAlign.right,
+                                      ),
                                     ),
-                                  ),
+                                    Expanded(
+                                      flex: 1,
+                                      child: Text(
+                                        "مشارکت",
+                                        style: titleStyle.copyWith(fontSize: 14, color: Colors.black),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 1,
+                                      child: Text(
+                                        "مبلغ",
+                                        style: titleStyle.copyWith(fontSize: 14, color: Colors.black),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                Divider(
+                                const Divider(
                                   height: 1,
                                   color: Colors.black,
                                   thickness: 2,
                                 ),
-                                ListView.separated(
-                                  separatorBuilder: (context,i){
-                                    return const Divider(
-                                      height: 1,
-                                      color: grey,
-                                      thickness: 1,
-                                    );
-                                  },
-                                  itemCount: viewModel.leaderBoards.length,
-                                  padding: const EdgeInsets.only(bottom: 64),
-                                  shrinkWrap: true,
-                                  itemBuilder: (context, index) {
-                                    final item = viewModel.leaderBoards[index];
-                                    return Directionality(
-                                      textDirection: TextDirection.rtl,
-                                      child: ListTile(
-                                        leading: SizedBox(
-                                          width: 40,
+                                Flexible(
+                                  child: ListView.separated(
+                                    itemCount: viewModel.leaderBoards.length,
+                                    padding: const EdgeInsets.only(bottom: 64),
+                                    shrinkWrap: true,
+                                    separatorBuilder: (context, i) {
+                                      return const Divider(
+                                        height: 1,
+                                        color: grey,
+                                        thickness: 1,
+                                      );
+                                    },
+                                    itemBuilder: (context, index) {
+                                      final item = viewModel.leaderBoards[index];
+                                      return
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(vertical: 4.0),
                                           child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            mainAxisAlignment: MainAxisAlignment.start,
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            textDirection: TextDirection.rtl,
                                             children: [
+                                              Flexible(
+                                                flex: 1,
+                                                child: Text(
+                                                  "${index + 1}",
+                                                  style: titleStyle.copyWith(fontSize: 14, color: Colors.black),
+                                                  textAlign: TextAlign.center,
+                                                ),
+                                              ),
+                                              Expanded(
+                                                flex: 3,
+                                                child: Column(
+                                                  crossAxisAlignment : CrossAxisAlignment.end,
+                                                  children: [
+                                                    Text(
+                                                      item.title ?? "",
+                                                      style: titleStyle.copyWith(fontSize: 14, color: Colors.black),
+                                                      textAlign: TextAlign.right,
+                                                    ),
+                                                    Text(
+                                                      campaignCategory[item.category] ?? "",
+                                                      style: descStyle.copyWith(fontSize: 10, color: grey),
+                                                      textAlign: TextAlign.right,
 
-                                              // if(index == 0) Image.asset("asset/img/gold.png",width: 20,)
-                                              // else if(index == 1) Image.asset("asset/img/silver.png",width: 20)
-                                              // else if(index ==2) Image.asset("asset/img/bronze.png",width: 20)
-                                               Text("${index + 1}",style: titleStyle.copyWith(fontSize: 16,color: Colors.black),),
-
-
-                                              // Icon(Icons.military_tech_rounded,color: org2,)
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              Expanded(
+                                                flex: 1,
+                                                child: Text(
+                                                  "${item.donationCount ?? "0"}",
+                                                  style: titleStyle.copyWith(fontSize: 14, color: Colors.black),
+                                                  textAlign: TextAlign.left,
+                                                ),
+                                              ),
+                                              Expanded(
+                                                flex: 1,
+                                                child: FittedBox(
+                                                  fit: BoxFit.fitWidth,
+                                                  child: Text(
+                                                    item.currentAmount?.priceFormatter() ?? "0",
+                                                    style: titleStyle.copyWith(fontSize: 14, color: Colors.black),
+                                                    textAlign: TextAlign.right,
+                                                  ),
+                                                ),
+                                              ),
                                             ],
                                           ),
-                                        ),
-                                        title: Text(
-                                          item.title ?? "",
-                                          style: titleStyle,
-                                        ),
-                                        subtitle: Text(
-                                          campaignCategory[item.category]??"",
-                                          style: descStyle.copyWith(fontSize: 10),
-                                        ),
-                                        trailing: Text(
-                                          item.currentAmount?.priceFormatter() ?? "0",
-                                          style: descStyle,
-                                        ),
-                                      ),
-                                    );
-                                  },
+                                        );
+
+
+                                    },
+                                  ),
                                 ),
                               ],
                             ),

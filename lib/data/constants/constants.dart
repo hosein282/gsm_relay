@@ -161,11 +161,12 @@ const List<Map<String,dynamic>> type = [
 ];
 
 enum CampaignStatus {
+  DRAFT,
   ACTIVE,
-  INACTIVE,
+  PAUSED,
   COMPLETED,
-  SUSPENDED,
-  DRAFT
+  CANCELLED,
+  ARCHIVED,
 }
 
 enum CampaignCategory {
@@ -181,6 +182,24 @@ var campaignCategory = {
   CampaignCategory.LOAN : "قرض الحسنه",
   CampaignCategory.CHARITY : "صدقه",
   CampaignCategory.SACRIFACE : "قربانی",
+  CampaignCategory.OTHER : "سایر",
+
+} ;
+var campaignStatusLabel= {
+ CampaignStatus.DRAFT: "در حال بررسی",
+ CampaignStatus.ACTIVE: "فعال",
+ CampaignStatus.PAUSED:  "غیرفعال",
+ CampaignStatus.COMPLETED:"تکمیل شده",
+ CampaignStatus.CANCELLED: "کنسل شده",
+ CampaignStatus.ARCHIVED: "بایگانی شده",
+
+} ;
+
+var campaignCategoryCovers = {
+  CampaignCategory.GHADIR :"https://viio.info/eghame/assets/imghadir.jpg",
+  CampaignCategory.LOAN :"https://viio.info/eghame/assets/qarzol-hasane.webp",
+  CampaignCategory.CHARITY : "https://viio.info/eghame/assets/download.jpg",
+  CampaignCategory.SACRIFACE : "https://viio.info/eghame/assets/campaign1.png",
   CampaignCategory.OTHER : "سایر",
 
 } ;
@@ -210,3 +229,39 @@ enum DonationType {
 
 const colorBox = ["ef233c", "8d99ae","8d99ae","8d99ae"];
 // const colorBox = ["6DB7D2", "FFCE5D","9CD8BC","FF816B"];
+
+const state =
+[
+  {"id": 0, "name": "", "slug": "", "ordering": 0},
+  {"id": 7, "name": "آذربایجان شرقی", "slug": "", "ordering": 0},
+  {"id": 22, "name": "آذربایجان غربی", "slug": "", "ordering": 0},
+  {"id": 9, "name": "اردبیل", "slug": "", "ordering": 0},
+  {"id": 12, "name": "اصفهان", "slug": "", "ordering": 0},
+  {"id": 16, "name": "البرز", "slug": "", "ordering": 0},
+  {"id": 5, "name": "ایلام", "slug": "", "ordering": 0},
+  {"id": 2, "name": "بوشهر", "slug": "", "ordering": 0},
+  {"id": 6, "name": "تهران", "slug": "", "ordering": 0},
+  {"id": 21, "name": "چهار محال و بختیاری", "slug": "", "ordering": 0},
+  {"id": 14, "name": "خراسان جنوبی", "slug": "", "ordering": 0},
+  {"id": 25, "name": "خراسان رضوی", "slug": "", "ordering": 0},
+  {"id": 19, "name": "خراسان شمالی", "slug": "", "ordering": 0},
+  {"id": 3, "name": "خوزستان", "slug": "", "ordering": 0},
+  {"id": 1, "name": "زنجان", "slug": "", "ordering": 0},
+  {"id": 11, "name": "سمنان", "slug": "", "ordering": 0},
+  {"id": 27, "name": "سیستان و بلوچستان", "slug": "", "ordering": 0},
+  {"id": 4, "name": "فارس", "slug": "", "ordering": 0},
+  {"id": 8, "name": "قزوین", "slug": "", "ordering": 0},
+  {"id": 31, "name": "قم", "slug": "", "ordering": 0},
+  {"id": 13, "name": "کردستان", "slug": "", "ordering": 0},
+  {"id": 26, "name": "کرمان", "slug": "", "ordering": 0},
+  {"id": 28, "name": "کرمانشاه", "slug": "", "ordering": 0},
+  {"id": 30, "name": "کهگیلویه و بویراحمد", "slug": "", "ordering": 0},
+  {"id": 15, "name": "گلستان", "slug": "", "ordering": 0},
+  {"id": 17, "name": "گیلان", "slug": "", "ordering": 0},
+  {"id": 29, "name": "لرستان", "slug": "", "ordering": 0},
+  {"id": 20, "name": "مازندران", "slug": "", "ordering": 0},
+  {"id": 18, "name": "مرکزی", "slug": "", "ordering": 0},
+  {"id": 24, "name": "هرمزگان", "slug": "", "ordering": 0},
+  {"id": 10, "name": "همدان", "slug": "", "ordering": 0},
+  {"id": 23, "name": "یزد", "slug": "", "ordering": 0}
+];

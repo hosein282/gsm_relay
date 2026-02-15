@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'dart:convert';
 
 import '../../../utils/widgets/network_exception.dart';
+import '../../models/campaign/campaign.dart';
 import '../../models/campaign/campaigns.dart';
 import '../../models/payment/payment.dart';
 import '../../models/user/user.dart';
@@ -37,9 +38,9 @@ class ApiService {
   }
 
   
-  Future<ApiResult<User>> verifySingUp({required String id, required String code})async {
+  Future<ApiResult<User>> verifySingUp({required String phone, required String code})async {
 
-    final body = {"id": id, "code": code};
+    final body = {"phone": phone, "code": code};
     try {
       final response = await _dio.post(VERIFY, data: body);
       return ApiResult<User>().success(User.fromJson(response.data));
@@ -84,6 +85,17 @@ class ApiService {
     }
   }
 
+  Future<ApiResult<User>> updateProfile({required String id, required User user}) async{
+
+
+var data = {"id" : id , "user" : user.toJson()};
+    try {
+      final response = await _dio.patch(PATCH_PROFILE, data: data);
+      return ApiResult<User>().success(User.fromJson(response.data["user"]));
+    } catch (e) {
+      return ApiResult<User>().failure(NetworkExceptions.getDioException(e));
+    }
+  }
   
   Future<ApiResult<User>> deleteDevice(String mac) async{
     final body = {"mac": mac};
@@ -103,7 +115,7 @@ class ApiService {
 
     final body = {"phone": phone,"newPassword" : pass};
     try {
-      final response = await _dio.post(VERIFY_REG, data: body);
+      final response = await _dio.post(SET_PASS, data: body);
       return ApiResult<User>().success(User.fromJson(response.data));
     } catch (e) {
       return ApiResult<User>().failure(NetworkExceptions.getDioException(e));
@@ -130,5 +142,34 @@ class ApiService {
       return ApiResult<Campaigns>().failure(NetworkExceptions.getDioException(e));
     }
   }
-  
+
+  Future<ApiResult<Campaigns>> getMyCampaigns() async{
+    try {
+      final response = await _dio.get(MY_CAMPAIGNS);
+      return ApiResult<Campaigns>().success(Campaigns.fromJson(response.data));
+    } catch (e) {
+      return ApiResult<Campaigns>().failure(NetworkExceptions.getDioException(e));
+    }
+  }
+
+
+  Future<ApiResult<Campaign>> createCampaign({required String id, required Campaign campaign}) async{
+    try {
+      final response = await _dio.post(CAMPAIGNS,data: campaign.toJson());
+      return ApiResult<Campaign>().success(Campaign.fromJson(response.data["data"]));
+    } catch (e) {
+      return ApiResult<Campaign>().failure(NetworkExceptions.getDioException(e));
+    }
+  }
+
+  Future<ApiResult<Campaigns>> deleteCampaign({required String id}) async{
+    try {
+      final response = await _dio.patch(DEL_CAMPAIGNS,data: {"id" : id});
+      return ApiResult<Campaigns>().success(Campaigns.fromJson(response.data));
+    } catch (e) {
+      return ApiResult<Campaigns>().failure(NetworkExceptions.getDioException(e));
+    }
+  }
+
+
 }

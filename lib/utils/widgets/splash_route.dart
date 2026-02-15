@@ -17,15 +17,15 @@ class MyRouter {
 
 
     LocalRepositoryApplicationImpl localRepository = Get.find(tag: "application");
-    RemoteRepositoryImpl remoteRepository = Get.find(tag: "remote");
 
     User? user = localRepository.getUser();
     // AppNavigation().goToHome();
 
-     if (user == null || user.phone == null || user.id == null) {
-    } else {
-      Get.put(user,tag: "user");
-      }
+     if (user != null && user.phone != null && user.id != null) {
+
+      Get.put(user,permanent: true,tag: "user");
+    }
+
     AppNavigation().goToHome();
 
     }

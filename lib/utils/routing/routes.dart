@@ -1,12 +1,13 @@
 
 import 'package:eghame/data/models/campaign/campaign.dart';
+import 'package:eghame/screens/campaign/my_campaigns/view/my_campaigns.dart';
 import 'package:eghame/screens/home/home.dart';
+import 'package:eghame/screens/pay_page/view/pay_page_view.dart';
 import 'package:eghame/screens/signin/forget_password.dart';
 import 'package:eghame/screens/signin/singin_page.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:get/get.dart';
 import 'package:get/get_navigation/src/routes/get_route.dart';
-
-import '../../screens/home/base.dart';
+import '../../screens/campaign/add_campaigns/view/add_campaign.dart';
 import '../../screens/splash/splash.dart';
 
 class GetRoutes {
@@ -39,12 +40,36 @@ class GetRoutes {
       },
 
     )
+    ,GetPage(
+      name: "/pay",
+      page: () {
+
+        return PayPage(item: Get.arguments??Campaign(userId: "", createdAt: DateTime.now(), updatedAt:DateTime.now()));
+      },
+
+    )
     ,
     GetPage(
       name: "/login",
       page: () {
 
         return SignInPage();
+      },
+
+    ),
+    GetPage(
+      name: "/create-campaign",
+      page: () {
+
+        return AddCampaign();
+      },
+
+    ),
+    GetPage(
+      name: "/my-campaigns",
+      page: () {
+
+        return MyCampaigns();
       },
 
     )

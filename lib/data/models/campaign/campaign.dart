@@ -31,10 +31,12 @@ class Campaign {
     this.viewCount = 0,
     this.donationCount = 0,
     this.donorCount = 0,
-    required this.userId,
-    required this.createdAt,
-    required this.updatedAt,
+    this.userId,
+     this.createdAt,
+     this.updatedAt,
     this.publishedAt,
+    this.province,
+    this.state,
 
   });
 
@@ -51,6 +53,8 @@ class Campaign {
    CampaignStatus? status;
    CampaignCategory? category;
    int? priority;
+   int? state;
+   String? province;
    DateTime? startDate;
    DateTime? endDate;
    bool? isUrgent;

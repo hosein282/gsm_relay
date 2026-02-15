@@ -1,6 +1,10 @@
+import 'package:eghame/screens/campaign/my_campaigns/view/my_campaigns.dart';
+import 'package:eghame/screens/profile/view/profile.dart';
 import 'package:eghame/screens/signin/singin_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
+
+import '../../screens/campaign/add_campaigns/view/add_campaign.dart';
 
 class AppNavigation {
   dynamic result;
@@ -69,6 +73,13 @@ class AppNavigation {
   }
 
 
+  void goToPayPage({
+    dynamic args,
+    Transition? transition,
+  }) {
+    Get.toNamed("/pay", arguments: args);
+  }
+
 
   void goToMyPackages({
     Transition? transition,
@@ -81,8 +92,27 @@ class AppNavigation {
   void goToLoginScreen({
     Transition? transition,
   }) {
-    // Get.offNamed("/login");
+
     Get.to(SignInPage(),transition: Transition.leftToRight,routeName: "/login");
+  }
+
+  void goToProfileScreen({
+    Transition? transition,
+  }) {
+    // Get.offNamed("/login");
+    Get.to(Profile(),transition: Transition.leftToRight,routeName: "/profile");
+  }
+  void goToAddCampaignScreen({
+    Transition? transition,
+  }) {
+    // Get.offNamed("/login");
+    Get.to(AddCampaign(),routeName: "/create-campaign");
+  }
+  void goToMyCampaignsScreen({
+    Transition? transition,
+  }) {
+    // Get.offNamed("/login");
+    Get.to(MyCampaigns(),routeName: "/my-campaigns");
   }
 
 

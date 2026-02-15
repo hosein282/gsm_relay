@@ -53,10 +53,11 @@ class HeaderInterceptor extends QueuedInterceptorsWrapper {
     print("Error => ${err.response}");
 
     /// 401 on Web
-    if (statusCode == 409) {
-      Get.off(SignInPage());
-      CustomSnackBar(status: SnackStatus.error, text: 'این شماره قبلا ثبت نام شده، لطفا وارد شوید یا فراموشی رمز عبور را بزنید');
-    } else if (statusCode == 401) {
+    // if (statusCode == 409) {
+    //   Get.off(SignInPage());
+    //   CustomSnackBar(status: SnackStatus.error, text: 'این شماره قبلا ثبت نام شده، لطفا وارد شوید یا فراموشی رمز عبور را بزنید');
+    // }
+     if (statusCode == 401) {
       if (await refreshToken()) {
         RequestOptions options = err.response!.requestOptions;
         final Dio _dio = Get.find();
